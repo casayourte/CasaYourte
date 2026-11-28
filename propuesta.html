@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tu yurta · CasaYourte</title>
-<!-- propuesta-8 (26-nov-2026, Mauro: «que por defecto tenga todas las capas activadas el render»): «Terminada»
+<!-- propuesta-9 (28-nov-2026, Mauro): el link del cliente con las PARTES y el total en materiales y mano de obra (la lista
+     larga, plegada), y el link de SEGUIMIENTO para otro constructor (tipo «constructor»): piezas con medidas, corte y estado
+     de cada material de la obra, sin precios.
+     propuesta-8 (26-nov-2026, Mauro: «que por defecto tenga todas las capas activadas el render»): «Terminada»
      prende la estructura y TODAS las capas (algodón, freno, aislación, Tyvek y lonas), no sólo las lonas.
      propuesta-7 (18-nov-2026): el anillo del piso de listones curvados (geo-16): «Anillo del piso: listones curvados…» y la unidad «vueltas», en los cuatro idiomas.
      propuesta-6 (18-nov-2026): el chasis del vano (geo-14 / 3d-17): cabezales, tapas interiores y exteriores,
@@ -106,6 +109,25 @@ li{margin:.25rem 0}
 .vacio{text-align:center;padding:4rem 1rem;color:var(--dim)}
 .vacio h1{color:var(--wool);margin-bottom:.8rem;font-size:clamp(1.5rem,5vw,2.2rem)}
 .hide{display:none!important}
+/* propuesta-9 */
+.parte-t{font-family:var(--body);font-size:.92rem;font-weight:600;color:var(--blond);margin:.9rem 0 .2rem}
+.desc .parte-t:first-of-type{margin-top:.2rem}
+details.lista-mat summary{cursor:pointer;font-family:var(--disp);font-size:1.1rem}
+.est{font-size:.72rem;color:var(--dim)} .est.cotizado{color:var(--blond)} .est.falta{color:#d98a6a}
+svg.corte{display:block;width:100%;height:auto;background:var(--ink-3);border:1px solid var(--line);border-radius:8px;margin:.3rem 0 .6rem}
+svg.corte .pz rect,svg.corte .pz polygon{stroke:var(--dim);stroke-width:.75;fill-opacity:.35}
+svg.corte .percha,svg.corte .trei,svg.corte .tirante{fill:var(--dim)}
+svg.corte .anillo,svg.corte .zocalo{fill:var(--blond)}
+svg.corte .osb{fill:#c9a24a}
+svg.corte .cal{fill:none;stroke:var(--dim)!important}
+svg.corte .cinta{fill:#6fa8dc;fill-opacity:.6}
+svg.corte .tornillo{stroke:#e8a33d;stroke-width:3}
+svg.corte .escuadra{fill:none;stroke:var(--wool);stroke-width:3}
+svg.corte .lona{stroke:#6fa8dc;stroke-width:1.25;stroke-dasharray:4 3}
+svg.corte .apoyo{stroke:#e8a33d;stroke-width:1.25}
+svg.corte .apoyo-p{fill:#e8a33d}
+svg.corte text{fill:var(--wool);font-family:var(--mono);font-size:16px}
+svg.corte .barra line{stroke:var(--dim);stroke-width:2}
 </style>
 </head>
 <body>
@@ -166,6 +188,32 @@ const T = {
     no: "Esta proposta não está disponível", noTxt: "O link venceu, foi desativado ou não está correto. Escreva para nós e enviaremos um novo.",
     pie: (f) => `Proposta válida até ${f}. Para qualquer dúvida, responda à mensagem pela qual este link chegou.`, sitio: "Ver mais yurts" },
 };
+// propuesta-9 (28-nov-2026, Mauro): las PARTES y el total en materiales y mano de obra (el link del cliente), y el
+// link de SEGUIMIENTO para otro constructor (`tipo: "constructor"`): las piezas con sus medidas, el corte del borde y
+// en qué está cada material de la obra, sin precios.
+const T2 = {
+  es: { resumen_c: "La yurta", partes_t: "Las partes", presupuesto_t: "El presupuesto", materiales_l: "Materiales", mano_obra: "Mano de obra", total: "Total",
+    ver_lista: "Ver la lista de materiales del modelo", seg_eyebrow: "Seguimiento de obra", piezas_t: "Las piezas, con sus medidas",
+    piezas_sub: "Lo que lleva esta yurta, pieza por pieza, según su cálculo.", corte_t: "El corte del borde", cabeza: "La cabeza del muro", pie_muro: "El pie del muro y el piso",
+    obra_t: "Los materiales de la obra", obra_sub: "En qué está cada uno.", est: { falta: "sin conseguir", referencia: "con precio de referencia", cotizado: "cotizado" },
+    seg_pie: (f) => `Link de seguimiento válido hasta el ${f}.` },
+  fr: { resumen_c: "La yourte", partes_t: "Les parties", presupuesto_t: "Le devis", materiales_l: "Matériaux", mano_obra: "Main-d'œuvre", total: "Total",
+    ver_lista: "Voir la liste des matériaux du modèle", seg_eyebrow: "Suivi de chantier", piezas_t: "Les pièces et leurs mesures",
+    piezas_sub: "Ce que comprend cette yourte, pièce par pièce, d'après son calcul.", corte_t: "La coupe du bord", cabeza: "La tête du mur", pie_muro: "Le pied du mur et le plancher",
+    obra_t: "Les matériaux du chantier", obra_sub: "Où en est chacun.", est: { falta: "à trouver", referencia: "prix de référence", cotizado: "devis reçu" },
+    seg_pie: (f) => `Lien de suivi valable jusqu'au ${f}.` },
+  en: { resumen_c: "The yurt", partes_t: "The parts", presupuesto_t: "The quote", materiales_l: "Materials", mano_obra: "Labour", total: "Total",
+    ver_lista: "See the model's materials list", seg_eyebrow: "Build tracking", piezas_t: "The pieces and their measurements",
+    piezas_sub: "What this yurt takes, piece by piece, from its calculation.", corte_t: "The edge section", cabeza: "The top of the wall", pie_muro: "The foot of the wall and the floor",
+    obra_t: "The build materials", obra_sub: "Where each one stands.", est: { falta: "not sourced", referencia: "reference price", cotizado: "quoted" },
+    seg_pie: (f) => `Tracking link valid until ${f}.` },
+  pt: { resumen_c: "A yurt", partes_t: "As partes", presupuesto_t: "O orçamento", materiales_l: "Materiais", mano_obra: "Mão de obra", total: "Total",
+    ver_lista: "Ver a lista de materiais do modelo", seg_eyebrow: "Acompanhamento da obra", piezas_t: "As peças, com suas medidas",
+    piezas_sub: "O que leva esta yurt, peça por peça, segundo o cálculo.", corte_t: "O corte da borda", cabeza: "O topo da parede", pie_muro: "O pé da parede e o piso",
+    obra_t: "Os materiais da obra", obra_sub: "Em que pé está cada um.", est: { falta: "sem conseguir", referencia: "preço de referência", cotizado: "cotado" },
+    seg_pie: (f) => `Link de acompanhamento válido até ${f}.` },
+};
+for (const l in T2) Object.assign(T[l], T2[l]);
 
 // Los componentes del 3D, en los otros idiomas (en castellano, los de PARTES).
 // La lista de materiales en los otros idiomas (en castellano, NOMBRES_MAT de calculo-geo.js).
@@ -277,7 +325,8 @@ async function pintar() {
   const t = T[lang] || T.es;
   marcarIdioma();
   if (!E) { noDisponible(); return; }
-  const { calc, resumen, materiales, NOMBRES_MAT, renglonMat } = await import("./calculo-geo.js");
+  const { calc, resumen, materiales, NOMBRES_MAT, renglonMat, corte } = await import("./calculo-geo.js");
+  const constructor = E.tipo === "constructor";
   const P = E.datos || {}, C = calc(P), Rs = resumen(P, C);
   const simple = P.tipo === 2, sobre = P.tono_tipo === 2;
   const nf = (v, d = 2) => new Intl.NumberFormat(lang, { minimumFractionDigits: d, maximumFractionDigits: d }).format(v);
@@ -313,10 +362,21 @@ async function pintar() {
   const parrafos = String(E.descripcion || "").split(/\n\s*\n/).map(p => p.trim()).filter(Boolean)
     .map(p => `<p>${esc(p).replace(/\n/g, "<br>")}</p>`).join("");
   const lista = (xs) => `<ul>${xs.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
-  const precio = typeof E.precio === "number"
-    ? new Intl.NumberFormat(lang, { style: "currency", currency: E.moneda || "USD", maximumFractionDigits: 0 }).format(E.precio) : "";
+  const plata = (v) => new Intl.NumberFormat(lang, { style: "currency", currency: E.moneda || "USD", maximumFractionDigits: 0 }).format(v);
+  const precio = !constructor && typeof E.precio === "number" ? plata(E.precio) : "";
+  const dg = E.desglose && typeof E.desglose === "object" ? E.desglose : null;
+  // propuesta-9: el total, con materiales y mano de obra si el link los trae
+  const bloquePrecio = !precio ? "" : `<h2 style="margin-top:1.3rem">${esc(dg ? t.presupuesto_t : t.precio)}</h2>${dg ? `
+      <div class="fil"><span class="n">${esc(t.materiales_l)}</span><span class="v">${esc(plata(dg.materiales || 0))}</span></div>
+      <div class="fil"><span class="n">${esc(t.mano_obra)}</span><span class="v">${esc(plata(dg.mano_obra || 0))}</span></div>
+      <div class="fil"><span class="n"><b>${esc(t.total)}</b></span><span class="v precio" style="font-size:1.6rem">${esc(precio)}</span></div>` : `<div class="precio">${esc(precio)}</div>`}`;
+  const partesE = Array.isArray(E.partes) ? E.partes.filter(x => x && (x.t || x.d)) : [];
+  const listaMat = () => { const N = lang === "es" ? NOMBRES_MAT : { ...NOMBRES_MAT, ...(MAT_T[lang] || {}) };
+    const L = materiales(P, C), grupos = [...new Set(L.map(x => x.g))];
+    return `<div class="mat">${grupos.map(g => `<div><h3>${esc(N.grupos[g])}</h3>${L.filter(x => x.g === g).map(x => { const r = renglonMat(x, N, nf);
+      return `<div class="fil"><span class="n">${esc(r.nombre)}${r.detalle ? `<br><span class="sub">${esc(r.detalle)}</span>` : ""}</span><span class="v">${esc(r.cant)}</span></div>`; }).join("")}</div>`).join("")}</div>`; };
   $("main").innerHTML = `
-    <span class="eyebrow">${esc(t.eyebrow)}</span>
+    <span class="eyebrow">${esc(constructor ? t.seg_eyebrow : t.eyebrow)}</span>
     <h1>${esc(E.titulo || "")}</h1>
     ${E.para ? `<p class="para">${esc(t.para)} ${esc(E.para)}</p>` : ""}
     <span class="vence">${esc(t.vence)} ${esc(fecha)}</span>
@@ -332,25 +392,26 @@ async function pintar() {
       <div class="partes hide" id="partes"></div>
     </div>
     <div class="grid">
-      <div class="caja"><h2>${esc(t.resumen)}</h2>
+      <div class="caja"><h2>${esc(constructor ? t.resumen_c : t.resumen)}</h2>
         ${filas.map(([n, v]) => `<div class="fil"><span class="n">${esc(n)}</span><span class="v">${esc(v)}</span></div>`).join("")}
         <h2 style="margin-top:1.3rem">${esc(t.lleva)}</h2>
         ${lleva.map(([n, v, d]) => `<div class="fil"><span class="n">${esc(n)}${d ? `<br><span class="sub">${esc(d)} m³</span>` : ""}</span><span class="v">${esc(v)}</span></div>`).join("")}
-        ${precio ? `<h2 style="margin-top:1.3rem">${esc(t.precio)}</h2><div class="precio">${esc(precio)}</div>` : ""}
+        ${bloquePrecio}
       </div>
-      <div class="caja desc"><h2>${esc(t.descripcion)}</h2>${parrafos}
+      ${!partesE.length && !parrafos && !(E.incluye || []).length && !(E.no_incluye || []).length ? "" : `<div class="caja desc">${partesE.length ? `<h2>${esc(t.partes_t)}</h2>${partesE.map(x => `<h3 class="parte-t">${esc(x.t || "")}</h3><p>${esc(x.d || "")}</p>`).join("")}` : ""}
+        ${parrafos ? `<h2${partesE.length ? ' style="margin-top:1.3rem"' : ""}>${esc(t.descripcion)}</h2>${parrafos}` : ""}
         ${(E.incluye || []).length ? `<h3 style="margin-top:1rem">${esc(t.incluye)}</h3>${lista(E.incluye)}` : ""}
         ${(E.no_incluye || []).length ? `<h3 style="margin-top:1rem">${esc(t.no_incluye)}</h3>${lista(E.no_incluye)}` : ""}
-      </div>
+      </div>`}
     </div>
-    ${(() => {
-      const N = lang === "es" ? NOMBRES_MAT : { ...NOMBRES_MAT, ...(MAT_T[lang] || {}) };
-      const L = materiales(P, C), grupos = [...new Set(L.map(x => x.g))];
-      return `<div class="caja" style="margin-top:1.2rem"><h2>${esc(t.mat_t)}</h2><p class="sub" style="margin:-.3rem 0 .6rem">${esc(t.mat_sub)}</p>
-        <div class="mat">${grupos.map(g => `<div><h3>${esc(N.grupos[g])}</h3>${L.filter(x => x.g === g).map(x => { const r = renglonMat(x, N, nf);
-          return `<div class="fil"><span class="n">${esc(r.nombre)}${r.detalle ? `<br><span class="sub">${esc(r.detalle)}</span>` : ""}</span><span class="v">${esc(r.cant)}</span></div>`; }).join("")}</div>`).join("")}</div></div>`;
-    })()}
-    <p class="pie">${esc(t.pie(fecha))} · <a href="./">casayourte.com</a></p>`;
+    ${constructor ? `
+    <div class="caja" style="margin-top:1.2rem"><h2>${esc(t.piezas_t)}</h2><p class="sub" style="margin:-.3rem 0 .6rem">${esc(t.piezas_sub)}</p>${listaMat()}</div>
+    ${(() => { try { const k = corte(P, C, 680); return `<div class="caja" style="margin-top:1.2rem"><h2>${esc(t.corte_t)}</h2>
+      <h3 class="parte-t">${esc(t.cabeza)}</h3>${k.svg1}<h3 class="parte-t">${esc(t.pie_muro)}</h3>${k.svg2}</div>`; } catch { return ""; } })()}
+    ${Array.isArray(E.obra) && E.obra.length ? `<div class="caja" style="margin-top:1.2rem"><h2>${esc(t.obra_t)}</h2><p class="sub" style="margin:-.3rem 0 .6rem">${esc(t.obra_sub)}</p>
+      ${E.obra.map(x => `<div class="fil"><span class="n">${esc(x.n || "")}<br><span class="sub">${esc(x.c || "")}</span></span><span class="v est ${esc(x.e || "")}">${esc((t.est || {})[x.e] || x.e || "")}</span></div>`).join("")}</div>` : ""}`
+    : `<details class="caja lista-mat" style="margin-top:1.2rem"><summary>${esc(t.ver_lista)}</summary><p class="sub" style="margin:.3rem 0 .6rem">${esc(t.mat_sub)}</p>${listaMat()}</details>`}
+    <p class="pie">${esc(constructor ? t.seg_pie(fecha) : t.pie(fecha))} · <a href="./">casayourte.com</a></p>`;
   document.title = (E.titulo || "Tu yurta") + " · CasaYourte";
   montar3d(P, C, t);
 }

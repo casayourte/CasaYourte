@@ -838,6 +838,19 @@ misma tanda.**
   cuándo, a la vista (💬 en la fila, la última línea en la lista de proveedores); se suma al final leyendo el documento
   fresco, nunca se pisa. Lo que se mudó de id lleva `reemplazadoPor` y no se muestra (ni acá ni en Cálculos); la dirección
   vieja abre la nueva.
+- **El proyecto como unidad (`calculo-43`, `propuesta-9`, `presupuestos-10`, `presupuestos-js-9`, 28-nov-2026, Mauro: «siempre
+  tiene un proyecto un cálculo de una yurta… partimos de este modelo [el de Anita] como referencia»)**: Cálculos es la lista de
+  PROYECTOS; cada tarjeta dice, con el permiso `presupuestos`, el costo de materiales de su obra, cuántos sin precio y sus pedidos
+  (pendientes, cotizados, cerrados: `GRUPO_PEDIDO`), y si tiene los links. Lo de prueba se **archiva** (`archivado`; el proyecto, con
+  «Archivar» en la Ficha; la obra, desde el chat) y se ve sólo con «Ver los archivados»; las obras y los links que no son de ningún
+  proyecto van a «Para ordenar». La pestaña «Para el cliente» pasa a **«Links»**: el del cliente lleva las **partes** de la yurta
+  (escritas a partir del cálculo y editables) y el **total en materiales y mano de obra** (los materiales se traen del costo de la
+  obra con «Usar ese total»); el otro, de **seguimiento para otro constructor** (`tipo: "constructor"`), lleva el 3D, cada pieza con
+  sus medidas, el corte del borde y en qué está cada material de la obra (`seguimientoDe`: nombre, cantidad y estado, **sin precios
+  ni proveedores**). **Hay que publicar `REGLAS.txt`**: `entregas/` suma `tipo`, `partes`, `desglose` y `obra`, todos opcionales.
+  *Para después* (Mauro: «la dejaremos para afinar y construir en un futuro»): el **proceso de ensamblaje colectivo**, paso a paso
+  —el piso, el trei, las tres cintas coladas del borde de arriba fijadas a la cabeza del trei, los montantes de las aberturas, los
+  triángulos del techo con el toono…—.
 - **El anillo del piso, de listones curvados (`geo-16`)**: en lugar del sándwich colado de 50 × 80 (`ap_tipo` 1, el
   de Christine, que sigue siendo el valor por defecto), `ap_tipo` 2 pone **tres vueltas de listón de 40 × 10** —los
   mismos de la cinta del alero—, **curvadas y coladas entre sí**: un anillo de 30 mm de grosor y 40 de alto que
@@ -864,20 +877,20 @@ sirviendo el archivo nuevo o una copia vieja de la caché.
 |---|---|---|
 | `nucleo.js` | `CY.VERSION` | `nucleo-34` |
 | `firebase-init.js` | (en el comentario) | `init-3` |
-| `sw.js` | `VERSION` | `cy-shell-v111` |
+| `sw.js` | `VERSION` | `cy-shell-v112` |
 | `admin.html` | `PANEL` | `admin-20` |
 | `editar.html` | `EDITOR` | `editar-23` |
 | `taller.html` | `SELLO` | `andamio-3` |
-| `calculo.html` | `CY.PANEL` | `calculo-42` |
+| `calculo.html` | `CY.PANEL` | `calculo-43` |
 | `capas.js` | `SELLO_CAPAS` | `capas-2` |
 | `calculo-geo.js` | `SELLO_GEO` | `geo-17` |
 | `calculo-3d.js` | `SELLO_3D` | `3d-22` |
 | `pieza3d.js` | `SELLO_PIEZA3D` | `pieza3d-2` |
-| `propuesta.html` | (en el comentario) | `propuesta-8` |
+| `propuesta.html` | (en el comentario) | `propuesta-9` |
 | `consultas.html` | `CY.PANEL` | `consultas-4` |
 | `consultas-ia.js` | `VERSION_CONSULTAS_IA` | `consultas-ia-2` |
-| `presupuestos.html` | `CY.PANEL` | `presupuestos-9` |
-| `presupuestos.js` | `VERSION_PRESUPUESTOS` | `presupuestos-js-8` |
+| `presupuestos.html` | `CY.PANEL` | `presupuestos-10` |
+| `presupuestos.js` | `VERSION_PRESUPUESTOS` | `presupuestos-js-9` |
 | `usuarios.html` | `CY.PANEL` | `usuarios-4` |
 | `diagnostico.html` | `CY.PANEL` | `diagnostico-8` |
 | `idiomas.js` | `SELLO` | `idiomas-5` |

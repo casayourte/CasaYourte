@@ -450,9 +450,14 @@ ok("calculo.html ya no pide el cable (el doble techo no lo lleva)", !/faltan los
   ok("reglas: el agente crea y actualiza un link, pero no lo borra", /allow create, update: if \(con\('calculo'\) \|\| con\('presupuestos'\) \|\| esAgente\(\)\)/.test(bl)
     && !/allow[^;]*delete[^;]*esAgente/.test(bl));
   ok("calculo.html: el lugar de abajo es el alto medido de la barra de guardar", /--barra-p/.test(html) && /ResizeObserver\(\(\) => document\.body\.style\.setProperty\("--barra-p"/.test(html));
-  ok("reglas: la forma de una entrega es fija (sin costos ni contacto)", /hasOnly\(\['titulo', 'para', 'idioma', 'descripcion', 'incluye',\s*'no_incluye', 'precio', 'moneda', 'datos', 'vence', 'activo', 'actualizado'\]\)/.test(bl));
-  ok("calculo.html escribe la entrega con esas claves y nada más", (() => { const m = html.match(/const pub = \{([\s\S]*?)\n  \};/); if (!m) return false;
-    const ks = [...m[1].matchAll(/^\s{4}(\w+)[,:]/gm)].map(x => x[1]); return ks.length >= 10 && ks.every(k => ["titulo","para","idioma","descripcion","incluye","no_incluye","precio","moneda","datos","vence","activo","actualizado"].includes(k)); })());
+  const CLAVES_ENT = ["titulo","para","idioma","descripcion","incluye","no_incluye","precio","moneda","datos","vence","activo","actualizado","tipo","partes","desglose","obra"];
+  ok("reglas: la forma de una entrega es fija (sin costos ni contacto)", (() => { const m = bl.match(/hasOnly\(\[([^\]]*)\]\)/); if (!m) return false;
+    const ks = [...m[1].matchAll(/'(\w+)'/g)].map(x => x[1]); return ks.length === CLAVES_ENT.length && CLAVES_ENT.every(k => ks.includes(k)); })());
+  ok("reglas (calculo-43): tipo, partes, desglose y obra, cada uno con su forma", /tipo in \['cliente', 'constructor'\]/.test(bl) && /partes\.size\(\) <= 12/.test(bl)
+    && /desglose\.keys\(\)\.hasOnly\(\['materiales', 'mano_obra'\]\)/.test(bl) && /obra\.size\(\) <= 150/.test(bl));
+  ok("calculo.html escribe los dos links (cliente y constructor) con esas claves y nada más", (() => { const bs = [...html.matchAll(/const pub = \{([\s\S]*?)\n  \};/g)]; if (bs.length !== 2) return false;
+    return bs.every(m => { const ks = [...m[1].matchAll(/^\s{4}(\w+)[,:]/gm)].map(x => x[1]); return ks.length >= 10 && ks.every(k => CLAVES_ENT.includes(k)); }); })());
+  ok("el link del constructor no lleva precios: la lista sale de seguimientoDe", /obra: o \? seguimientoDe\(o, pedsT, provsT\) : \[\]/.test(html) && /tipo: "constructor"/.test(html));
   ok("calculo.html: la lista de links para clientes con copiar, ver, +30 días, desactivar y pasar a un cálculo (calculo-32)",
     /getDocs\(collection\(db, "entregas"\)\)/.test(html) && ["copiar", "mas30", "apagar", "prender", "calculo"].every(k => html.includes(`data-link="${k}"`))
     && /addDoc\(collection\(db, "calculos"\), cuerpo\)/.test(html));

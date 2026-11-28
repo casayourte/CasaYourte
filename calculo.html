@@ -47,6 +47,19 @@
   .link-acc{display:flex;flex-wrap:wrap;gap:.35rem}
   .link-acc .btn{flex:0 0 auto;width:auto;padding:.42rem .7rem;font-size:.82rem;text-decoration:none}
   .ent .dos{display:grid;grid-template-columns:1fr 1fr;gap:.55rem}
+  .ent-partes{display:grid;gap:.45rem;margin-top:.3rem}
+  .ent-partes .parte{display:grid;gap:.25rem;background:var(--ink2);border:1px solid var(--line);border-radius:var(--r);padding:.5rem .55rem}
+  .ent-partes .parte .q{display:flex;gap:.4rem}
+  .ent-partes .parte input{flex:1;min-width:0;font-weight:600}
+  .ent-partes .parte button{flex:none;padding:.3rem .5rem}
+  .ent-total{font-family:var(--mono);font-size:1.05rem;color:var(--blond);padding:.45rem 0}
+  details.ent-mas{border:1px solid var(--line);border-radius:var(--r);padding:.5rem .6rem;display:grid;gap:.5rem}
+  details.ent-mas summary{cursor:pointer;color:var(--dim);font-size:.86rem}
+  .proy-obra{font-size:.78rem;color:var(--dim);margin-top:.2rem}
+  .proy-obra a{color:var(--blond)}
+  .proy-chips{display:flex;gap:.3rem;flex-wrap:wrap;margin-top:.3rem}
+  .proy-chips span{font-family:var(--mono);font-size:.62rem;border:1px solid var(--line);border-radius:999px;padding:.05rem .45rem;color:var(--dim)}
+  .proy-chips span.on{border-color:var(--blond);color:var(--blond)}
   .ent-link{background:var(--ink2);border:1px solid var(--line);border-radius:var(--r);padding:.7rem .8rem;
     font-family:var(--mono);font-size:.74rem;word-break:break-all}
 
@@ -118,22 +131,24 @@
       <h1 style="margin-right:auto">Cálculos</h1>
       <button class="btn p" id="btnNuevo"><span class="material-icons">add</span> Nuevo</button>
     </div>
-    <p class="gris">Un cálculo por cliente, guardado y accesible. Antes hacías una planilla
-    para cada uno: esto es lo mismo, con las medidas ya verificadas contra el modelo.</p>
+    <p class="gris">Un proyecto por cliente: su yurta (las medidas, el 3D y las piezas), su lista de materiales con los
+    pedidos a proveedores, y los links para el cliente y para otro constructor.</p>
     <div id="proyectos"><div class="empty">Cargando…</div></div>
+    <p id="archivados-b" class="hide" style="margin-top:.6rem"><button class="btn" id="ver-archivados" type="button"></button></p>
 
     <div id="obras-bloque" class="hide">
-      <h2 style="margin:1.6rem 0 .3rem">Presupuestos de obra</h2>
-      <p class="gris">El costo de materiales de cada obra (sin mano de obra, flete ni herramientas), con lo que
-      todavía no tiene precio y los opcionales aparte. Se abre en Presupuestos.</p>
+      <h2 style="margin:1.6rem 0 .3rem">Para ordenar · obras sin proyecto</h2>
+      <p class="gris">Listas de materiales que no están unidas a ningún cálculo. Se unen desde la obra, en Presupuestos
+      («Vincular»), o se archivan.</p>
       <div id="obras"></div>
     </div>
 
-    <h2 style="margin:1.6rem 0 .3rem">Links para clientes</h2>
-    <p class="gris">Cada propuesta mandada, con su estado. Desde acá se copia, se ve como el cliente,
-    se extiende o se desactiva; y si un link no tiene cálculo (lo armó Claude desde el chat), «Pasar
-    a un cálculo» lo trae a la lista, con el cliente y los detalles, para seguir desde «Para el cliente».</p>
-    <div id="links"><div class="empty">Cargando…</div></div>
+    <div id="links-bloque" class="hide">
+      <h2 style="margin:1.6rem 0 .3rem">Para ordenar · links sin proyecto</h2>
+      <p class="gris">Links armados desde el chat, sin cálculo. «Pasar a un cálculo» lo trae como proyecto, con el
+      cliente y los detalles, para seguir desde «Links».</p>
+      <div id="links"><div class="empty">Cargando…</div></div>
+    </div>
   </section>
 
   <section id="v-proy" class="hide">
@@ -192,11 +207,12 @@
     </div>
 
     <div id="t-cliente" class="hide">
-      <p class="gris">Un link para mandarle al cliente (calculo-23): ve la descripción, las medidas
-      principales y el 3D de <b>su</b> yurta, sin cuenta, hasta la fecha que elijas. <b>No ve costos,
-      márgenes, proveedores ni el contacto</b>: sólo lo que está en esta pestaña y las medidas del
-      cálculo. Las medidas se copian al tocar «Crear» o «Actualizar»: si después cambiás el cálculo,
-      el link sigue mostrando lo de antes hasta que lo actualices. Primero se guarda el cálculo.</p>
+      <p class="gris">Dos links sin cuenta y con vencimiento: uno para el cliente y otro para seguir la obra con otro
+      constructor. <b>Ninguno muestra lo que se paga a cada proveedor, márgenes, proveedores ni el contacto.</b> Las
+      medidas se copian al crear o actualizar el link (si después cambiás el cálculo, el link sigue con lo de antes hasta
+      que lo actualices). Primero se guarda el cálculo.</p>
+
+      <h2 style="margin:1rem 0 .5rem">Para el cliente</h2>
       <div class="ent">
         <label><span class="k">Título</span><input id="e-titulo" maxlength="120"></label>
         <div class="dos">
@@ -205,21 +221,47 @@
             <option value="es">Español</option><option value="fr">Français</option>
             <option value="en">English</option><option value="pt">Português</option></select></label>
         </div>
-        <label><span class="k">Descripción</span><textarea id="e-desc" rows="9" maxlength="8000"></textarea></label>
-        <div class="row"><button class="btn" id="e-armar" type="button">Escribirla a partir del cálculo</button></div>
-        <label><span class="k">Incluye · una cosa por renglón</span><textarea id="e-incluye" rows="5" maxlength="3000"></textarea></label>
-        <label><span class="k">No incluye · una cosa por renglón</span><textarea id="e-noincluye" rows="3" maxlength="2000"></textarea></label>
-        <div class="dos">
-          <label><span class="k">Precio · vacío = no se muestra</span><input id="e-precio" type="number" step="any" inputmode="decimal"></label>
-          <label><span class="k">Moneda</span><select id="e-moneda">
-            <option>USD</option><option>UYU</option><option>EUR</option><option>BRL</option></select></label>
-        </div>
+        <div><span class="k">Las partes · lo que ve el cliente de su yurta</span><div id="e-partes" class="ent-partes"></div>
+          <div class="row" style="margin-top:.4rem"><button class="btn" id="e-armar-partes" type="button">Escribirlas a partir del cálculo</button>
+          <button class="btn" id="e-parte-mas" type="button">Agregar una parte</button></div></div>
+        <div><span class="k">El presupuesto</span>
+          <div class="dos">
+            <label><span class="k">Materiales</span><input id="e-mat" type="number" step="any" inputmode="decimal"></label>
+            <label><span class="k">Mano de obra</span><input id="e-mo" type="number" step="any" inputmode="decimal"></label>
+          </div>
+          <div class="dos" style="margin-top:.45rem">
+            <label><span class="k">Moneda</span><select id="e-moneda">
+              <option>USD</option><option>UYU</option><option>EUR</option><option>BRL</option></select></label>
+            <div><span class="k">Total</span><div id="e-total" class="ent-total">—</div></div>
+          </div>
+          <p class="ayuda" id="e-obra"></p></div>
+        <details class="ent-mas"><summary>Más: descripción, incluye y no incluye (opcional)</summary>
+          <label><span class="k">Descripción</span><textarea id="e-desc" rows="7" maxlength="8000"></textarea></label>
+          <div class="row"><button class="btn" id="e-armar" type="button">Escribirla a partir del cálculo</button></div>
+          <label><span class="k">Incluye · una cosa por renglón</span><textarea id="e-incluye" rows="4" maxlength="3000"></textarea></label>
+          <label><span class="k">No incluye · una cosa por renglón</span><textarea id="e-noincluye" rows="3" maxlength="2000"></textarea></label>
+        </details>
         <label><span class="k">Válido hasta</span><input id="e-vence" type="date"></label>
         <div class="row">
           <button class="btn p" id="e-crear" type="button">Crear el link</button>
           <button class="btn d hide" id="e-apagar" type="button">Desactivar el link</button>
         </div>
         <div id="e-link"></div>
+      </div>
+
+      <h2 style="margin:1.6rem 0 .5rem">Seguimiento para otro constructor</h2>
+      <div class="ent">
+        <p class="ayuda" style="margin:0">El constructor ve el 3D, cada pieza con sus medidas, el corte del borde y en qué está
+        cada material de la obra (sin precio, cotizado o con precio de referencia). Sin precios ni proveedores.</p>
+        <div class="dos">
+          <label><span class="k">Para (el constructor)</span><input id="s-para" maxlength="80"></label>
+          <label><span class="k">Válido hasta</span><input id="s-vence" type="date"></label>
+        </div>
+        <div class="row">
+          <button class="btn p" id="s-crear" type="button">Crear el link de seguimiento</button>
+          <button class="btn d hide" id="s-apagar" type="button">Desactivarlo</button>
+        </div>
+        <div id="s-link"></div>
       </div>
     </div>
 
@@ -232,7 +274,10 @@
       <label><span class="k">Contacto</span><input id="f-contacto" maxlength="80"></label>
       <label><span class="k">Notas</span><textarea id="f-notas" rows="4"></textarea></label>
       <p class="ayuda" id="f-meta"></p>
-      <button class="btn d hide" id="f-borrar" style="margin-top:.6rem">Borrar este cálculo</button>
+      <div class="row" style="margin-top:.6rem">
+        <button class="btn hide" id="f-archivar" type="button">Archivar este proyecto</button>
+        <button class="btn d hide" id="f-borrar">Borrar este cálculo</button>
+      </div>
     </div>
   </section>
 </div>
@@ -251,9 +296,9 @@ import { CY } from "./nucleo.js";
 import { calc as calcGeo, corte, vanos, materiales, NOMBRES_MAT, renglonMat } from "./calculo-geo.js";
 import { montar as montar3d, PARTES as PARTES3D, CAMPO_PARTES } from "./calculo-3d.js";
 import { CAPAS, CRITERIOS } from "./capas.js";
-import { costoDeMateriales } from "./presupuestos.js";
+import { costoDeMateriales, resumenObra, seguimientoDe, vigente } from "./presupuestos.js";
 
-CY.PANEL = "calculo-42";
+CY.PANEL = "calculo-43";
 CY.alSalir = () => { CY.usuario = null; signOut(auth).then(() => location.replace("./admin.html")); };
 
 // ── El SDK se baja acá, y recién después arranca la pantalla ────────────────
@@ -893,6 +938,16 @@ function pintarPiezas() {
 try { new ResizeObserver(() => document.body.style.setProperty("--barra-p", $("barra-p").offsetHeight + "px")).observe($("barra-p")); } catch {}
 
 /* ═══ lista de cálculos ════════════════════════════════════ */
+/* ═══ la lista de PROYECTOS (calculo-43) ══════════════════
+   Mauro, 28-nov-2026: «siempre tiene un proyecto un cálculo de una yurta… hay que fusionar, limpiar esas dos partes
+   diferentes que se estaban asociando». Cada cálculo ES un proyecto: su tarjeta dice, con el permiso
+   'presupuestos', cuánto cuestan sus materiales, cuántos faltan y en qué están sus pedidos (presupuestos.js, la
+   misma cuenta que la pestaña Materiales), y si tiene los links. Lo archivado (las pruebas) no se ve, salvo que se
+   pida. Las obras y los links que no son de ningún proyecto quedan abajo, en «Para ordenar». */
+let obrasT = [], pedsT = [], provsT = [], verArch = false;
+const plataObra = (t) => Object.entries(t).map(([m, n]) => ({ USD: "US$ ", BRL: "R$ " }[m] || "$ ") + Math.round(n).toLocaleString("es-UY")).join(" · ") || "—";
+const obraDe = (id) => obrasT.find(o => o.calculo === id);
+const pl = (n, x) => `${n} ${x}${n === 1 ? "" : "s"}`;
 async function cargarProyectos() {
   try {
     const s = await getDocs(collection(db, "calculos"));
@@ -900,49 +955,73 @@ async function cargarProyectos() {
     proyectos = s.docs.map(d => ({ id: d.id, ...d.data() }))
       .sort((a, b) => String(b.actualizadoISO || b.creadoISO || "")
         .localeCompare(String(a.actualizadoISO || a.creadoISO || "")));
-    $("proyectos").innerHTML = proyectos.length ? proyectos.map(p => `
-      <div class="tarj card pulsa" data-abrir="${esc(p.id)}">
-        <div class="grow"><h3>${esc(p.nombre || "(sin nombre)")}</h3>
-          <div class="sub">${esc([p.cliente, p.lugar].filter(Boolean).join(" · ") || "sin cliente")}</div></div>
-        <span class="n">Ø ${esc(String((p.datos && p.datos.D) || "—"))} m</span>
-        <span class="material-icons" style="color:var(--dim)">chevron_right</span>
-      </div>`).join("")
-      : '<div class="empty">Todavía no hay cálculos.<br>Creá el primero con «Nuevo».</div>';
+    pintarProyectos();
   } catch (e) {
     $("proyectos").innerHTML = `<div class="empty">${esc(CY.explicar(e))}</div>`;
   }
   cargarLinks();
   cargarObras();
 }
+function pintarProyectos() {
+  const vivos = proyectos.filter(p => p.archivado !== true), arch = proyectos.length - vivos.length;
+  const lista = verArch ? proyectos : vivos;
+  const hoyISO = new Date().toISOString().slice(0, 10);
+  const chip = (e, t) => e && e.token ? `<span class="${e.activo !== false && !(e.vence_iso && e.vence_iso < hoyISO) ? "on" : ""}">${t}</span>` : "";
+  $("proyectos").innerHTML = lista.length ? lista.map(p => {
+    const o = obraDe(p.id);
+    let obra = "";
+    if (o) {
+      try {
+        const r = resumenObra(o, pedsT, provsT);
+        obra = `<div class="proy-obra">Materiales: <b>${esc(plataObra(r.total))}</b>${r.faltan ? ` · sin precio: ${r.faltan}` : ""}
+          · pedidos: ${pl(r.pedidos.pendientes, "pendiente")}, ${pl(r.pedidos.realizados, "cotizado")}${r.pedidos.cerrados ? `, ${pl(r.pedidos.cerrados, "cerrado")}` : ""}
+          · <a href="./presupuestos.html?o=${encodeURIComponent(o.id)}">materiales y pedidos</a></div>`;
+      } catch (e) { obra = `<div class="proy-obra">${esc(CY.explicar(e))}</div>`; }
+    } else if (CY.puede("presupuestos") && obrasT.length) obra = '<div class="proy-obra">Todavía sin lista de materiales.</div>';
+    const chips = chip(p.entrega, "link del cliente") + chip(p.seguimiento, "link del constructor") + (p.archivado ? "<span>archivado</span>" : "");
+    return `<div class="tarj card pulsa" data-abrir="${esc(p.id)}"${p.archivado ? ' style="opacity:.6"' : ""}>
+        <div class="grow"><h3>${esc(p.nombre || "(sin nombre)")}</h3>
+          <div class="sub">${esc([p.cliente, p.lugar].filter(Boolean).join(" · ") || "sin cliente")}</div>
+          ${obra}${chips ? `<div class="proy-chips">${chips}</div>` : ""}</div>
+        <span class="n">Ø ${esc(String((p.datos && p.datos.D) || "—"))} m</span>
+        <span class="material-icons" style="color:var(--dim)">chevron_right</span>
+      </div>`; }).join("")
+    : '<div class="empty">Todavía no hay proyectos.<br>Creá el primero con «Nuevo».</div>';
+  $("archivados-b").classList.toggle("hide", !arch);
+  $("ver-archivados").textContent = verArch ? "Ocultar los archivados" : `Ver los archivados (${arch})`;
+}
+$("ver-archivados").addEventListener("click", () => { verArch = !verArch; pintarProyectos(); });
 
-/* ═══ los presupuestos de obra (calculo-38) ═════════════════
+/* ═══ los presupuestos de obra (calculo-38; desde calculo-43, en cada proyecto) ══════════
    Mauro, 25-nov-2026: «agrega el presupuesto de Anita en esta pantalla» (el nombre, corregido el 28-nov). Con el
-   permiso 'presupuestos', la lista de Cálculos muestra cada obra de
-   presupuestos/ con su costo de materiales (presupuestos.js, la misma cuenta que
-   la pestaña Materiales), lo que falta y los opcionales; el toque abre la obra. */
-const plataObra = (t) => Object.entries(t).map(([m, n]) => ({ USD: "US$ ", BRL: "R$ " }[m] || "$ ") + Math.round(n).toLocaleString("es-UY")).join(" · ") || "—";
+   permiso 'presupuestos' se traen las obras, sus pedidos y los proveedores: la tarjeta de cada proyecto muestra
+   su costo de materiales (presupuestos.js, la misma cuenta que la pestaña Materiales), y lo que no es de ningún
+   proyecto va a «Para ordenar»; el toque abre la obra. */
 async function cargarObras() {
   if (!CY.puede("presupuestos")) return;
-  $("obras-bloque").classList.remove("hide");
   try {
     const [a, b, c] = await Promise.all(["presupuestos", "presupuesto_pedidos", "proveedores"].map(n => getDocs(collection(db, n))));
-    // calculo-42: lo que se mudó a otro id (`reemplazadoPor`, presupuestos-js-8) no se muestra
-    const peds = b.docs.map(d => ({ id: d.id, ...d.data() })).filter(x => !x.reemplazadoPor), provs = c.docs.map(d => ({ id: d.id, ...d.data() }));
-    const obras = a.docs.map(d => ({ id: d.id, ...d.data() })).filter(x => !x.reemplazadoPor)
+    // calculo-42/43: lo que se mudó de id o se archivó (las pruebas) no se muestra, ni sus pedidos
+    const todas = a.docs.map(d => ({ id: d.id, ...d.data() })), fuera = new Set(todas.filter(x => !vigente(x)).map(x => x.id));
+    const peds = b.docs.map(d => ({ id: d.id, ...d.data() })).filter(x => !x.reemplazadoPor && !fuera.has(x.presupuesto)), provs = c.docs.map(d => ({ id: d.id, ...d.data() }));
+    const obras = todas.filter(vigente)
       .sort((x, y) => String(y.actualizadoISO || y.creadoISO || "").localeCompare(String(x.actualizadoISO || x.creadoISO || "")));
-    $("obras").innerHTML = obras.length ? obras.map(o => {
+    obrasT = obras; pedsT = peds; provsT = provs;
+    pintarProyectos();
+    if (proy && pest === "cliente") pintarEntrega();
+    const sueltas = obras.filter(o => !o.calculo || !proyectos.some(p => p.id === o.calculo));
+    $("obras-bloque").classList.toggle("hide", !sueltas.length);
+    $("obras").innerHTML = sueltas.map(o => {
       const cm = costoDeMateriales(o, peds, provs);
       // calculo-39: si el navegador todavía tiene el presupuesto.js de antes (caché de 10 minutos de Pages),
       // no hay opcionales y los totales no serían los de ahora: se pide recargar en vez de romper la lista.
       if (!cm.opcionales) throw new Error("La página se está actualizando: recargala en un momento.");
-      const ops = cm.opcionales.map(x => `${esc(x.opcion)}: ${esc(plataObra(x.total))}`).join(" · ");
       return `<a class="tarj card pulsa" href="./presupuestos.html?o=${encodeURIComponent(o.id)}" style="text-decoration:none;color:inherit">
         <div class="grow"><h3>${esc(o.titulo || o.id)}</h3>
-          <div class="sub">Costo de materiales: <b>${esc(plataObra(cm.total))}</b>${cm.faltan.length ? ` · <span style="color:var(--wip, #d6a33c)">sin precio: ${cm.faltan.length}</span>` : ""}</div>
-          ${ops ? `<div class="sub">Opcionales (no suman) · ${ops}</div>` : ""}</div>
-        <span class="material-icons" style="color:var(--dim)">chevron_right</span></a>`; }).join("")
-      : '<div class="empty">Todavía no hay presupuestos de obra.</div>';
+          <div class="sub">Costo de materiales: <b>${esc(plataObra(cm.total))}</b>${cm.faltan.length ? ` · <span style="color:var(--wip, #d6a33c)">sin precio: ${cm.faltan.length}</span>` : ""}</div></div>
+        <span class="material-icons" style="color:var(--dim)">chevron_right</span></a>`; }).join("");
   } catch (e) {
+    $("obras-bloque").classList.remove("hide");
     $("obras").innerHTML = `<div class="empty">${esc(CY.explicar(e))}</div>`;
   }
 }
@@ -957,14 +1036,17 @@ async function cargarObras() {
 let links = [];
 const fechaCorta = (d) => d ? d.toLocaleDateString("es-UY", { day: "numeric", month: "short", year: "numeric" }) : "—";
 const isoLocal = (d) => d.toLocaleDateString("sv");   // AAAA-MM-DD en la hora de acá
-const calculoDe = (token) => proyectos.find(p => p.entrega && p.entrega.token === token);
+const calculoDe = (token) => proyectos.find(p => (p.entrega && p.entrega.token === token) || (p.seguimiento && p.seguimiento.token === token));
 async function cargarLinks() {
   try {
     const s = await getDocs(collection(db, "entregas"));
     links = s.docs.map(d => { const x = d.data(); return { id: d.id, ...x, venceD: x.vence && x.vence.toDate ? x.vence.toDate() : null }; })
       .sort((a, b) => String(b.actualizado || "").localeCompare(String(a.actualizado || "")));
     const hoy = new Date();
-    $("links").innerHTML = links.length ? links.map(l => {
+    // calculo-43: los links de un proyecto se manejan adentro de él (pestaña «Links»); acá quedan sólo los sueltos
+    const sueltos = links.filter(l => !calculoDe(l.id));
+    $("links-bloque").classList.toggle("hide", !sueltos.length);
+    $("links").innerHTML = sueltos.length ? sueltos.map(l => {
       const estado = l.activo === false ? ["Desactivado", "q"] : (l.venceD && l.venceD < hoy) ? ["Vencido", "q"] : ["Activo hasta el " + fechaCorta(l.venceD), "d"];
       const c = calculoDe(l.id);
       return `<div class="tarj">
@@ -1034,6 +1116,7 @@ document.addEventListener("click", async (ev) => {
 });
 
 document.addEventListener("click", (ev) => {
+  if (ev.target.closest("a[href]")) return;          // calculo-43: «materiales y pedidos» abre la obra, no el proyecto
   const a = ev.target.closest("[data-abrir]");
   if (a) abrir(proyectos.find(p => p.id === a.dataset.abrir));
 });
@@ -1081,6 +1164,8 @@ function abrir(p) {
     ? `Creado por ${proy.creadoPor || "—"}${proy.creadoISO ? " el " + proy.creadoISO.slice(0,10) : ""}`
     : "Todavía no está guardado.";
   $("f-borrar").classList.toggle("hide", !proy.id);
+  $("f-archivar").classList.toggle("hide", !proy.id);
+  $("f-archivar").textContent = proy.archivado ? "Sacar de los archivados" : "Archivar este proyecto";
   refrescarCampos();
   scrollDe["pest:datos"] = 0; scrollDe.proy = 0;
   verPestaña("datos");
@@ -1168,7 +1253,7 @@ abrir3d();
 
 /* ═══ pestañas ═════════════════════════════════════════════ */
 // calculo-38 (25-nov-2026): en la lista, «Presupuestos de obra» (cargarObras). calculo-37 (25-nov-2026, Mauro): «Capas», el registro de las capas del muro y del techo y de los criterios que las deciden (capas.js).
-const PEST = [["datos","Medidas"],["piezas","Piezas"],["corte","Corte"],["croquis","Croquis"],["capas","Capas"],["cliente","Para el cliente"],["ficha","Ficha"]];
+const PEST = [["datos","Medidas"],["piezas","Piezas"],["corte","Corte"],["croquis","Croquis"],["capas","Capas"],["cliente","Links"],["ficha","Ficha"]];
 $("pest").innerHTML = PEST.map(([k,t],i) =>
   `<button data-p="${k}" class="${i===0?"on":""}">${t}</button>`).join("");
 function verPestaña(k) {
@@ -1277,6 +1362,18 @@ $("guardar").addEventListener("click", async () => {
   finally { b.disabled = false; b.textContent = "Guardar"; }
 });
 
+// calculo-43 (Mauro, 28-nov: «los proyectos viejos fueron pruebas… los podemos dejar desvinculados y limpiarlos»):
+// archivar no borra nada; el proyecto se esconde de la lista y vuelve con «Ver los archivados».
+$("f-archivar").addEventListener("click", async () => {
+  if (!proy || !proy.id) return;
+  const archivado = !proy.archivado;
+  try {
+    await updateDoc(doc(db, "calculos", proy.id), { archivado });
+    proy.archivado = archivado; const x = proyectos.find(p => p.id === proy.id); if (x) x.archivado = archivado;
+    CY.aviso(archivado ? "Archivado" : "De vuelta en la lista");
+    $("f-archivar").textContent = archivado ? "Sacar de los archivados" : "Archivar este proyecto";
+  } catch (e) { CY.aviso(CY.explicar(e), true); }
+});
 $("f-borrar").addEventListener("click", async () => {
   if (!proy || !proy.id) return;
   if (!confirm(`¿Borrar el cálculo «${proy.nombre}»?\n\nNo se puede deshacer.`)) return;
@@ -1299,7 +1396,7 @@ $("f-borrar").addEventListener("click", async () => {
    del cálculo, nada más: ni costos, ni el contacto, ni las notas. La página
    que lo muestra es `propuesta.html?p=<token>` (sin cuenta, por REST). En el
    cálculo queda `entrega` con el token y lo escrito, para volver a editarlo. */
-const ENT_CAMPOS = ["titulo", "para", "idioma", "descripcion", "incluye", "no_incluye", "precio", "moneda", "vence_iso"];
+const ENT_CAMPOS = ["titulo", "para", "idioma", "descripcion", "incluye", "no_incluye", "precio", "moneda", "vence_iso", "partes", "desglose"];
 const renglones = (t) => String(t || "").split("\n").map(x => x.trim()).filter(Boolean).slice(0, 40);
 const masDias = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
 function tokenNuevo() {
@@ -1330,6 +1427,45 @@ function descripcionDe() {
   return L.join("\n");
 }
 
+// calculo-43 (Mauro, 28-nov: «el acceso simplificado para el cliente, donde se hace simplemente una descripción de las
+// partes y se establece un total»): las PARTES de la yurta, una por una, escritas a partir del cálculo. Se editan a mano.
+function partesDe() {
+  const C = calc(), simple = P.tipo === 2, sobre = P.tono_tipo === 2, sinAnillo = simple && P.s_anillo !== 1;
+  const n = (v, d = 2) => Number(v).toFixed(d).replace(".", ",");
+  return [
+    { t: "La yurta", d: `${n(P.D, 1)} m de diámetro y ${n(C.area, 1)} m² de piso, con el muro de ${n(P.alto)} m de altura y el techo a ${Math.round(P.ang)}°.` },
+    { t: "El piso", d: `De madera, sobre ${un(C.n_pil)} pilares, vigas y tirantes, ${P.piso_tipo === 2 ? "con una capa de OSB encima, sin aislación" : `con dos capas de OSB y ${Math.round(P.tir_alt * 100)} cm de celulosa entre los tirantes`}. El borde lo cierra el anillo del piso.` },
+    { t: "El muro", d: `El trei: una celosía de listones de madera a 60°, abulonada cada ${Math.round(P.bul * 100)} cm, ${sinAnillo ? "sobre el anillo del piso" : "con el anillo periférico arriba"}. ${un(P.n_ab)} ${P.n_ab == 1 ? "puerta" : "puertas"} de ${n(P.anc_ab)} × ${n(P.alt_ab)} m${P.n_vt > 0 ? ` y ${un(P.n_vt)} ${P.n_vt == 1 ? "ventana" : "ventanas"} de ${n(P.vt_anc)} m de ancho` : ""}, cada abertura con su marco de madera.` },
+    { t: "El techo", d: simple
+        ? `${un(C.simple.n_perchas)} perchas, del toono hasta ${Math.round(C.desb_e * 100)} cm de alero, con ${sinAnillo ? "un cable de acero en el borde" : "el anillo periférico"} que toma el empuje.`
+        : `Doble techo ventilado: ${un(C.nt)} triángulos estructurales y ${un(P.n_per_r)} perchas con ${Math.round(P.desb * 100)} cm de alero, y una cámara de aire que ventila por el toono.` },
+    { t: "El toono", d: sobre
+        ? `De ${n(2 * P.r_toono)} m de diámetro, en sobrealto, con ${un(C.sobrealto.n_vent)} ventanas${C.sobrealto.n_abiertas ? ` (${un(C.sobrealto.n_abiertas)} se abren)` : ""} bajo un techito.`
+        : `De ${n(2 * P.r_toono)} m de diámetro, cerrado con un cuarto de domo geodésico.` },
+    { t: "Las capas", d: `Por dentro, algodón. En el muro, ${Math.round(C.A * 1000)} mm de aislación; en el techo, ${Math.round((simple ? (P.s_ais ?? 0.04) : C.H) * 1000)} mm. Afuera, Tyvek y la lona de PVC en el techo, y la tela náutica que respira en el muro.` },
+  ];
+}
+const pintarPartes = (ps) => { $("e-partes").innerHTML = ps.map((x, i) => `<div class="parte"><div class="q"><input data-pt="${i}" maxlength="60" value="${esc(x.t)}">
+  <button class="btn" type="button" data-quitar-parte="${i}" title="Quitar">✕</button></div>
+  <textarea data-pd="${i}" rows="3" maxlength="700">${esc(x.d)}</textarea></div>`).join("") || '<p class="ayuda" style="margin:0">Sin partes: escribilas a partir del cálculo.</p>'; };
+const leerPartes = () => [...document.querySelectorAll("#e-partes .parte")].map((el) => ({ t: el.querySelector("input").value.trim(), d: el.querySelector("textarea").value.trim() }))
+  .filter((x) => x.t || x.d).slice(0, 12);
+// El total: materiales + mano de obra. Los materiales se pueden traer de la obra del proyecto (Presupuestos).
+const numero = (id) => { const v = $(id).value.trim(); return v === "" ? null : parseFloat(v); };
+function pintarTotal() {
+  const a = numero("e-mat"), b = numero("e-mo");
+  const t = (isFinite(a) ? a : 0) + (isFinite(b) ? b : 0);
+  $("e-total").textContent = a === null && b === null ? "—" : `${$("e-moneda").value} ${Math.round(t).toLocaleString("es-UY")}`;
+}
+function pintarObraEnLinks() {
+  const o = proy && proy.id ? obraDe(proy.id) : null;
+  if (!o) { $("e-obra").innerHTML = CY.puede("presupuestos") ? "Este proyecto todavía no tiene lista de materiales en Presupuestos." : ""; return; }
+  const r = resumenObra(o, pedsT, provsT), monedas = Object.entries(r.total);
+  $("e-obra").innerHTML = `La obra: materiales ${esc(plataObra(r.total))}${r.faltan ? ` · <b>sin precio: ${r.faltan}</b>` : ""}. ` +
+    (monedas.length === 1 ? `<button class="btn" type="button" id="e-traer" data-m="${esc(monedas[0][0])}" data-v="${Math.round(monedas[0][1])}">Usar ese total</button>`
+      : monedas.length > 1 ? "Está en más de una moneda: poné el total a mano." : "");
+}
+
 function pintarEntrega() {
   if (!proy) return;
   const e = proy.entrega || {};
@@ -1339,8 +1475,12 @@ function pintarEntrega() {
   $("e-desc").value = e.descripcion ?? "";
   $("e-incluye").value = (e.incluye || []).join("\n");
   $("e-noincluye").value = (e.no_incluye || []).join("\n");
-  $("e-precio").value = e.precio ?? "";
+  pintarPartes(e.partes || []);
+  const dg = e.desglose || {};
+  $("e-mat").value = dg.materiales ?? (e.precio != null && dg.mano_obra == null ? e.precio : "");
+  $("e-mo").value = dg.mano_obra ?? "";
   $("e-moneda").value = e.moneda || "USD";
+  pintarTotal(); pintarObraEnLinks(); pintarSeguimiento();
   $("e-vence").value = e.vence_iso || masDias(30);
   $("e-crear").textContent = e.token ? "Actualizar el link" : "Crear el link";
   $("e-apagar").classList.toggle("hide", !(e.token && e.activo !== false));
@@ -1352,6 +1492,21 @@ function pintarEntrega() {
        <a class="btn" href="${esc(urlEntrega(e.token))}" target="_blank" rel="noopener">Ver como el cliente</a></div>`
     : "";
 }
+$("e-armar-partes").addEventListener("click", () => {
+  if (leerPartes().length && !confirm("¿Reemplazar las partes que están escritas?")) return;
+  pintarPartes(partesDe());
+});
+$("e-parte-mas").addEventListener("click", () => pintarPartes([...leerPartes(), { t: "", d: "" }]));
+$("e-partes").addEventListener("click", (ev) => {
+  const q = ev.target.closest("[data-quitar-parte]"); if (!q) return;
+  const ps = leerPartes(); ps.splice(+q.dataset.quitarParte, 1); pintarPartes(ps);
+});
+["e-mat", "e-mo", "e-moneda"].forEach((id) => $(id).addEventListener("input", pintarTotal));
+$("e-moneda").addEventListener("change", pintarTotal);
+$("e-obra").addEventListener("click", (ev) => {
+  const b = ev.target.closest("#e-traer"); if (!b) return;
+  $("e-mat").value = b.dataset.v; $("e-moneda").value = b.dataset.m; pintarTotal();
+});
 $("e-armar").addEventListener("click", () => {
   if ($("e-desc").value.trim() && !confirm("¿Reemplazar la descripción que está escrita?")) return;
   $("e-desc").value = descripcionDe();
@@ -1365,7 +1520,10 @@ async function guardarEntrega(activo) {
   if (!proy || !proy.id) { CY.aviso("Primero guardá el cálculo.", true); return; }
   if (sucio && !confirm("El cálculo tiene cambios sin guardar. El link va a llevar las medidas que ves ahora. ¿Seguir?")) return;
   const vence_iso = $("e-vence").value || masDias(30);
-  const precio = $("e-precio").value.trim() === "" ? null : parseFloat($("e-precio").value);
+  // calculo-43: el total es materiales + mano de obra; el link guarda las dos partes y el total en `precio`
+  const mat = numero("e-mat"), mo = numero("e-mo");
+  const precio = mat === null && mo === null ? null : (isFinite(mat) ? mat : 0) + (isFinite(mo) ? mo : 0);
+  const partes = leerPartes();
   const ant = proy.entrega || {};
   const token = ant.token || tokenNuevo();
   const datos = {}; CLAVES.forEach(k => { if (isFinite(P[k])) datos[k] = P[k]; });
@@ -1376,19 +1534,24 @@ async function guardarEntrega(activo) {
     descripcion: $("e-desc").value.trim(),
     incluye: renglones($("e-incluye").value),
     no_incluye: renglones($("e-noincluye").value),
+    tipo: "cliente",
+    partes,
     moneda: $("e-moneda").value,
     datos,
     vence: new Date(vence_iso + "T23:59:59"),
     activo: activo !== false,
     actualizado: new Date().toISOString(),
   };
-  if (precio !== null && isFinite(precio)) pub.precio = precio;
+  if (precio !== null && isFinite(precio)) {
+    pub.precio = precio;
+    pub.desglose = { materiales: isFinite(mat) && mat !== null ? mat : 0, mano_obra: isFinite(mo) && mo !== null ? mo : 0 };
+  }
   const b = $("e-crear"); b.disabled = true;
   try {
     await setDoc(doc(db, "entregas", token), pub);
     const entrega = { token, vence_iso, activo: pub.activo };
     ENT_CAMPOS.forEach(k => { if (k in pub) entrega[k] = pub[k]; });
-    if (!("precio" in pub)) entrega.precio = null;
+    if (!("precio" in pub)) { entrega.precio = null; entrega.desglose = null; }
     await updateDoc(doc(db, "calculos", proy.id), { entrega });
     proy.entrega = entrega;
     CY.aviso(pub.activo ? (ant.token ? "Link actualizado" : "Link creado") : "Link desactivado");
@@ -1399,6 +1562,67 @@ async function guardarEntrega(activo) {
 $("e-crear").addEventListener("click", () => guardarEntrega(true));
 $("e-apagar").addEventListener("click", () => {
   if (confirm("¿Desactivar el link? El cliente va a ver que ya no está disponible.")) guardarEntrega(false);
+});
+
+/* ═══ el link de SEGUIMIENTO para otro constructor (calculo-43) ═══════════
+   Mauro, 28-nov-2026: «para el seguimiento del proyecto de parte del constructor tiene que estar la opción también de
+   compartir un link a otro constructor». Es otro documento de `entregas/` (`tipo: "constructor"`), con su propio
+   token y la misma regla: sin cuenta, de a uno, activo y sin vencer. Lleva las medidas (el 3D, las piezas y el corte
+   salen de ahí en propuesta.html) y, si el proyecto tiene obra, en qué está cada material (presupuestos.js
+   `seguimientoDe`): nombre corto, cantidad y estado, SIN precios ni proveedores. En el cálculo queda `seguimiento`. */
+function pintarSeguimiento() {
+  const s = (proy && proy.seguimiento) || {};
+  $("s-para").value = s.para ?? "";
+  $("s-vence").value = s.vence_iso || masDias(60);
+  $("s-crear").textContent = s.token ? "Actualizar el link de seguimiento" : "Crear el link de seguimiento";
+  $("s-apagar").classList.toggle("hide", !(s.token && s.activo !== false));
+  const vencido = s.vence_iso && s.vence_iso < new Date().toISOString().slice(0, 10);
+  $("s-link").innerHTML = s.token
+    ? `<div class="ent-link">${esc(urlEntrega(s.token))}</div>
+       <p class="ayuda">${s.activo === false ? "<b>Desactivado</b>." : vencido ? "<b>Vencido</b>: poné otra fecha y actualizalo." : "Activo hasta el " + esc(s.vence_iso) + "."}</p>
+       <div class="row"><button class="btn" id="s-copiar" type="button">Copiar el link</button>
+       <a class="btn" href="${esc(urlEntrega(s.token))}" target="_blank" rel="noopener">Ver como el constructor</a></div>`
+    : "";
+}
+async function guardarSeguimiento(activo) {
+  if (!proy || !proy.id) { CY.aviso("Primero guardá el cálculo.", true); return; }
+  if (sucio && !confirm("El cálculo tiene cambios sin guardar. El link va a llevar las medidas que ves ahora. ¿Seguir?")) return;
+  const ant = proy.seguimiento || {}, token = ant.token || tokenNuevo();
+  const vence_iso = $("s-vence").value || masDias(60);
+  const datos = {}; CLAVES.forEach(k => { if (isFinite(P[k])) datos[k] = P[k]; });
+  const o = obraDe(proy.id);
+  const pub = {
+    tipo: "constructor",
+    titulo: (proy.nombre || "Yurta").slice(0, 120),
+    para: $("s-para").value.trim().slice(0, 80),
+    idioma: "es",
+    descripcion: "",
+    incluye: [],
+    no_incluye: [],
+    moneda: "USD",
+    datos,
+    obra: o ? seguimientoDe(o, pedsT, provsT) : [],
+    vence: new Date(vence_iso + "T23:59:59"),
+    activo: activo !== false,
+    actualizado: new Date().toISOString(),
+  };
+  const b = $("s-crear"); b.disabled = true;
+  try {
+    await setDoc(doc(db, "entregas", token), pub);
+    const seguimiento = { token, para: pub.para, vence_iso, activo: pub.activo };
+    await updateDoc(doc(db, "calculos", proy.id), { seguimiento });
+    proy.seguimiento = seguimiento; const x = proyectos.find(p => p.id === proy.id); if (x) x.seguimiento = seguimiento;
+    CY.aviso(pub.activo ? (ant.token ? "Link de seguimiento actualizado" : "Link de seguimiento creado") : "Link de seguimiento desactivado");
+    pintarSeguimiento();
+  } catch (e) { CY.aviso(CY.explicar(e), true); }
+  finally { b.disabled = false; }
+}
+$("s-crear").addEventListener("click", () => guardarSeguimiento(true));
+$("s-apagar").addEventListener("click", () => { if (confirm("¿Desactivar el link de seguimiento?")) guardarSeguimiento(false); });
+$("s-link").addEventListener("click", async (ev) => {
+  if (!ev.target.closest("#s-copiar")) return;
+  try { await navigator.clipboard.writeText(urlEntrega(proy.seguimiento.token)); CY.aviso("Link copiado"); }
+  catch { CY.aviso("No pude copiar: mantené apretado el link.", true); }
 });
 
 /* ═══ copiar ═══════════════════════════════════════════════ */

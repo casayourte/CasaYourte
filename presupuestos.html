@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" href="./icono-192.png">
 <!--
-  presupuestos.html — Presupuestos y proveedores. Sello: presupuestos-9 (ver CY.PANEL)
+  presupuestos.html — Presupuestos y proveedores. Sello: presupuestos-10 (ver CY.PANEL)
 
   3-nov-2026, Mauro: «una lista que sea presupuestos y proveedores contando el
   estado del pedido, lo que fue solicitado y esperando, seguir ahí la línea de
@@ -239,14 +239,14 @@ import { cargarFirebase,
          db, auth, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc,
          collection, Bytes, onAuthStateChanged, signOut } from "./firebase-init.js";
 import { CY } from "./nucleo.js";
-import { ESTADOS, RUBROS, MONEDAS, piezasDe, proveedoresDeMaterial, nuevoComentario, comentariosDe, vigente, materialesDe, comparativa, totalesPorProveedor, sinCotizar, costoDeMateriales,
+import { ESTADOS, RUBROS, MONEDAS, piezasDe, proveedoresDeMaterial, nuevoComentario, comentariosDe, vigente, nombreCorto, materialesDe, comparativa, totalesPorProveedor, sinCotizar, costoDeMateriales,
          estadoTrasHilo, estadoTrasPrecios, leerPrecio, mailDePedido,
          ultimaRespuesta, esNueva, respuestasRecientes } from "./presupuestos.js";
 
 import { NOMBRES_MAT } from "./calculo-geo.js";
 import { GRUPOS_MAT } from "./calculo-3d.js";
 
-CY.PANEL = "presupuestos-9";
+CY.PANEL = "presupuestos-10";
 CY.alSalir = () => { CY.usuario = null; signOut(auth).then(() => location.replace("./admin.html")); };
 
 if (!await CY.conFirebase(cargarFirebase)) throw new Error("sin SDK");
@@ -281,14 +281,7 @@ const htmlComentarios = (lista, clave, titulo = "Comentarios") => `<div class="c
   <button class="btn" type="button" data-comentar="${esc(clave)}">Comentar</button></div></div>`;
 // El nombre corto de un material: sin lo de entre paréntesis ni lo que va después de la primera coma («Vigas del piso
 // 190×40 mm, cepillado» → «Vigas del piso 190×40 mm»). El entero se ve al desplegar.
-// Se van los paréntesis largos (para qué va) y las colas de terminación o envase («, cepillado», «, rollo de …»); los
-// cortos quedan («(zócalos)», «(con ranura)»).
-const corto = (n) => {
-  const c = String(n || "").replace(/\s*\(([^)]*)\)/g, (t, x) => x.length > 18 ? "" : t)
-    .split(/,\s/).filter((x, i) => !i || !/^(cepillad|zincad|galvaniz|rollo|bobina|secad|sin tratar|de \d|\d)/i.test(x)).join(", ")
-    .replace(/\s+/g, " ").trim();
-  return c || String(n || "");
-};
+const corto = nombreCorto;   // presupuestos-js-9: vive en presupuestos.js (lo usa también el link del constructor)
 const NOMBRE_PIEZA = { ...Object.fromEntries(Object.keys(GRUPOS_MAT).map((k) => [k, typeof NOMBRES_MAT[k] === "string" ? NOMBRES_MAT[k] : k])),
   osb_inf: "OSB de abajo", osb_sup: "OSB de arriba" };
 const VISTAS = ["v-lista", "v-prov", "v-obra", "v-pieza", "v-pedido"];
@@ -299,10 +292,11 @@ async function cargar() {
     const [a, b, c] = await Promise.all(["presupuestos", "proveedores", "presupuesto_pedidos"].map((n) => getDocs(collection(db, n))));
     // presupuestos-9: lo que se mudó a otro id (`reemplazadoPor`) no se muestra; su dirección vieja lleva a la nueva.
     const todas = a.docs.map((d) => ({ id: d.id, ...d.data() }));
-    reemplazos = Object.fromEntries(todas.filter((o) => !vigente(o)).map((o) => [o.id, o.reemplazadoPor]));
+    reemplazos = Object.fromEntries(todas.filter((o) => o.reemplazadoPor).map((o) => [o.id, o.reemplazadoPor]));
     obras = todas.filter(vigente);
+    const fuera = new Set(todas.filter((o) => !vigente(o)).map((o) => o.id));   // los pedidos de una obra archivada, tampoco
     proveedores = b.docs.map((d) => ({ id: d.id, ...d.data() })).sort((x, y) => String(x.nombre).localeCompare(String(y.nombre)));
-    pedidos = c.docs.map((d) => ({ id: d.id, ...d.data() })).filter(vigente);
+    pedidos = c.docs.map((d) => ({ id: d.id, ...d.data() })).filter((q) => vigente(q) && !fuera.has(q.presupuesto));
   } catch (e) { $("lista").innerHTML = `<div class="empty">${esc(CY.explicar(e))}</div>`; return false; }
   return true;
 }

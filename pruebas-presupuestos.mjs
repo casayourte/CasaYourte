@@ -3,7 +3,7 @@
 import fs from "node:fs";
 import { leerPrecio, materialesDe, comparativa, totalesPorProveedor, sinCotizar,
          estadoTrasHilo, estadoTrasPrecios, mailDePedido, ESTADO_IDS, RUBRO_IDS,
-         ultimaRespuesta, esNueva, piezaDe, piezasDe, proveedoresDeMaterial, nuevoComentario, comentariosDe, vigente, respuestasRecientes, leerRef, costoDeMateriales, MONEDAS } from "./presupuestos.js";
+         ultimaRespuesta, esNueva, piezaDe, piezasDe, proveedoresDeMaterial, nuevoComentario, comentariosDe, vigente, nombreCorto, resumenObra, seguimientoDe, GRUPO_PEDIDO, respuestasRecientes, leerRef, costoDeMateriales, MONEDAS } from "./presupuestos.js";
 
 let bien = 0, mal = 0;
 const ok = (n, c) => { if (c) bien++; else { mal++; console.log("  ✗ " + n); } };
@@ -191,6 +191,24 @@ console.log("9 · el proveedor de cada material y los comentarios (presupuestos-
   const html = fs.readFileSync(new URL("./presupuestos.html", import.meta.url), "utf8");
   ok("la página: mostrar proveedor, filtro, usar en el presupuesto y comentar", /id="o-verprov"/.test(html) && /id="o-filtroprov"/.test(html) && /data-usar-prov=/.test(html) && /data-comentar=/.test(html) && /id="pv-comentarios"/.test(html));
   ok("la página oculta lo reemplazado y lleva la dirección vieja a la nueva", /filter\(vigente\)/.test(html) && /reemplazos\[oid\]/.test(html));
+}
+
+console.log("10 · el proyecto: archivado, resumen y seguimiento (presupuestos-js-9)");
+{
+  ok("lo archivado no está vigente", !vigente({ id: "x", archivado: true }) && vigente({ id: "x", archivado: false }));
+  ok("el nombre corto saca la explicación y la terminación", nombreCorto("Tyvek (protege la lana de la condensación), rollo de 0,91 m") === "Tyvek"
+    && nombreCorto("Vigas del piso 190×40 mm, cepillado") === "Vigas del piso 190×40 mm" && nombreCorto("Tapas exteriores (con ranura) 60×20 mm") === "Tapas exteriores (con ranura) 60×20 mm");
+  ok("cada estado de pedido tiene su grupo", ESTADO_IDS.every((e) => ["pendientes", "realizados", "cerrados"].includes(GRUPO_PEDIDO[e])));
+  const pres = { id: "o1", materiales: { a: { nombre: "Tirantes, cepillado", cantidad: 10, unidad: "m", rubro: "madera" }, b: { nombre: "Vigas", cantidad: 4, unidad: "m", rubro: "madera", ref: { total: 50, moneda: "BRL", fuente: "SINAPI" } }, c: { nombre: "Lona", cantidad: 1, unidad: "u", rubro: "lonas" } } };
+  const peds = [{ id: "q1", presupuesto: "o1", proveedor: "pv-x", estado: "cotizado", items: ["a"], precios: { a: { precio: 7, moneda: "BRL", unidad: "m" } } },
+    { id: "q2", presupuesto: "o1", proveedor: "pv-y", estado: "pedido", items: ["c"] }, { id: "q3", presupuesto: "o1", proveedor: "pv-z", estado: "descartado", items: ["c"] },
+    { id: "q4", presupuesto: "otra", proveedor: "pv-x", estado: "pedido", items: [] }, { id: "q5", presupuesto: "o1", proveedor: "pv-x", estado: "pedido", items: [], reemplazadoPor: "q1" }];
+  const r = resumenObra(pres, peds, [{ id: "pv-x", nombre: "Equis" }]);
+  ok("el resumen de una obra: costo, sin precio y pedidos por grupo (sin los de otra obra ni los reemplazados)", r.total.BRL === 120 && r.faltan === 1 && r.materiales === 3
+    && r.pedidos.pendientes === 1 && r.pedidos.realizados === 1 && r.pedidos.cerrados === 1);
+  const seg = seguimientoDe(pres, peds, [{ id: "pv-x", nombre: "Equis" }]);
+  ok("el seguimiento del constructor: nombre corto, cantidad y estado", seg.length === 3 && seg[0].n === "Tirantes" && seg[0].c === "10 m" && seg[0].e === "cotizado" && seg[1].e === "referencia" && seg[2].e === "falta");
+  ok("el seguimiento no lleva precios ni proveedores", !/Equis|pv-|precio|total|BRL|SINAPI|\b7\b|\b50\b|120/.test(JSON.stringify(seg)) && seg.every((x) => Object.keys(x).every((k) => ["n", "c", "e", "r"].includes(k))));
 }
 
 console.log(`\n${bien} pasadas, ${mal} fallidas`);

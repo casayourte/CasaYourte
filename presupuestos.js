@@ -28,7 +28,7 @@
 // Sin Firebase y sin DOM: lo prueba `node pruebas-presupuestos.mjs`.
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const VERSION_PRESUPUESTOS = "presupuestos-js-8";
+export const VERSION_PRESUPUESTOS = "presupuestos-js-9";
 
 export const ESTADOS = [
   ["por_pedir", "Por pedir: el mail está listo y sin mandar"],
@@ -361,5 +361,34 @@ export function comentariosDe(x) {
     .slice().sort((a, b) => String(b.en || "").localeCompare(String(a.en || "")));
 }
 // Lo que se mudó a otro id (una obra o un pedido renombrado) no se muestra: `reemplazadoPor` dice adónde fue.
-export const vigente = (x) => !(x && typeof x.reemplazadoPor === "string" && x.reemplazadoPor);
+// presupuestos-js-9 (Mauro, 28-nov: «los proyectos viejos fueron pruebas… los podemos dejar desvinculados y
+// limpiarlos»): lo `archivado` tampoco (sigue en la base; se borra a mano si se quiere).
+export const vigente = (x) => !(x && ((typeof x.reemplazadoPor === "string" && x.reemplazadoPor) || x.archivado === true));
+
+// ── presupuestos-js-9: lo que Cálculos y los links necesitan de una obra ──
+// El nombre corto de un material: sin los paréntesis largos (para qué va) ni las colas de terminación o envase
+// («, cepillado», «, rollo de …»); los paréntesis cortos quedan («(zócalos)», «(con ranura)»).
+export function nombreCorto(n) {
+  const c = String(n || "").replace(/\s*\(([^)]*)\)/g, (t, x) => x.length > 18 ? "" : t)
+    .split(/,\s/).filter((x, i) => !i || !/^(cepillad|zincad|galvaniz|rollo|bobina|secad|sin tratar|de \d|\d)/i.test(x)).join(", ")
+    .replace(/\s+/g, " ").trim();
+  return c || String(n || "");
+}
+// Los pedidos, en tres grupos: los que esperan algo, los que ya tienen precio y los que se cerraron sin él.
+export const GRUPO_PEDIDO = { por_pedir: "pendientes", pedido: "pendientes", respondido: "pendientes", cotizado: "realizados", sin_respuesta: "cerrados", descartado: "cerrados" };
+// El resumen de una obra para la tarjeta de su proyecto: el costo de materiales, cuántos sin precio y los pedidos por grupo.
+export function resumenObra(pres, pedidos, proveedores) {
+  const cm = costoDeMateriales(pres, pedidos, proveedores);
+  const peds = { pendientes: 0, realizados: 0, cerrados: 0 };
+  for (const q of pedidos || []) if (q.presupuesto === pres.id && vigente(q)) peds[GRUPO_PEDIDO[q.estado || "por_pedir"] || "pendientes"]++;
+  return { total: cm.total, faltan: cm.faltan.length, materiales: materialesDe(pres).length, pedidos: peds };
+}
+// La lista que ve el constructor en su link de seguimiento: nombre corto, cantidad y en qué está cada material.
+// SIN precios ni proveedores (el link se lee sin cuenta). e: "falta" | "referencia" | "cotizado"; elegido: ya tiene proveedor.
+export function seguimientoDe(pres, pedidos, proveedores) {
+  const cm = costoDeMateriales(pres, pedidos, proveedores);
+  return cm.secciones.flatMap((x) => x.filas).map(({ material: m, costo }) => ({
+    n: nombreCorto(m.nombre).slice(0, 120), c: `${m.cantidad} ${m.unidad || ""}`.trim().slice(0, 40), e: costo.tipo, r: String(m.rubro || "").slice(0, 40),
+  })).slice(0, 150);
+}
 
