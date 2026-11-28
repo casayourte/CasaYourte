@@ -195,7 +195,8 @@
 //   (y el menú de abajo) se salían de la pantalla; las filas de botones bajan de renglón.
 // v116 (28-nov-2026) — calculo-47 + presupuestos-12 + presupuestos-js-12 (Mauro): la lista de materiales se actualiza sola al guardar
 //   el cálculo, salvo los materiales que están en un pedido ya mandado: ésos quedan avisados en Presupuestos y en Cálculos.
-const VERSION = 'cy-shell-v116';
+// v117 (28-nov-2026) — calculo-48 (Mauro: «no veo la pestaña»): la pestaña Materiales en el proyecto de Cálculos, con el 3D de cada pieza.
+const VERSION = 'cy-shell-v117';
 
 // v69 · 29-oct-2026 · `nucleo.js` (nucleo-32, general:C7): CY.explicar usa la tabla
 //   común de `errores.js` del panel (datos) y le suma sus dos causas propias.
