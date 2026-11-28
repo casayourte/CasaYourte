@@ -1,4 +1,6 @@
 // calculo-3d.js — el modelo en 3D de la estructura, con las medidas del cálculo.
+// Sello: 3d-23 (28-nov-2026, Mauro): el anillo periférico EN CINTAS (geo-18): sus vueltas por fuera del trei, al ras de su
+// cabeza, y un bulón en cada cruce de arriba («anillo/cintas», «anillo/bulones»); el anillo del piso sigue siendo el suyo.
 // Sello: 3d-22 (28-nov-2026, Mauro: «hay dibujos que aparecen en más de un material»): cada pieza lleva su `sub` dentro de la parte
 // (montantes de vano y sueltos, tapas interiores y exteriores, el sobrealto pieza por pieza, el domo y su policarbonato) y
 // GRUPOS_MAT apunta a «parte/sub»; `solo()` deja a la vista sólo esas piezas y `encuadrarA()` lleva la cámara a su caja.
@@ -88,7 +90,7 @@
 // de abajo (donde apoyan los tirantes). Todo sale de calc(P): si cambia una
 // medida, cambia el modelo.
 
-export const SELLO_3D = "3d-22";
+export const SELLO_3D = "3d-23";
 import { escuadraSimple, chasis } from "./calculo-geo.js";
 export const THREE_URL = "https://cdn.jsdelivr.net/npm/three@0.160.0/+esm";
 export const ORBIT_URL = "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js/+esm";
@@ -154,6 +156,7 @@ export const GRUPOS = PARTES;   // el nombre de 3d-1
 export const GRUPOS_MAT = {
   // 3d-22: «parte/sub» es sólo esa pieza de la parte (ver `sub` en piezas3d). Cada material tiene SU dibujo: dos
   // renglones distintos no comparten uno, salvo los que son la misma pieza (el anillo del piso, en sus dos formas).
+  anillo_cintas: ["anillo/cintas"], anillo_listones: ["anillo/cintas"], bulones_anillo: ["anillo/bulones"],
   pilares: ["pilares"], vigas: ["vigas"], tirantes: ["tirantes"], anillo_piso: ["anillo_piso"], anillo_piso_lis: ["anillo_piso"],
   osb: ["osb_inf", "osb_sup"], osb_inf: ["osb_inf"], osb_sup: ["osb_sup"], trei: ["trei"], zocalos: ["zocalos"], anillo: ["anillo"],
   montantes: ["montantes/vano"], montantes_sueltos: ["montantes/sueltos"], tapas: ["tapas/int"], tapas_ext: ["tapas/ext"], cabezales: ["cabezales"],
@@ -229,6 +232,7 @@ export const CAMPO_PARTES = {
   E: ["anillo", "anillo_piso"], e_mad: ["anillo", "anillo_piso", "toono"],
   n_cap: ["anillo", "anillo_piso"], ap_tipo: ["anillo_piso"], ap_vueltas: ["anillo_piso"], ap_esp: ["anillo_piso"], ap_alto: ["anillo_piso"], n_partes: ["anillo"], T: ["trei"],
   e_per: ["cinta"], anc_per: ["cinta"],
+  an_tipo: ["anillo", "cable", "escuadras", "montantes", "cal"], an_vueltas: ["anillo"], an_esp: ["anillo"], an_alto: ["anillo", "montantes"], an_largo: ["anillo"],
   e_trei: ["trei"], anc_trei: ["trei"], bul: ["trei"], b_borde: ["trei"],
   e_int: ["zocalos"], anc_int: ["zocalos"],
   paso_t: ["tirantes"], tir_alt: ["tirantes", "anillo_piso"], tir_anc: ["tirantes"],
@@ -397,12 +401,12 @@ export function piezas3d(P, C) {
     barra("tirantes", v3(-t.L / 2, yTir / 2, sz * t.x), v3(t.L / 2, yTir / 2, sz * t.x), P.tir_anc, P.tir_alt, [0, 1, 0], "madera");
   // 3d-19: el anillo del piso de listones curvados (3 vueltas de canto, en la ranura de los tirantes) o el sándwich de siempre
   if (C.ap.on) anillo("anillo_piso", C.ap.r1, C.ap.r2, yTir - C.ap.alto, yTir, "anillo");
-  else anillo("anillo_piso", C.Rint, C.Rext, yTir - C.alto_an, yTir, "anillo");
+  else anillo("anillo_piso", C.Rint, C.Rext_E ?? C.Rext, yTir - (C.alto_col ?? C.alto_an), yTir, "anillo");   // 3d-23: el del piso es el colado, aunque el de arriba sea en cintas
   disco("osb_sup", C.R, yTir, yPiso, "osb");
 
   // ── el trei: dos familias de listones a 60°, sobre su radio medio ──
   const yt = yPiso + P.alto;                     // cabeza del trei
-  const yA0 = yt - P.e_mad, yA = yA0 + C.alto_an;  // el anillo periférico: el trei cubre su primera capa
+  const yA0 = yt + (C.an ? C.an.y0 : -P.e_mad), yA = yA0 + C.alto_an;  // el anillo periférico: el trei cubre su primera capa (3d-23: las cintas, al ras de su cabeza)
   const yMuro = conAnillo ? yA0 : yt;              // 3d-12: sin anillo, el muro llega a la cabeza del trei
   const umb = P.umb_esp || 0;
   // El tope de los montantes: la cara de abajo del anillo o, sin anillo (3d-12),
@@ -448,7 +452,13 @@ export function piezas3d(P, C) {
     }
     malla("zocalos", "madera", v);
   }
-  if (conAnillo) anillo("anillo", C.Rint, C.Rext, yA0, yA, "anillo");
+  if (conAnillo && C.an && C.an.on) {
+    // 3d-23: las vueltas de cinta, por fuera del trei (cada una su color, para contarlas), y el bulón de cada cruce
+    for (let i = 0; i < C.an.vueltas; i++) out.push({ g: "anillo", tipo: "anillo", r1: C.an.r1 + i * C.an.esp, r2: C.an.r1 + (i + 1) * C.an.esp, y1: yA0, y2: yA, mat: i % 2 ? "madera2" : "anillo", sub: "cintas" });
+    const yB = yt - (P.b_borde || 0.02);
+    for (let j = 0; j < C.n_pts; j++) { const th = 2 * Math.PI * j / C.n_pts;
+      barra("anillo", pol(C.r_trei_int - (P.e_int || 0) - 0.006, th, yB), pol(C.an.r2 + 0.012, th, yB), 0.008, 0.008, [0, 1, 0], "metal", "bulones"); }
+  } else if (conAnillo) anillo("anillo", C.Rint, C.Rext, yA0, yA, "anillo");
 
   // ── 3d-17: el chasis de cada vano (geo-14) y los montantes sueltos ──
   {

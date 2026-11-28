@@ -187,7 +187,9 @@
 //   lista de PROYECTOS (cada uno con su obra y sus pedidos; lo archivado, las pruebas, aparte; lo suelto, en «Para ordenar»); la
 //   pestaña «Links»: el del cliente con las partes y el total en materiales y mano de obra, y uno de seguimiento para otro
 //   constructor. Hay que publicar REGLAS.txt (entregas suma tipo, partes, desglose y obra).
-const VERSION = 'cy-shell-v112';
+// v113 (28-nov-2026) — geo-18 + 3d-23 + calculo-44 + pieza3d-3 + presupuestos-js-10 (+ propuesta-10) (Mauro): el anillo periférico
+//   EN CINTAS abulonadas al trei (de arranque, simple y doble; reemplaza al cable), con su despiece de taller vuelta por vuelta.
+const VERSION = 'cy-shell-v113';
 
 // v69 · 29-oct-2026 · `nucleo.js` (nucleo-32, general:C7): CY.explicar usa la tabla
 //   común de `errores.js` del panel (datos) y le suma sus dos causas propias.

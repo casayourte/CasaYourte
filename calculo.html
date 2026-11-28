@@ -293,12 +293,12 @@ import { cargarFirebase,
          db, auth, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, addDoc,
          collection, serverTimestamp, onAuthStateChanged, signOut } from "./firebase-init.js";
 import { CY } from "./nucleo.js";
-import { calc as calcGeo, corte, vanos, materiales, NOMBRES_MAT, renglonMat } from "./calculo-geo.js";
+import { calc as calcGeo, corte, vanos, materiales, NOMBRES_MAT, renglonMat, despieceAnillo } from "./calculo-geo.js";
 import { montar as montar3d, PARTES as PARTES3D, CAMPO_PARTES } from "./calculo-3d.js";
 import { CAPAS, CRITERIOS } from "./capas.js";
 import { costoDeMateriales, resumenObra, seguimientoDe, vigente } from "./presupuestos.js";
 
-CY.PANEL = "calculo-43";
+CY.PANEL = "calculo-44";
 CY.alSalir = () => { CY.usuario = null; signOut(auth).then(() => location.replace("./admin.html")); };
 
 // ── El SDK se baja acá, y recién después arranca la pantalla ────────────────
@@ -335,6 +335,13 @@ const CAMPOS = [
   ["n_cap",    "Capas del anillo",                2,     "unidades"],
   ["n_partes", "Partes para el transporte",       6,     "en 7 m son 6"],
   ["T",        "<b>T</b> del anillo al trei",     0.000, "m · 0 en Christine"],
+  ["·","EL ANILLO PERIFÉRICO EN CINTAS · ARRIBA"],
+  ["an_tipo",  "Anillo periférico de arriba",     2,     "2 = cintas abulonadas al trei, sin colar (se desarma; reemplaza al cable en la simple) · 1 = colado (Christine)", [[2, "Cintas abulonadas"], [1, "Colado"]]],
+  ["an_vueltas","Cintas · vueltas",               3,     "unidades · cada vuelta da todo el perímetro, por fuera del trei"],
+  ["an_esp",   "Cintas · espesor del listón",     0.010, "m · cada vuelta corre el radio este espesor"],
+  ["an_alto",  "Cintas · ancho del listón",       0.040, "m · de canto, al ras de la cabeza del trei"],
+  ["an_largo", "Cintas · largo del listón",       6.10,  "m · el comercial: de ahí salen los listones de cada vuelta"],
+  ["an_bul_extra","Bulón del anillo · lo que sobra",0.016,"m · arandelas, tuerca y rosca afuera, además del sándwich"],
   ["·","LA DOBLE CINTA"],
   ["e_per",    "<b>S</b> espesor de un listón",   0.010, "m · van dos: c = 2 × S"],
   ["anc_per",  "<b>P</b> alto de la cinta",       0.020, "m"],
@@ -426,6 +433,8 @@ const SOLO = {
   doble: ["desb", "ais_techo", "e_per", "anc_per", "n_tri", "tri_anc", "tri_esp", "n_per_r", "sep_max", "diente", "tapa_cam", "tapa_ranura", "ts_giro", "ts_esp", "ts_rendija"],
   simple: ["desb_s", "esc", "s_ais", "s_anillo", "cab_dist"],
   cable: ["cab_dist"],                     // sólo con el cable (no con el anillo)
+  cintas: ["an_vueltas", "an_esp", "an_alto", "an_largo", "an_bul_extra"],   // calculo-44: sólo con el anillo en cintas
+  colado: ["n_partes", "s_anillo", "cab_dist"],   // calculo-44: con las cintas no hay partes de transporte ni cable
   piso2: ["osb_inf"],                      // sólo con el piso de doble capa
   apis: ["ap_vueltas", "ap_esp", "ap_alto"],   // sólo con el anillo de listones curvados
   ventanas: ["vt_anc", "vt_ant"],
@@ -438,7 +447,7 @@ const SOLO = {
 };
 const usa = (k) => !((SOLO.doble.includes(k) && P.tipo === 2) || (SOLO.simple.includes(k) && P.tipo !== 2)
   || (SOLO.domo.includes(k) && P.tono_tipo === 2) || (SOLO.sobre.includes(k) && P.tono_tipo !== 2)
-  || (SOLO.cable.includes(k) && P.s_anillo === 1) || (SOLO.piso2.includes(k) && P.piso_tipo === 2) || (SOLO.apis.includes(k) && P.ap_tipo !== 2)
+  || (SOLO.cable.includes(k) && P.s_anillo === 1) || (SOLO.cintas.includes(k) && P.an_tipo !== 2) || (SOLO.colado.includes(k) && P.an_tipo === 2) || (SOLO.piso2.includes(k) && P.piso_tipo === 2) || (SOLO.apis.includes(k) && P.ap_tipo !== 2)
   || (SOLO.ventanas.includes(k) && !(P.n_vt > 0))
   || (SOLO.arriba.includes(k) && P.tipo === 2 && P.s_anillo !== 1)
   || (SOLO.puertas.includes(k) && !(P.n_ab > 0))
@@ -450,7 +459,7 @@ const CASOS = {
   m7:        {D:7, ais_nom:.120, ais_techo:.120, E:.050, e_mad:.040, e_trei:.020, T:.042, anc_per:.040, tri_anc:.080, tri_esp:.040,
               alto:2.280, n_per_r:36, desb:.474, r_toono:1.000},
   // Christine: los valores por defecto (manual del plancher, 1-nov-2026); el toono, el de la obra.
-  christine: { ...PORDEF },
+  christine: { ...PORDEF, an_tipo: 1 },   // calculo-44: el manual de Christine es con el anillo colado
   // calculo-23: la propuesta para la simple (Mauro, 17-nov-2026): Christine con
   // una percha por cruce del trei y el toono en sobrealto con 8 ventanas de 30 cm.
   simple:    { ...PORDEF, tipo: 2, tono_tipo: 2 },
@@ -488,6 +497,45 @@ function tarjeta(tit, nota, filas, avisos) {
   return `<div class="tarj"><h3>${tit}</h3>${nota ? `<p class="sub" style="margin-bottom:.55rem">${nota}</p>` : ""}${f}${a}</div>`;
 }
 
+/* ═══ el anillo periférico EN CINTAS, para el taller (calculo-44, geo-18) ═══════════
+   Mauro, 28-nov-2026: «estos detalles técnicos tienen que mostrarse en el cálculo cuando se hace el despiece para la
+   fabricación de estas piezas… se preparan en el taller y se separan para la primera vuelta, la segunda, la tercera».
+   Los números salen de despieceAnillo() (calculo-geo.js); acá sólo se ordenan para cortar, perforar y armar. */
+function tarjetaCintas(C) {
+  const D = despieceAnillo(P, C), cm = (v) => (v * 100).toFixed(1).replace(".", ",") + " cm";
+  const grupos = (b) => b.grupos.map(g => `${g.n} de ${m(g.largo)} · ${g.agujeros} agujeros`).join(" + ");
+  let h = tarjeta(`En cintas: ${un(C.an.vueltas)} vueltas abulonadas al trei`,
+    `Por fuera del trei, en su parte alta y al ras de su cabeza, sin colar: la yurta se desarma. En cada cruce de arriba del
+    trei va un bulón que hace sándwich con el zócalo superior, los dos listones del trei y todas las vueltas. Cada vuelta
+    queda ${mm(C.an.esp)} más afuera que la anterior: su perímetro y la distancia entre sus agujeros crecen, y por eso
+    cada vuelta se corta y se perfora aparte.`, [
+    ["", "Radio de la cara de afuera del trei", "donde apoya la primera vuelta", m(C.an.r1), "d"],
+    ["", "Radio de afuera del anillo", `+ ${un(C.an.vueltas)} × ${mm(C.an.esp)}`, m(C.an.r2), ""],
+    ["", "Agujeros por vuelta", "uno por cruce de arriba del trei", un(C.n_pts), "d"],
+    ["", "Listón", `${mm(C.an.alto)} × ${mm(C.an.esp)}, de ${m(D.largoComercial)}`, `${un(D.listonesCintas)} + ${un(D.listonesZocalos)} de zócalos`, "d"],
+    ["", "Bulones del anillo", `agarre ${mm(D.bulon.agarre)} (zócalo + trei + cintas)`, `${un(D.bulon.n)} · ${esc(D.bulon.nombre)}`, "d"],
+    ["", "Volumen neto", "", m3(C.vol_an), ""],
+  ]);
+  h += tarjeta("Despiece para el taller · cada vuelta por separado",
+    `Cada listón corta a medio paso de sus agujeros de punta: el primero va a medio paso de la punta y los demás, a un
+    paso. Las uniones de una vuelta caen corridas respecto de las de la anterior, para que nunca coincidan. Marcá cada
+    listón con su vuelta y su orden (V1-1, V1-2…).`,
+    D.vueltas.map(v => [String(v.vuelta), `Vuelta ${v.vuelta} · radio ${m(v.r)}`,
+      `paso ${mm1(v.paso)} · primer agujero a ${mm1(v.primero)} de la punta · ${grupos(v)}${v.corrimiento ? ` · arranca ${un(v.corrimiento)} agujeros corrida` : ""}`,
+      `${un(v.listones)} listones · ${m(v.perimetro)}`, "d"]).concat([
+      ["Z", `Zócalos, abajo y arriba (iguales) · radio ${m(D.zocalo.r)}`,
+        `paso ${mm1(D.zocalo.paso)} · primer agujero a ${mm1(D.zocalo.primero)} de la punta · ${grupos(D.zocalo)}`,
+        `2 × ${un(D.zocalo.listones)} listones`, "d"]]));
+  h += tarjeta("El armado del muro, hasta el anillo", "", [
+    ["1", "El zócalo de abajo", "es la primera referencia: en cada cruce de abajo del trei, con la escuadra, se atornilla a la estructura del piso", "", ""],
+    ["2", "El trei", "se abre sobre el zócalo y se fija cruce por cruce", "", ""],
+    ["3", "El zócalo de arriba", `igual al de abajo; en cada cruce de arriba se pasan los ${un(D.bulon.n)} bulones, que sobresalen lo necesario`, "", ""],
+    ["4", "Las cintas", `se suman de a una, vuelta 1, 2${C.an.vueltas > 2 ? ", 3" : ""}${C.an.vueltas > 3 ? "…" : ""}, ensartadas en los bulones; al final, arandela y tuerca`, "", ""],
+    ["5", P.tipo === 2 ? "Las perchas" : "Las cales", P.tipo === 2 ? "apoyan sobre el anillo, tomadas por la escuadra del mismo bulón" : "se fijan sobre el anillo, una por percha", "", ""],
+  ]);
+  return h;
+}
+
 function pintarPiezas() {
   const C = calc();
   const simple = P.tipo === 2, sobre = P.tono_tipo === 2;
@@ -502,9 +550,10 @@ function pintarPiezas() {
     cúbicos, y en un solo caso definen una medida —el ancho del montante, que tiene que cubrir
     los dos listones del trei—.</div>`;
 
-  const sinAnillo = simple && P.s_anillo !== 1;
+  const sinAnillo = simple && P.s_anillo !== 1 && !C.an.on;
   h += `<h2 style="margin:.3rem 0 .5rem">El anillo periférico</h2>`;
-  if (sinAnillo) h += tarjeta("Arriba no va: el borde lo toma el cable",
+  if (C.an.on) h += tarjetaCintas(C);
+  else if (sinAnillo) h += tarjeta("Arriba no va: el borde lo toma el cable",
     "En la simple con cable de acero, el anillo periférico de arriba no va. Sus medidas siguen " +
     "sirviendo para el anillo del piso y para ubicar el trei (R int = R − A).", [
     ["A", "Aislación comprimida", "nominal × 3/4", mm(C.A), "d"],
@@ -1156,6 +1205,8 @@ function abrir(p) {
   if (!p) return;
   proy = JSON.parse(JSON.stringify(p));
   P = { ...PORDEF, ...(proy.datos || {}) };
+  // calculo-44: un cálculo guardado antes del anillo en cintas sigue con el colado hasta que se lo cambie a mano
+  if (proy.id && proy.datos && proy.datos.an_tipo == null) P.an_tipo = 1;
   $("p-nombre").textContent = proy.nombre || "(sin nombre)";
   $("p-sub").textContent = [proy.cliente, proy.lugar].filter(Boolean).join(" · ")
     || "sin cliente · completá la ficha";
@@ -1412,8 +1463,8 @@ function descripcionDe() {
   const L = [];
   L.push(`Yurta de ${n(P.D, 1)} m de diámetro (${n(C.area, 1)} m² de piso), con el muro de ${n(P.alto)} m de altura y el techo a ${Math.round(P.ang)}°.`);
   L.push("");
-  const sinAnillo = simple && P.s_anillo !== 1;
-  L.push(`Piso de madera sobre pilares, ${P.piso_tipo === 2 ? "con una capa de OSB sobre los tirantes, sin aislación" : `con dos capas de OSB y ${Math.round(P.tir_alt * 100)} cm de celulosa entre tirantes`}. Muro: trei, celosía de madera a 60° abulonada cada ${Math.round(P.bul * 100)} cm, ${sinAnillo ? (C.ap.on ? `sobre el anillo del piso, de ${un(C.ap.vueltas)} vueltas de listón curvado y colado en una ranura de los tirantes, al que se fija una vez colocado el OSB` : "sobre el anillo de madera colada del piso") : "con el anillo periférico de madera colada arriba y abajo"}. ${un(P.n_ab)} ${P.n_ab == 1 ? "puerta" : "aberturas"} de ${n(P.anc_ab)} × ${n(P.alt_ab)} m, con su piso de una pieza${P.n_vt > 0 ? `, y ${un(P.n_vt)} ${P.n_vt == 1 ? "ventana" : "ventanas"} de ${n(P.vt_anc)} × ${n(P.alto - P.e_mad - P.vt_ant)} m, del antepecho al tope del muro` : ""}.`);
+  const sinAnillo = simple && P.s_anillo !== 1 && P.an_tipo !== 2;
+  L.push(`Piso de madera sobre pilares, ${P.piso_tipo === 2 ? "con una capa de OSB sobre los tirantes, sin aislación" : `con dos capas de OSB y ${Math.round(P.tir_alt * 100)} cm de celulosa entre tirantes`}. Muro: trei, celosía de madera a 60° abulonada cada ${Math.round(P.bul * 100)} cm, ${sinAnillo ? (C.ap.on ? `sobre el anillo del piso, de ${un(C.ap.vueltas)} vueltas de listón curvado y colado en una ranura de los tirantes, al que se fija una vez colocado el OSB` : "sobre el anillo de madera colada del piso") : (P.an_tipo === 2 ? `con el anillo periférico de ${un(C.an.vueltas)} cintas de madera abulonadas arriba` : "con el anillo periférico de madera colada arriba y abajo")}. ${un(P.n_ab)} ${P.n_ab == 1 ? "puerta" : "aberturas"} de ${n(P.anc_ab)} × ${n(P.alt_ab)} m, con su piso de una pieza${P.n_vt > 0 ? `, y ${un(P.n_vt)} ${P.n_vt == 1 ? "ventana" : "ventanas"} de ${n(P.vt_anc)} × ${n(P.alto - P.e_mad - P.vt_ant)} m, del antepecho al tope del muro` : ""}.`);
   L.push("");
   L.push(simple
     ? `Techo simple: ${un(C.simple.n_perchas)} perchas de ${Math.round(P.p_anc * 1000)} × ${Math.round(P.p_alt * 1000)} mm, una en cada cruce de arriba del trei, tomada por una escuadra metálica, del toono hasta ${Math.round(C.desb_e * 100)} cm de alero; ${sinAnillo ? "un cable de acero por el extremo de las perchas, en todo el borde," : "el anillo periférico"} toma el empuje. Encima, algodón, freno de vapor, aislación, Tyvek y lona de PVC.`
@@ -1430,12 +1481,12 @@ function descripcionDe() {
 // calculo-43 (Mauro, 28-nov: «el acceso simplificado para el cliente, donde se hace simplemente una descripción de las
 // partes y se establece un total»): las PARTES de la yurta, una por una, escritas a partir del cálculo. Se editan a mano.
 function partesDe() {
-  const C = calc(), simple = P.tipo === 2, sobre = P.tono_tipo === 2, sinAnillo = simple && P.s_anillo !== 1;
+  const C = calc(), simple = P.tipo === 2, sobre = P.tono_tipo === 2, sinAnillo = simple && P.s_anillo !== 1 && P.an_tipo !== 2;
   const n = (v, d = 2) => Number(v).toFixed(d).replace(".", ",");
   return [
     { t: "La yurta", d: `${n(P.D, 1)} m de diámetro y ${n(C.area, 1)} m² de piso, con el muro de ${n(P.alto)} m de altura y el techo a ${Math.round(P.ang)}°.` },
     { t: "El piso", d: `De madera, sobre ${un(C.n_pil)} pilares, vigas y tirantes, ${P.piso_tipo === 2 ? "con una capa de OSB encima, sin aislación" : `con dos capas de OSB y ${Math.round(P.tir_alt * 100)} cm de celulosa entre los tirantes`}. El borde lo cierra el anillo del piso.` },
-    { t: "El muro", d: `El trei: una celosía de listones de madera a 60°, abulonada cada ${Math.round(P.bul * 100)} cm, ${sinAnillo ? "sobre el anillo del piso" : "con el anillo periférico arriba"}. ${un(P.n_ab)} ${P.n_ab == 1 ? "puerta" : "puertas"} de ${n(P.anc_ab)} × ${n(P.alt_ab)} m${P.n_vt > 0 ? ` y ${un(P.n_vt)} ${P.n_vt == 1 ? "ventana" : "ventanas"} de ${n(P.vt_anc)} m de ancho` : ""}, cada abertura con su marco de madera.` },
+    { t: "El muro", d: `El trei: una celosía de listones de madera a 60°, abulonada cada ${Math.round(P.bul * 100)} cm, ${sinAnillo ? "sobre el anillo del piso" : P.an_tipo === 2 ? `con el anillo periférico arriba: ${un(C.an.vueltas)} cintas de madera abulonadas, que se desarman` : "con el anillo periférico arriba"}. ${un(P.n_ab)} ${P.n_ab == 1 ? "puerta" : "puertas"} de ${n(P.anc_ab)} × ${n(P.alt_ab)} m${P.n_vt > 0 ? ` y ${un(P.n_vt)} ${P.n_vt == 1 ? "ventana" : "ventanas"} de ${n(P.vt_anc)} m de ancho` : ""}, cada abertura con su marco de madera.` },
     { t: "El techo", d: simple
         ? `${un(C.simple.n_perchas)} perchas, del toono hasta ${Math.round(C.desb_e * 100)} cm de alero, con ${sinAnillo ? "un cable de acero en el borde" : "el anillo periférico"} que toma el empuje.`
         : `Doble techo ventilado: ${un(C.nt)} triángulos estructurales y ${un(P.n_per_r)} perchas con ${Math.round(P.desb * 100)} cm de alero, y una cámara de aire que ventila por el toono.` },

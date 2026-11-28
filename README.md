@@ -851,6 +851,16 @@ misma tanda.**
   *Para después* (Mauro: «la dejaremos para afinar y construir en un futuro»): el **proceso de ensamblaje colectivo**, paso a paso
   —el piso, el trei, las tres cintas coladas del borde de arriba fijadas a la cabeza del trei, los montantes de las aberturas, los
   triángulos del techo con el toono…—.
+- **El anillo periférico en cintas abulonadas (`geo-18`, `3d-23`, `calculo-44`, 28-nov-2026, Mauro: «es un implemento que usaremos
+  para todos los desarrollos y sustituiría el cable en la yurta simple»)**: `an_tipo` 2, el de arranque (el colado de Christine
+  es el 1; un cálculo guardado antes sigue con el colado hasta que se lo cambie). Vueltas de listón de 40 × 10 (`an_vueltas`,
+  3) por fuera del trei, al ras de su cabeza, **sin colar** (la yurta se desarma), abulonadas en cada cruce de arriba con un
+  bulón que hace sándwich: zócalo superior + los dos listones del trei + todas las vueltas (`despieceAnillo`: agarre + 16 mm,
+  redondeado al centímetro; M8 × 100 en la de 7 m). Cada vuelta queda un espesor más afuera, así que **su paso entre agujeros
+  crece** (2π r ÷ cruces): Piezas muestra el despiece de taller vuelta por vuelta —listones del largo comercial (`an_largo`,
+  6,10 m), agujeros de cada uno, el primero a medio paso de la punta, uniones corridas entre vueltas— y los zócalos (el de
+  abajo y el de arriba, iguales), con el orden del armado. Con cintas no hay cable; los montantes topan debajo de ellas y, en
+  el doble techo, las cales apoyan encima. Sin confirmar: el ras con la cabeza del trei y el tope de los montantes.
 - **El anillo del piso, de listones curvados (`geo-16`)**: en lugar del sándwich colado de 50 × 80 (`ap_tipo` 1, el
   de Christine, que sigue siendo el valor por defecto), `ap_tipo` 2 pone **tres vueltas de listón de 40 × 10** —los
   mismos de la cinta del alero—, **curvadas y coladas entre sí**: un anillo de 30 mm de grosor y 40 de alto que
@@ -877,20 +887,20 @@ sirviendo el archivo nuevo o una copia vieja de la caché.
 |---|---|---|
 | `nucleo.js` | `CY.VERSION` | `nucleo-34` |
 | `firebase-init.js` | (en el comentario) | `init-3` |
-| `sw.js` | `VERSION` | `cy-shell-v112` |
+| `sw.js` | `VERSION` | `cy-shell-v113` |
 | `admin.html` | `PANEL` | `admin-20` |
 | `editar.html` | `EDITOR` | `editar-23` |
 | `taller.html` | `SELLO` | `andamio-3` |
-| `calculo.html` | `CY.PANEL` | `calculo-43` |
+| `calculo.html` | `CY.PANEL` | `calculo-44` |
 | `capas.js` | `SELLO_CAPAS` | `capas-2` |
-| `calculo-geo.js` | `SELLO_GEO` | `geo-17` |
-| `calculo-3d.js` | `SELLO_3D` | `3d-22` |
-| `pieza3d.js` | `SELLO_PIEZA3D` | `pieza3d-2` |
-| `propuesta.html` | (en el comentario) | `propuesta-9` |
+| `calculo-geo.js` | `SELLO_GEO` | `geo-18` |
+| `calculo-3d.js` | `SELLO_3D` | `3d-23` |
+| `pieza3d.js` | `SELLO_PIEZA3D` | `pieza3d-3` |
+| `propuesta.html` | (en el comentario) | `propuesta-10` |
 | `consultas.html` | `CY.PANEL` | `consultas-4` |
 | `consultas-ia.js` | `VERSION_CONSULTAS_IA` | `consultas-ia-2` |
 | `presupuestos.html` | `CY.PANEL` | `presupuestos-10` |
-| `presupuestos.js` | `VERSION_PRESUPUESTOS` | `presupuestos-js-9` |
+| `presupuestos.js` | `VERSION_PRESUPUESTOS` | `presupuestos-js-10` |
 | `usuarios.html` | `CY.PANEL` | `usuarios-4` |
 | `diagnostico.html` | `CY.PANEL` | `diagnostico-8` |
 | `idiomas.js` | `SELLO` | `idiomas-5` |

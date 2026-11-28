@@ -22,6 +22,10 @@ const bloque = html.match(/const CAMPOS = \[([\s\S]*?)\n\];/);
 ok("calculo.html tiene CAMPOS", !!bloque);
 const PORDEF = {};
 for (const m of bloque[1].matchAll(/\["(\w+)",\s*"[^"]*",\s*([\d.]+)/g)) PORDEF[m[1]] = parseFloat(m[2]);
+// geo-18: desde el 28-nov el anillo de arranque es en CINTAS; los números de abajo son los del manual de Christine, con
+// el anillo COLADO, y se prueban con él. Las cintas tienen su bloque al final.
+ok("calculo.html arranca con el anillo en cintas", PORDEF.an_tipo === 2);
+PORDEF.an_tipo = 1;
 
 // ── Christine con los valores por defecto (son los de Christine) ──
 const P = { ...PORDEF };
@@ -524,7 +528,7 @@ ok("calculo-3d.js está en el SHELL", /'\.\/calculo-3d\.js'/.test(sw));
   const { fichaPieza, medidasTela } = await import("./pieza3d.js");
   const Cx = calc({ ...P }), D = desplegados({ ...P }, Cx), cosA = Math.cos(P.ang * Math.PI / 180);
   console.log("geo-17 · las telas desplegadas");
-  ok("geo-17: el sello subió", SELLO_GEO === "geo-17");
+  ok("geo-17: el sello subió", Number(SELLO_GEO.split("-")[1]) >= 17);
   ok("cada tela desplegada es una parte del modelo", Object.keys(D).every(g => PARTES.some(([k]) => k === g)));
   ok("cada parte de GRUPOS_MAT existe en el modelo", Object.values(GRUPOS_MAT).flat().every(g => PARTES.some(([k]) => k === g.split("/")[0])));
   ok("la lona de una pieza: el círculo entero, con el cono y la lengüeta", D.lona_techo.ang === 360 && cerca(D.lona_techo.cono, Cx.lona_ang_cono, 1e-9) && cerca(D.lona_techo.rExt, Cx.lona_r_ext, 1e-9));
@@ -547,13 +551,13 @@ ok("calculo-3d.js está en el SHELL", /'\.\/calculo-3d\.js'/.test(sw));
   const { GRUPOS_MAT, SELLO_3D } = await import("./calculo-3d.js");
   const { fichaPieza, SELLO_PIEZA3D } = await import("./pieza3d.js");
   console.log("3d-22 · cada material, su dibujo");
-  ok("3d-22: los sellos subieron", SELLO_3D === "3d-22" && SELLO_PIEZA3D === "pieza3d-2");
+  ok("3d-22: los sellos subieron", Number(SELLO_3D.split("-")[1]) >= 22 && Number(SELLO_PIEZA3D.split("-")[1]) >= 2);
   const firma = (k) => JSON.stringify([...GRUPOS_MAT[k]].sort());
-  const mismas = [["anillo_piso", "anillo_piso_lis"]];   // la misma pieza en sus dos formas
+  const mismas = [["anillo_piso", "anillo_piso_lis"], ["anillo_cintas", "anillo_listones"]];   // la misma pieza (las cintas y sus listones)   // la misma pieza en sus dos formas
   const repetidos = Object.keys(GRUPOS_MAT).filter((a, i, ks) => ks.some((b, j) => j !== i && firma(a) === firma(b) && !mismas.some((m) => m.includes(a) && m.includes(b))));
   ok("dos materiales distintos no comparten el mismo dibujo", repetidos.length === 0, repetidos.join(", "));
   // cada «parte/sub» tiene piezas en alguna configuración (doble con domo, simple con sobrealto y ventanas)
-  const confs = [{ ...P }, { ...P, tipo: 2, tono_tipo: 2, n_vt: 2, s_anillo: 0, sa_abiertas: 2 }];
+  const confs = [{ ...P }, { ...P, tipo: 2, tono_tipo: 2, n_vt: 2, s_anillo: 0, sa_abiertas: 2 }, { ...P, an_tipo: 2 }];
   const hay = new Set(confs.flatMap((Q) => piezas3d(Q, calc(Q)).piezas.flatMap((p) => [p.g, p.g + "/" + (p.sub || "")])));
   const faltan = Object.values(GRUPOS_MAT).flat().filter((g) => !hay.has(g));
   ok("cada pieza de GRUPOS_MAT tiene algo dibujado", faltan.length === 0, faltan.join(", "));
@@ -567,6 +571,32 @@ ok("calculo-3d.js está en el SHELL", /'\.\/calculo-3d\.js'/.test(sw));
   const pr = readFileSync(new URL("./presupuestos.html", import.meta.url), "utf8");
   ok("Presupuestos: el cálculo vinculado no se cambia (sólo se vincula si falta)", !/<select id="o-calculo">\$\{\s*calculos \? `<option value="">— sin vincular/.test(pr) && /obra\.calculo\s*\? `<div class="vinculo">/.test(pr) && /confirm\(/.test(pr));
   ok("Presupuestos: al volver del 3D se vuelve al material", /scrollIntoView/.test(pr) && /volverA/.test(pr) && /popstate/.test(pr));
+}
+
+// ── geo-18 / 3d-23 / calculo-44 (28-nov-2026, Mauro): el anillo periférico en CINTAS abulonadas al trei ──
+{
+  const { despieceAnillo, conAnilloDe } = await import("./calculo-geo.js");
+  console.log("geo-18 · el anillo en cintas");
+  for (const Q of [{ ...P, an_tipo: 2 }, { ...P, an_tipo: 2, tipo: 2, tono_tipo: 2, s_anillo: 0 }]) {
+    const C = calc(Q), D = despieceAnillo(Q, C), simple = Q.tipo === 2, nom = simple ? "simple" : "doble";
+    ok(`${nom}: con cintas lleva anillo y no cable`, conAnilloDe(Q) && C.an.on && C.simple.cable === 0 && !materiales(Q, C).some((x) => x.k === "cable"));
+    ok(`${nom}: las vueltas van por fuera del trei, una tras otra`, cerca(C.an.r1, C.r_trei, 1e-9) && cerca(C.an.r2, C.r_trei + 3 * 0.01, 1e-9) && cerca(C.Rext, C.an.r2, 1e-9));
+    const pasos = D.vueltas.map((v) => v.paso);
+    ok(`${nom}: el paso entre agujeros crece con cada vuelta (2π r ÷ cruces)`, pasos.every((p, i) => !i || p > pasos[i - 1]) && D.vueltas.every((v) => cerca(v.paso, 2 * Math.PI * v.r / C.n_pts, 1e-12)));
+    ok(`${nom}: cada vuelta tiene un agujero por cruce y sus listones suman el perímetro`, D.vueltas.every((v) => v.grupos.reduce((a, g) => a + g.n * g.agujeros, 0) === C.n_pts
+      && cerca(v.grupos.reduce((a, g) => a + g.n * g.largo, 0), v.perimetro, 1e-9)));
+    ok(`${nom}: ningún listón pasa del largo comercial`, [...D.vueltas, D.zocalo].every((v) => v.grupos.every((g) => g.largo <= (Q.an_largo ?? 6.10) + 1e-9)));
+    ok(`${nom}: las uniones de cada vuelta caen corridas respecto de la anterior`, new Set(D.vueltas.map((v) => v.corrimiento % v.porListon)).size === D.vueltas.length);
+    ok(`${nom}: el bulón abraza zócalo, trei y cintas, y se redondea al centímetro`, cerca(D.bulon.agarre, Q.e_int + 2 * Q.e_trei + 3 * 0.01, 1e-9) && D.bulon.largo >= D.bulon.largoMin && Math.abs(D.bulon.largo * 100 - Math.round(D.bulon.largo * 100)) < 1e-9 && D.bulon.n === C.n_pts);
+    const L = materiales(Q, C).map((x) => x.k);
+    ok(`${nom}: la lista lleva las cintas, sus listones y los bulones del anillo, y no el anillo colado ni los 6 × 90`, ["anillo_cintas", "anillo_listones", "bulones_anillo"].every((k) => L.includes(k)) && !L.includes("anillo") && !L.includes("tornillos_690"));
+    const K = piezas3d(Q, C).piezas, cintas = K.filter((p) => p.g === "anillo" && p.sub === "cintas"), bul = K.filter((p) => p.g === "anillo" && p.sub === "bulones");
+    ok(`${nom}: el 3D dibuja cada vuelta y un bulón por cruce`, cintas.length === 3 && bul.length === C.n_pts);
+    const k = corte(Q, C); ok(`${nom}: el corte dibuja las cintas, sin NaN`, /3 cintas/.test(k.svg1) && !/NaN/.test(k.svg1 + k.svg2));
+    ok(`${nom}: los montantes topan debajo de las cintas`, vanos(Q, C).chasis.every((x) => cerca(x.yTope, Q.alto - Q.an_alto, 1e-9)));
+  }
+  ok("calculo.html: un cálculo guardado sin an_tipo sigue con el colado", /if \(proy\.id && proy\.datos && proy\.datos\.an_tipo == null\) P\.an_tipo = 1;/.test(html));
+  ok("calculo.html: el despiece de taller de las cintas (vuelta por vuelta, zócalos, bulones y el armado)", /function tarjetaCintas\(C\)/.test(html) && /Despiece para el taller/.test(html) && /despieceAnillo\(P, C\)/.test(html));
 }
 
 console.log(`\n${bien} bien, ${mal} mal`);

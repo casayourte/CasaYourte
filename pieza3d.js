@@ -7,7 +7,7 @@
 import { calc, materiales, NOMBRES_MAT, renglonMat, desplegados } from "./calculo-geo.js";
 import { montar, GRUPOS_MAT, planoDe } from "./calculo-3d.js";
 
-export const SELLO_PIEZA3D = "pieza3d-2";
+export const SELLO_PIEZA3D = "pieza3d-3";
 const f = (n, k = 2) => n.toLocaleString("es-UY", { minimumFractionDigits: k, maximumFractionDigits: k });
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
@@ -26,7 +26,7 @@ export function medidasTela(d) {
 // La ficha de una pieza: qué partes del modelo es, sus medidas y, si es tela, su forma plana. `claves` es una clave de
 // materiales() o una lista de ellas (un material que es varias piezas).
 // la misma pieza en otra forma: el anillo del piso (sándwich o listones) y cada capa de OSB (en la lista van juntas)
-const PAR = { anillo_piso: "anillo_piso_lis", anillo_piso_lis: "anillo_piso", osb_inf: "osb", osb_sup: "osb" };
+const PAR = { anillo_piso: "anillo_piso_lis", anillo_piso_lis: "anillo_piso", osb_inf: "osb", osb_sup: "osb", anillo: "anillo_cintas", anillo_cintas: "anillo" };   // pieza3d-3: el anillo de arriba, colado o en cintas
 export function fichaPieza(datos, claves) {
   const ks = (Array.isArray(claves) ? claves : [claves]).filter((k) => GRUPOS_MAT[k]);
   if (!ks.length) return { ok: false, motivo: "Este material no es una pieza dibujada en el 3D del proyecto." };

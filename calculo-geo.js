@@ -1,4 +1,14 @@
 // calculo-geo.js — la geometría de la yurta, sin navegador y sin Firebase.
+// Sello: geo-18 (28-nov-2026): EL ANILLO PERIFÉRICO EN CINTAS ABULONADAS (Mauro, 28-nov: «es un implemento que usaremos
+// para todos los desarrollos y sustituiría el cable en la yurta simple»). `an_tipo` 2 (desde hoy el de arranque): en vez
+// del sándwich colado, VUELTAS de listón (40 × 10) alrededor de la cara de afuera del trei, en su parte alta, SIN colar
+// (la yurta se desarma), abulonadas en cada cruce de arriba del trei con un bulón que hace sándwich: zócalo superior +
+// los dos listones del trei + todas las vueltas. Cada vuelta está más afuera que la anterior (un espesor de listón), así
+// que su perímetro y la distancia entre sus agujeros CRECEN: `despieceAnillo()` da, vuelta por vuelta, los listones (del
+// largo comercial), cuántos agujeros lleva cada uno, a qué distancia y dónde empieza, con las uniones intercaladas entre
+// vueltas; los zócalos (el de abajo y el de arriba son iguales) y el bulón que hace falta. Con el anillo en cintas no hay
+// cable; en el doble techo las cales apoyan sobre él. `an_tipo` 1 sigue siendo el colado de Christine. Sin confirmar:
+// que la cinta quede al ras de la cabeza del trei y que los montantes topen debajo de ella, como con el colado.
 // Sello: geo-17 (27-nov-2026, Mauro): `desplegados(P, C)`: cada TELA con su forma plana para el taller (la lona del techo en cono, abierta;
 //   las capas del techo, sectores; las del muro, rectángulos), con las medidas; el 3D por pieza de la lista de materiales las dibuja en el piso.
 // Sello: geo-16 (18-nov-2026): EL ANILLO DEL PISO, DE LISTONES CURVADOS (Mauro, 18-nov): en lugar del sándwich
@@ -82,7 +92,10 @@
 // TODO lo que se elige por diseño es un campo de la página: si cambia una
 // medida, cambian los números y el dibujo.
 
-export const SELLO_GEO = "geo-17";
+export const SELLO_GEO = "geo-18";
+
+// geo-18: ¿lleva anillo periférico arriba? El doble techo siempre; la simple, en cintas o con el colado (si no, cable).
+export const conAnilloDe = (P) => P.tipo !== 2 || P.s_anillo === 1 || P.an_tipo === 2;
 
 // El tirante, la viga: cuerdas paralelas del círculo de radio R, con una en el
 // centro y cada `paso` a los dos lados. Devuelve [{x, L, n}] con n = 1 para la
@@ -164,7 +177,7 @@ export function montaje(P, R, rIn) {
 // los montantes y las tapas exteriores van siempre de piso a tope, la ventana igual que la puerta). Lo usan la lista de
 // madera y el 3D, así los dos dicen lo mismo.
 export function chasis(P, C, g) {
-  const simple = P.tipo === 2, conAnillo = !simple || P.s_anillo === 1, ventana = g.tipo === "ventana";
+  const simple = P.tipo === 2, conAnillo = conAnilloDe(P), ventana = g.tipo === "ventana";
   const ME = P.esp_mon || 0.04, RTI = C.r_trei_int, te = P.tapa_esp ?? 0.02;
   const ancho = ventana ? (P.vt_anc || 0) : (P.anc_ab || 0), k = g.k || 1;
   const W = k * ancho + (k - 1) * ME, e = W / 2;
@@ -180,7 +193,7 @@ export function chasis(P, C, g) {
   const hc = h(MF);                                                    // el piso de las cajas, plano
   const zi = (x) => (Math.abs(x) > e ? -(Math.abs(x) - e) * tn : 0);   // el canto de adentro, al ángulo
   const yBase = ventana ? (P.vt_ant ?? 0.9) - esp : 0;
-  const yTope = P.alto - P.e_mad, cab = !conAnillo ? P.e_mad : 0;           // geo-15: el cabezal, también en la ventana
+  const yTope = P.alto + (C.an && C.an.on ? C.an.y0 : -P.e_mad), cab = !conAnillo ? P.e_mad : 0;   // geo-15: el cabezal, también en la ventana; geo-18: debajo de las cintas
   const tanAng = Math.tan(P.ang * Math.PI / 180), zTr = C.r_trei - RTI, zCab = zTr + P.e_mad / tanAng;
   // La arista donde apoyan las perchas sigue el radio de la cara de afuera del trei (como sus cabezas):
   // el cabezal es recto, pero ese canto se cepilla en curva para que cada percha apoye a la misma altura.
@@ -247,6 +260,8 @@ export const NOMBRES_MAT = {
   tela_muro: "Tela del muro", algodon: "Algodón (techo y muro)", freno: "Freno de vapor (techo y muro)", aislacion_techo: "Aislación del techo",
   aislacion_muro: "Aislación del muro", tyvek: "Tyvek del techo", escuadras: "Escuadras metálicas", tornillos_640: "Tornillos 6 × 40",
   tornillos_690: "Tornillos 6 × 90",
+  anillo_cintas: "Anillo periférico: cintas abulonadas al trei", anillo_listones: "Listones para las cintas del anillo",
+  bulones_anillo: "Bulones del anillo (zócalo + trei + cintas)",
   u: { u: "u", pz: "piezas", capas: "capas", vueltas: "vueltas", placas: "placas", m: "m", m2: "m²", m3: "m³" },
   palabras: { cu: "c/u", total: "en total", abren: "se abren", compra: "se compran hechas", aprox: "≈" },
 };
@@ -262,6 +277,7 @@ export function renglonMat(x, N, f) {
   if (x.frec) d.push(`${x.frec}V`);
   if (x.abiertas != null) d.push(`${N.palabras.abren} ${x.abiertas}`);
   if (x.compra) d.push(N.palabras.compra);
+  if (x.txt) d.push(x.txt);
   const dec = ["m", "m2", "m3"].includes(x.u) ? (x.u === "m3" ? 2 : 1) : 0;
   return { nombre: N[x.k] || x.k, cant: (x.aprox ? N.palabras.aprox + " " : "") + f(x.n, dec) + " " + (N.u[x.u] || x.u), detalle: d.join(" · ") };
 }
@@ -272,7 +288,7 @@ export function renglonMat(x, N, f) {
 // la muestra, en su idioma), la cantidad y su unidad, y si hace falta la sección (mm) y
 // los largos (m). Lo que es aproximado lleva `aprox`. Sin precios.
 export function materiales(P, C) {
-  const simple = P.tipo === 2, conAnillo = !simple || P.s_anillo === 1, sobre = P.tono_tipo === 2;
+  const simple = P.tipo === 2, conAnillo = conAnilloDe(P), sobre = P.tono_tipo === 2;
   const L = [], mm = (a, b) => [Math.round(a * 1000), Math.round(b * 1000)];
   const add = (g, k, n, u, extra = {}) => { if (n > 0 && isFinite(n)) L.push({ g, k, n, u, ...extra }); };
   // EL PISO
@@ -280,7 +296,7 @@ export function materiales(P, C) {
   add("piso", "vigas", C.n_vig, "pz", { sec: mm(P.viga_alt, P.viga_anc), ml: C.m_vig });
   add("piso", "tirantes", C.n_tir, "pz", { sec: mm(P.tir_alt, P.tir_anc), ml: C.m_tir });
   if (C.ap.on) add("piso", "anillo_piso_lis", C.ap.vueltas, "vueltas", { sec: mm(C.ap.alto, C.ap.esp), ml: C.ap.largo });   // geo-16
-  else add("piso", "anillo_piso", P.n_cap, "capas", { sec: mm(P.E, P.e_mad), ml: P.n_cap * C.per_med });
+  else add("piso", "anillo_piso", P.n_cap, "capas", { sec: mm(P.E, P.e_mad), ml: P.n_cap * C.per_med_E });
   add("piso", "osb", C.capas_osb * C.placas_capa, "placas", { esp: C.piso_doble ? [Math.round(P.osb_inf * 1000), Math.round(P.osb_sup * 1000)] : [Math.round(P.osb_sup * 1000)] });
   if (C.piso_doble) add("piso", "celulosa", C.cel_neto, "m3");
   // EL MURO
@@ -288,7 +304,11 @@ export function materiales(P, C) {
   const bul = Math.round(C.n_lito_trei * (Math.floor(C.largo_lito_trei / P.bul) + 1) / 2);
   add("muro", "bulones", bul, "u", { aprox: true });
   add("muro", "zocalos", 2, "pz", { sec: mm(P.anc_int, P.e_int), ml: 2 * C.zocalo });
-  if (conAnillo) add("muro", "anillo", P.n_cap, "capas", { sec: mm(P.E, P.e_mad), ml: P.n_cap * C.per_med });
+  if (conAnillo && C.an.on) {                                  // geo-18: las cintas abulonadas, del largo comercial
+    const DA = despieceAnillo(P, C);
+    add("muro", "anillo_cintas", C.an.vueltas, "vueltas", { sec: mm(C.an.alto, C.an.esp), ml: DA.ml });
+    add("muro", "anillo_listones", DA.listonesCintas, "pz", { sec: mm(C.an.alto, C.an.esp), largo: DA.largoComercial });
+  } else if (conAnillo) add("muro", "anillo", P.n_cap, "capas", { sec: mm(P.E, P.e_mad), ml: P.n_cap * C.per_med });
   const V = vanos(P, C), nSueltos = C.mon ? C.mon.sueltos.length : 0;
   const sum = (xs) => xs.reduce((s, x) => s + x.largo, 0);
   // geo-14: el chasis de cada vano
@@ -338,7 +358,8 @@ export function materiales(P, C) {
   // LOS HERRAJES
   add("herrajes", "escuadras", C.n_pts * (simple ? 2 : 1), "u");
   add("herrajes", "tornillos_640", C.n_pts * (simple ? 2 : 1), "u");
-  if (conAnillo) add("herrajes", "tornillos_690", C.n_pts, "u");
+  if (conAnillo && C.an.on) add("herrajes", "bulones_anillo", C.n_pts, "u", { txt: despieceAnillo(P, C).bulon.nombre });
+  else if (conAnillo) add("herrajes", "tornillos_690", C.n_pts, "u");
   if (sobre) { add("herrajes", "bisagras", 2 * C.sobrealto.n_abiertas, "u"); add("herrajes", "compases", C.sobrealto.n_abiertas, "u"); }
   return L;
 }
@@ -347,7 +368,7 @@ export function materiales(P, C) {
 // parte de la obra, las placas, la lona del techo y la tela del muro. Sale de
 // las mismas cuentas de calc(); no tiene precios. ──
 export function resumen(P, C) {
-  const simple = P.tipo === 2, conAnillo = !simple || P.s_anillo === 1;
+  const simple = P.tipo === 2, conAnillo = conAnilloDe(P);
   const v = (x) => (isFinite(x) && x > 0 ? x : 0);
   const sobre = P.tono_tipo === 2;
   // el toono: dos capas coladas del alto de la percha, 10 cm de ancho (como en el pedido)
@@ -378,8 +399,13 @@ export function calc(P) {
   const A = P.ais_nom * P.rel;            // espacio del aislante del muro
   const H = P.ais_techo * P.rel;          // ⊥ a la pendiente del techo
   const c = 2 * P.e_per;                  // doble cinta
-  const Rint = R - A, Rext = Rint + P.E;  // el anillo
+  const Rint = R - A, Rext_E = Rint + P.E;  // el anillo colado (y el del piso, de sándwich)
   const r_trei = Rint - P.T, r_trei_int = r_trei - 2 * P.e_trei;
+  // geo-18: el anillo de arriba en cintas: n vueltas de listón por fuera del trei, al ras de su cabeza
+  const an_on = P.an_tipo === 2 && conAnilloDe(P), an_v = Math.max(1, Math.round(P.an_vueltas ?? 3));
+  const an_e = P.an_esp ?? 0.01, an_h = P.an_alto ?? 0.04;
+  const Rext = an_on ? r_trei + an_v * an_e : Rext_E;
+  const alto_col = P.e_mad * P.n_cap;
   const r_int_lito = r_trei_int - P.e_int;      // el zócalo interior
   // La cal: alto contra el trei (a plomo) y en la punta truncada, que está a
   // A − c del trei. Encima apoya la percha; la cinta va arriba, en la parte de
@@ -389,8 +415,11 @@ export function calc(P) {
   const tri_tr = h0 - (A - c) * tan;
   const cinta_max = h0 - A * tan;               // percha en el borde exterior
   const barrido = c * tan;
-  const per_med = 2 * Math.PI * (Rint + P.E / 2);
-  const alto_an = P.e_mad * P.n_cap;
+  const per_med_E = 2 * Math.PI * (Rint + P.E / 2);
+  const per_med = an_on ? 2 * Math.PI * (r_trei + an_v * an_e / 2) : per_med_E;
+  const alto_an = an_on ? an_h : alto_col;
+  const an = { on: an_on, vueltas: an_v, esp: an_e, alto: an_h, r1: r_trei, r2: r_trei + an_v * an_e,
+    y0: an_on ? -an_h : -P.e_mad, y1: an_on ? 0 : alto_col - P.e_mad };   // alturas desde la cabeza del trei
   // geo-16: el anillo del piso de listones curvados (ap_tipo 2): n vueltas de ap_alto × ap_esp, bajo el pie del trei
   const ap_on = P.ap_tipo === 2, ap_vueltas = Math.max(1, Math.round(P.ap_vueltas ?? 3));
   const ap_esp = P.ap_esp ?? 0.01, ap_alto = P.ap_alto ?? 0.04, ap_ancho = ap_vueltas * ap_esp;
@@ -434,7 +463,7 @@ export function calc(P) {
   const area = Math.PI * R * R;
   const placa = P.placa_a * P.placa_l;
   const placas_capa = placa > 0 ? Math.ceil(area * P.desp / placa - 1e-9) : 0;
-  const vol_anillo_piso = ap_on ? ap_per * ap_ancho * ap_alto : per_med * P.E * alto_an;
+  const vol_anillo_piso = ap_on ? ap_per * ap_ancho * ap_alto : per_med_E * P.E * alto_col;
   // geo-6: el piso de UNA capa no lleva el OSB de abajo ni la celulosa.
   // geo-8: la doble capa va SIEMPRE con aislación, y su espesor es el alto del tirante.
   const piso_doble = P.piso_tipo !== 2, osb_inf_e = piso_doble ? P.osb_inf : 0;
@@ -445,7 +474,7 @@ export function calc(P) {
   const alto_piso = osb_inf_e + P.tir_alt + P.osb_sup;
   const por_placa = P.paso_t > 0 ? P.placa_a / P.paso_t : 0;
   const placa_ok = Math.abs(por_placa - Math.round(por_placa)) < 0.01;
-  const encastre = ap_on ? ap_alto : alto_an;  // el anillo del piso, al ras del tirante
+  const encastre = ap_on ? ap_alto : alto_col;  // el anillo del piso, al ras del tirante
   const bajo_encastre = P.tir_alt - encastre;
 
   // ── EL TREI · herrajes y zócalos ──
@@ -473,7 +502,8 @@ export function calc(P) {
   return { R, A, H, c, Rint, Rext, r_trei, r_trei_int, r_int_lito,
     h0, tri_base: A - c, tri_ap, tri_tr, cinta_max, barrido,
     tri_hip: Math.hypot(A - c, tri_ap - tri_tr),
-    vuelo: R - Rext, per_med, alto_an, vol_an: per_med * P.E * alto_an,
+    vuelo: R - Rext, per_med, per_med_E, alto_an, alto_col, Rext_E, an,
+    vol_an: an_on ? Array.from({ length: an_v }, (_, i) => 2 * Math.PI * (r_trei + an_e * (i + 0.5))).reduce((a, b) => a + b, 0) * an_e * an_h : per_med * P.E * alto_an,
     largo_parte: per_med / P.n_partes,
     alfa: alfa * 180 / Math.PI, n_lados: 2 * Math.PI / alfa, n_pts,
     largo_lito_trei: Math.hypot(P.alto, P.alto / Math.tan(Math.PI / 3)),
@@ -511,7 +541,7 @@ export function calc(P) {
     //    punto de arriba del trei, de la cabeza al toono y con el desborde. Se
     //    calcula siempre; la página lo muestra cuando P.tipo = 2.
     simple: (() => {
-      const E = escuadraSimple(P, { alto_an, Rext, r_trei, Rp });
+      const E = escuadraSimple(P, { alto_an, Rext, r_trei, Rp, an });
       const paso_toono = 2 * Math.PI * P.r_toono / n_pts;
       return {
         n_perchas: n_pts,
@@ -562,8 +592,8 @@ export function calc(P) {
 // Alturas desde la cabeza del trei; radios absolutos.
 export function escuadraSimple(P, C) {
   const rad = P.ang * Math.PI / 180, tan = Math.tan(rad), cs = Math.cos(rad), sn = Math.sin(rad);
-  const conAnillo = P.s_anillo === 1;
-  const rb = conAnillo ? C.Rext : C.r_trei, yb = conAnillo ? C.alto_an - P.e_mad : 0;
+  const conAnillo = P.s_anillo === 1 || P.an_tipo === 2, cintas = !!(C.an && C.an.on);
+  const rb = conAnillo ? C.Rext : C.r_trei, yb = conAnillo ? (C.an ? C.an.y1 : C.alto_an - P.e_mad) : 0;
   const bajo = (r) => yb + (rb - r) * tan;               // cara de abajo de la percha
   const e = Math.max(0.03, P.esc ?? 0.05);
   const enAla = (d) => [rb + d * cs, yb - d * sn];       // un punto del ala, a d del doblez
@@ -571,7 +601,8 @@ export function escuadraSimple(P, C) {
   const rCable = Math.max(rb + 0.02, (C.Rp ?? rb + 0.13) - Math.max(0.01, P.cab_dist ?? 0.03));
   return { conAnillo, rb, yb, bajo, e, doblez: 90 - P.ang,
     pata: [[rb, yb - e], [rb, yb]], ala: [[rb, yb], enAla(e)], tornillo: enAla(Math.min(0.035, e * 0.7)),
-    bulon: conAnillo ? null : yb - (P.b_borde || 0.02), rCable,
+    // geo-18: con cintas, la escuadra la toma el mismo bulón del anillo (el de cada cruce de arriba)
+    bulon: cintas ? -(P.b_borde || 0.02) : conAnillo ? null : yb - (P.b_borde || 0.02), rCable,
     yCable: bajo(rCable) + P.p_anc / 2 / cs };            // a media altura de la percha
 }
 
@@ -586,7 +617,7 @@ export function corte(P, C, ancho = 680) {
   // Supuesto escrito en el manual: la altura del muro va del piso terminado a
   // la cabeza del trei, que tapa la primera capa del anillo.
   const zt = P.alto;                                 // cabeza del trei
-  const za = zt - P.e_mad + C.alto_an;               // cara de arriba del anillo
+  const za = zt + (C.an ? C.an.y1 : C.alto_an - P.e_mad);   // cara de arriba del anillo (geo-18: con cintas, la cabeza del trei)
   // geo-6: en la simple la percha apoya en la cabeza del trei (o en el canto de
   // afuera del anillo, si se eligió) y la toma la escuadra metálica; no hay cal
   // ni doble cinta. En el corte el trei está en rt (T = 0); con T se corre.
@@ -624,7 +655,10 @@ export function corte(P, C, ancho = 680) {
   s += `<g class="pz">`;
   s += `<polygon class="percha" points="${f(X(r0))},${f(Y(techo(r0)))} ${f(X(r9))},${f(Y(techo(r9)))} ${f(X(r9))},${f(Y(techo(r9) + pv))} ${f(X(r0))},${f(Y(techo(r0) + pv))}"/>`;
   if (!simple) s += `<polygon class="cal" points="${f(X(rt))},${f(Y(za))} ${f(X(R - c))},${f(Y(za))} ${f(X(R - c))},${f(Y(za + C.tri_tr))} ${f(X(rt))},${f(Y(techo(rt)))}"/>`;
-  if (conAnillo) {
+  if (conAnillo && C.an && C.an.on) {                // geo-18: las vueltas de cinta, por fuera del trei, y el bulón
+    for (let i = 0; i < C.an.vueltas; i++) s += rect(C.an.r1 + i * C.an.esp, C.an.r1 + (i + 1) * C.an.esp, zt + C.an.y0, zt, "anillo", Y);
+    s += `<line class="tornillo" x1="${f(X(rt - 2 * P.e_trei - P.e_int - 0.006))}" x2="${f(X(C.an.r2 + 0.012))}" y1="${f(Y(zt - (P.b_borde || 0.02)))}" y2="${f(Y(zt - (P.b_borde || 0.02)))}"/>`;
+  } else if (conAnillo) {
     s += rect(rt, C.Rext, za - C.alto_an, za - C.alto_an + P.e_mad, "anillo", Y);
     s += rect(rt, C.Rext, za - C.alto_an + P.e_mad, za, "anillo", Y);
   }
@@ -637,7 +671,7 @@ export function corte(P, C, ancho = 680) {
     const P_ = (r, y) => `${f(X(r))} ${f(Y(zt + y))}`, dx = xb - ES.rb;
     const [[, ya], [, yb]] = ES.pata, [, [ra2, ya2]] = ES.ala, [rtS, ytS] = ES.tornillo;
     s += `<path class="escuadra" d="M${P_(xb, ya)}V${f(Y(zt + yb))}L${P_(ra2 + dx, ya2)}"/>`;
-    if (ES.bulon !== null) s += `<line class="tornillo" x1="${f(X(rt - 2 * P.e_trei - P.e_int))}" x2="${f(X(xb + 0.006))}" y1="${f(Y(zt + ES.bulon))}" y2="${f(Y(zt + ES.bulon))}"/>`;
+    if (ES.bulon !== null && !(C.an && C.an.on)) s += `<line class="tornillo" x1="${f(X(rt - 2 * P.e_trei - P.e_int))}" x2="${f(X(xb + 0.006))}" y1="${f(Y(zt + ES.bulon))}" y2="${f(Y(zt + ES.bulon))}"/>`;
     const sn = Math.sin(P.ang * Math.PI / 180), cs = Math.cos(P.ang * Math.PI / 180);
     s += `<line class="tornillo" x1="${f(X(rtS + dx))}" y1="${f(Y(zt + ytS))}" x2="${f(X(rtS + dx + 0.04 * sn))}" y2="${f(Y(zt + ytS + 0.04 * cs))}"/>`;
     if (!ES.conAnillo) s += `<circle class="apoyo-p" cx="${f(X(ES.rCable + dx))}" cy="${f(Y(zt + ES.yCable))}" r="3"/>`;
@@ -661,7 +695,7 @@ export function corte(P, C, ancho = 680) {
                   ...(ES.conAnillo ? [] : [[Y(zt + ES.yCable) - 6, "cable de acero 6 mm"]])]
       : [[Y(zc) + 5, `cinta 2×${n(P.e_per)} × ${n(P.anc_per)}`],
          [Y(za + C.tri_tr / 2) + 5, `cal ${n(C.h0)} · punta ${n(C.tri_tr)}`]]),
-    ...(conAnillo ? [[Y(za - C.alto_an / 2) + 5, `anillo ${n(P.E)} × ${n(C.alto_an)}`]] : []),
+    ...(conAnillo ? [[Y(za - C.alto_an / 2) + 5, C.an && C.an.on ? `anillo: ${C.an.vueltas} cintas` : `anillo ${n(P.E)} × ${n(C.alto_an)}`]] : []),
     [Y(zLo + 0.03), `trei ${n(2 * P.e_trei)} · r ${n(rt)}`]], "start", 20, h1 - 30);
   s += `</g>`;
   // barra de 0,1 m
@@ -677,8 +711,11 @@ export function corte(P, C, ancho = 680) {
   let t = `<g class="pz">`;
   if (osbI) t += rect(r0, R, zt1 - osbI, zt1, "osb", Y2);
   t += rect(r0, R, zt1, zt0, "tirante", Y2);
-  t += rect(rt, C.Rext, zt0 - C.alto_an, zt0 - C.alto_an + P.e_mad, "anillo", Y2);
-  t += rect(rt, C.Rext, zt0 - C.alto_an + P.e_mad, zt0, "anillo", Y2);
+  if (C.ap && C.ap.on) t += rect(C.ap.r1, C.ap.r2, zt0 - C.ap.alto, zt0, "anillo", Y2);   // geo-18: el del piso, como es
+  else {
+    t += rect(rt, C.Rext_E, zt0 - C.alto_col, zt0 - C.alto_col + P.e_mad, "anillo", Y2);
+    t += rect(rt, C.Rext_E, zt0 - C.alto_col + P.e_mad, zt0, "anillo", Y2);
+  }
   t += rect(r0, R, zt0, 0, "osb", Y2);
   t += rect(rt - 2 * P.e_trei, rt, 0, zb1, "trei", Y2);
   t += rect(rt - 2 * P.e_trei - P.e_int, rt - 2 * P.e_trei, 0, P.e_mad, "zocalo", Y2);
@@ -690,7 +727,7 @@ export function corte(P, C, ancho = 680) {
   t += columna(izq - 10, [[Y2(P.b_borde) + 5, "zócalo · bulón"]], "end", 20, h2 - 30);
   t += columna(xr, [[Y2(0.04), "escuadra · 6×40"],
     [Y2(-P.osb_sup / 2) + 5, `OSB ${Math.round(P.osb_sup * 1000)} mm`],
-    [Y2(zt0 - C.alto_an / 2) + 5, `anillo encastrado ${n(C.alto_an)}`],
+    [Y2(zt0 - C.encastre / 2) + 5, `anillo encastrado ${n(C.encastre)}`],
     [Y2(zt1 + 0.03), `tirante ${n(P.tir_alt)} × ${n(P.tir_anc)}`],
     ...(osbI ? [[Y2(zt1 - osbI / 2) + 5, `OSB ${Math.round(osbI * 1000)} mm`]] : [])], "start", 20, h2 - 30);
   t += `</g><g class="barra"><line x1="${izq}" x2="${f(izq + 0.1 * S)}" y1="${f(h2 - 10)}" y2="${f(h2 - 10)}"/>${txt(izq + 0.1 * S + 6, h2 - 6, "0,1 m")}</g>`;
@@ -730,3 +767,40 @@ export function desplegados(P, C) {
   out.aislacion_muro = rect("aislacion_muro", "Aislación del muro", P.alto);
   return out;
 }
+
+
+// ── EL DESPIECE DEL ANILLO EN CINTAS, para el taller (geo-18, 28-nov-2026, Mauro) ──
+// «Los listones se calculan y se ponen intercalados, previendo los cambios en la distancia entre los agujeros y los
+// largos de cada una de las cintas por el aumento de radio que genera el espesor de cada una de las piezas que se van
+// agregando… se preparan en el taller y se tienen que separar para la primera vuelta, la segunda, la tercera…»
+//
+// Hay un agujero por cada cruce de arriba del trei (`n_pts`, repartidos parejo). En la vuelta i (de adentro hacia
+// afuera) el listón está a r = r_trei + esp × (i + ½) del centro, así que de agujero a agujero hay 2π r ÷ n_pts: un poco
+// más en cada vuelta. Un listón lleva k agujeros enteros (los que entran en el largo comercial) y corta a medio camino
+// entre dos: arranca y termina a medio paso de su primer y su último agujero. Las uniones de una vuelta caen corridas
+// respecto de las de la anterior (k ÷ vueltas agujeros), para que nunca coincidan. Los zócalos (el de abajo y el de
+// arriba, iguales) se arman igual, por dentro del trei. El bulón: zócalo + los dos listones del trei + todas las vueltas,
+// más arandelas, tuerca y lo que sobra (`an_bul_extra`, 16 mm), redondeado al centímetro de arriba.
+export function despieceAnillo(P, C) {
+  const N = Math.max(3, C.n_pts), L = P.an_largo ?? 6.10, v = C.an.vueltas, e = C.an.esp;
+  const banda = (r, corrimiento) => {
+    const paso = 2 * Math.PI * r / N, k = Math.max(1, Math.floor(L / paso));
+    const cant = Math.ceil(N / k), resto = N - (cant - 1) * k;
+    const lis = Array.from({ length: cant }, (_, j) => { const ag = j < cant - 1 ? k : resto; return { agujeros: ag, largo: ag * paso }; });
+    // los iguales, juntos: «6 de 5,93 m con 18 agujeros + 1 de 2,31 m con 7»
+    const grupos = [];
+    for (const x of lis) { const g = grupos.find((y) => y.agujeros === x.agujeros); if (g) g.n++; else grupos.push({ ...x, n: 1 }); }
+    return { r, paso, perimetro: 2 * Math.PI * r, agujeros: N, porListon: k, listones: cant, grupos, corrimiento, primero: paso / 2 };
+  };
+  const vueltas = Array.from({ length: v }, (_, i) => ({ vuelta: i + 1, ...banda(C.an.r1 + e * (i + 0.5), Math.round(i * Math.max(1, Math.floor(L / (2 * Math.PI * (C.an.r1 + e * (i + 0.5)) / N))) / v)) }));
+  const zocalo = banda(C.r_trei_int - (P.e_int || 0) / 2, 0);
+  const agarre = (P.e_int || 0) + 2 * P.e_trei + v * e, largoMin = agarre + (P.an_bul_extra ?? 0.016);
+  const largo = Math.ceil(largoMin * 100 - 1e-9) / 100;
+  return {
+    vueltas, zocalo, largoComercial: L, ml: vueltas.reduce((a, x) => a + x.perimetro, 0),
+    listones: vueltas.reduce((a, x) => a + x.listones, 0) + 2 * zocalo.listones,
+    listonesCintas: vueltas.reduce((a, x) => a + x.listones, 0), listonesZocalos: 2 * zocalo.listones,
+    bulon: { n: N, agarre, largoMin, largo, nombre: `M8 × ${Math.round(largo * 1000)} mm, con tuerca y dos arandelas` },
+  };
+}
+

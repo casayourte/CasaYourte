@@ -28,7 +28,7 @@
 // Sin Firebase y sin DOM: lo prueba `node pruebas-presupuestos.mjs`.
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const VERSION_PRESUPUESTOS = "presupuestos-js-9";
+export const VERSION_PRESUPUESTOS = "presupuestos-js-10";
 
 export const ESTADOS = [
   ["por_pedir", "Por pedir: el mail está listo y sin mandar"],
@@ -287,7 +287,7 @@ const REGLAS_PIEZA = [
   [/(osb|tablero)[^,]*\b12 ?mm/, ["osb_inf"]], [/(osb|tablero)[^,]*\b18 ?mm/, ["osb_sup"]], [/\bosb\b|tablero/, ["osb"]],
   // el muro (las tapas y los zócalos antes que montantes y trei)
   [/tapas? interior/, ["tapas"]], [/tapas? exterior/, ["tapas_ext"]], [/tapas? de (los )?montantes/, ["tapas", "tapas_ext"]],
-  [/zocalo|borde del trei/, ["zocalos"]], [/anillo periferico|anillo de arriba/, ["anillo"]],
+  [/zocalo|borde del trei/, ["zocalos"]], [/anillo periferico|anillo de arriba|cintas? del anillo/, ["anillo"]],
   [/montantes? sueltos?/, ["montantes_sueltos"]], [/cabezal/, ["cabezales"]], [/montantes?/, ["montantes"]],
   [/trei/, ["trei"]], [/ventana/, ["ventanas"]], [/vidrio/, ["ventanas"]],
   // el techo (las cales y los triángulos antes que las perchas)
