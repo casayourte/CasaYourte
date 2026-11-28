@@ -5,9 +5,10 @@
 // El render es el del proyecto (calculo-3d.js): acá sólo se elige qué parte mostrar. Las telas, además, se ven
 // DESPLEGADAS en el piso (la forma que se corta en el taller), con sus medidas.
 import { calc, materiales, NOMBRES_MAT, renglonMat, desplegados } from "./calculo-geo.js";
-import { montar, GRUPOS_MAT, planoDe, cotaDe } from "./calculo-3d.js";
+import { montar, GRUPOS_MAT, planoDe, cotaDe, cotasDe } from "./calculo-3d.js";
 
-export const SELLO_PIEZA3D = "pieza3d-5";
+export const SELLO_PIEZA3D = "pieza3d-6";
+// pieza3d-6 (28-nov-2026, Mauro: «para piezas que tienen diferentes tamaños, un dibujo con las dimensiones y cotas para cada tamaño»): «Una pieza, con cotas» dibuja una por cada tamaño distinto (cotasDe de calculo-3d.js), con cuántas hay de cada uno.
 // pieza3d-5 (28-nov-2026, Mauro: «lo más importante en este momento son las telas en un plano 2D desplegado en el piso para la
 // confección en el taller»): cada tela tiene su PLANO 2D (svgTela), no en el 3D: la forma que se corta, con las cotas de
 // trazado (radios, ángulos, bordes, la cuerda de la abertura, la caja que ocupa) y el DESPIECE EN PAÑOS según el ancho de
@@ -47,7 +48,7 @@ export function fichaPieza(datos, claves) {
     const gs = x.k === k ? GRUPOS_MAT[k] : (GRUPOS_MAT[k] || GRUPOS_MAT[x.k]);   // osb_sup: sólo su capa
     for (const g of gs) if (!grupos.includes(g)) grupos.push(g);
     const r = renglonMat(x, NOMBRES_MAT, f);
-    const cd = cotaDe(k, P, C) || (x.k !== k ? cotaDe(x.k, P, C) : null); if (cd) cotas.push(cd);
+    let cds = cotasDe(k, P, C); if (!cds.length && x.k !== k) cds = cotasDe(x.k, P, C); cotas.push(...cds);   // pieza3d-6: una por cada tamaño distinto
     nombres.push(r.nombre);
     medidas.push([r.nombre, [r.cant, r.detalle].filter(Boolean).join(" · ")]);
   }

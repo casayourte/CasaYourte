@@ -1,4 +1,5 @@
 // calculo-3d.js — el modelo en 3D de la estructura, con las medidas del cálculo.
+// Sello: 3d-25 (28-nov-2026, Mauro): `cotasDe(k, P, C)`: una pieza con cotas por CADA TAMAÑO distinto de un material (vigas, tirantes, montantes, tapas…).
 // Sello: 3d-24 (28-nov-2026, Mauro: «arrancá con las cotas en la madera»): `cotaDe(k, P, C)` arma UNA pieza de un material,
 // sola y apoyada en el piso, con sus líneas de cota y rótulos (listones: largo y sección; anillos: Ø de afuera, Ø de
 // adentro y alto; placas; triángulos; la cal en su perfil). `montar` la dibuja como el grupo «cota:<n>» (6.º parámetro).
@@ -93,7 +94,7 @@
 // de abajo (donde apoyan los tirantes). Todo sale de calc(P): si cambia una
 // medida, cambia el modelo.
 
-export const SELLO_3D = "3d-24";
+export const SELLO_3D = "3d-25";
 import { escuadraSimple, chasis, vanos, sobrealtoPiezas } from "./calculo-geo.js";
 export const THREE_URL = "https://cdn.jsdelivr.net/npm/three@0.160.0/+esm";
 export const ORBIT_URL = "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js/+esm";
@@ -930,7 +931,7 @@ const OPACIDAD = { freno: 0.6, tyvek: 0.75, vidrio: 0.3 };   // el OSB, opaco de
 // sólidos («caja», con giro en y opcional; «anillo»; «perfil» extruido en z), las líneas de cota (segmentos con sus
 // topes y líneas de referencia) y los rótulos. Sin navegador: el banco la prueba y `montar` la dibuja. null si el
 // material no es una pieza de madera con forma propia.
-export function cotaDe(k, P, C) {
+export function cotaDe(k, P, C, i = 0) {
   const m = (v) => (v < 0.1 ? `${Math.round(v * 1000)} mm` : `${v.toFixed(3).replace(".", ",")} m`);
   const mm = (v) => `${Math.round(v * 1000)}`;
   const out = (solidos, lineas, rotulos, tam) => ({ k, solidos, lineas, rotulos, tam });
@@ -970,18 +971,25 @@ export function cotaDe(k, P, C) {
        { p: [0, e + d, 0], t: `espesor ${mm(e)} mm${nota ? " · " + nota : ""}` }], Math.max(lx, lz));
   };
   const V = () => vanos(P, C), simple = P.tipo === 2;
-  const masLarga = (xs) => Math.max(0, ...(xs || []).map((x) => x.L || 0));
+  // 3d-25: los TAMAÑOS DISTINTOS de un material (por sus medidas en mm), del más largo al más corto, con cuántas hay de cada uno
+  const tamanos = (xs, clave) => {
+    const mapa = new Map();
+    for (const x of xs || []) { const q = clave(x), g = mapa.get(q); if (g) g.n += (x.n || 1); else mapa.set(q, { x, n: x.n || 1 }); }
+    return [...mapa.values()].sort((a, b) => clave(b.x).localeCompare(clave(a.x), "en", { numeric: true }));
+  };
+  const de = (xs, clave) => { const g = tamanos(xs, clave)[i]; return g ? { ...g, de: (xs || []).reduce((s2, x) => s2 + (x.n || 1), 0) } : null; };
+  const mmk = (...v) => v.map((q) => String(Math.round(q * 1000)).padStart(6, "0")).join("-");
   switch (k) {
     case "pilares": return barra(0.6, 0.14, 0.14, "la medida del 3D, sin confirmar");
-    case "vigas": return barra(masLarga(C.vigas), P.viga_alt, P.viga_anc, `la más larga de ${C.n_vig}`);
-    case "tirantes": return barra(masLarga(C.tirantes), P.tir_alt, P.tir_anc, `el más largo de ${C.n_tir}`);
+    case "vigas": { const g = de(C.vigas, (x) => mmk(x.L)); return g ? barra(g.x.L, P.viga_alt, P.viga_anc, `${g.n} de ${C.n_vig}`) : null; }
+    case "tirantes": { const g = de(C.tirantes, (x) => mmk(x.L)); return g ? barra(g.x.L, P.tir_alt, P.tir_anc, `${g.n} de ${C.n_tir}`) : null; }
     case "trei": return barra(C.largo_lito_trei, P.anc_trei, P.e_trei, `${C.n_lito_trei} listones · agujeros cada ${mm(P.bul)} mm`);
-    case "montantes": { const x = V().montantes[0]; return x ? barra(x.largo, x.ancho, x.esp, `cantos a ${x.grados.toFixed(1).replace(".", ",")}°`, ["fondo", "espesor"]) : null; }
+    case "montantes": { const g = de(V().montantes, (x) => mmk(x.largo, x.ancho, x.esp) + "-" + Math.round(x.grados * 10)); return g ? barra(g.x.largo, g.x.ancho, g.x.esp, `${g.n} de ${g.de} · cantos a ${g.x.grados.toFixed(1).replace(".", ",")}°`, ["fondo", "espesor"]) : null; }
     case "montantes_sueltos": return barra(P.alto - P.e_mad, C.mon_ancho, P.esp_mon, "", ["fondo", "espesor"]);
-    case "tapas": { const x = V().tapas[0]; return x ? barra(x.largo, x.ancho, x.esp, "", ["ancho", "espesor"]) : null; }
-    case "tapas_ext": { const x = V().tapas_ext[0]; return x ? barra(x.largo, x.ancho, x.esp, "ranura de 1 cm", ["ancho", "espesor"]) : null; }
-    case "cabezales": { const x = V().cabezales[0]; return x ? barra(x.largo, x.ancho, x.esp, "", ["fondo", "espesor"]) : null; }
-    case "pisos_ab": { const x = V().pisos[0]; return x ? barra(x.largo, x.esp, x.prof, "tallado: recto adentro, en arco afuera", ["espesor", "fondo"]) : null; }
+    case "tapas": { const g = de(V().tapas, (x) => mmk(x.largo, x.ancho, x.esp)); return g ? barra(g.x.largo, g.x.ancho, g.x.esp, `${g.n} de ${g.de}`, ["ancho", "espesor"]) : null; }
+    case "tapas_ext": { const g = de(V().tapas_ext, (x) => mmk(x.largo, x.ancho, x.esp)); return g ? barra(g.x.largo, g.x.ancho, g.x.esp, `${g.n} de ${g.de} · ranura de 1 cm`, ["ancho", "espesor"]) : null; }
+    case "cabezales": { const g = de(V().cabezales, (x) => mmk(x.largo, x.ancho, x.esp)); return g ? barra(g.x.largo, g.x.ancho, g.x.esp, `${g.n} de ${g.de}`, ["fondo", "espesor"]) : null; }
+    case "pisos_ab": { const g = de(V().pisos, (x) => mmk(x.largo, x.esp, x.prof)); return g ? barra(g.x.largo, g.x.esp, g.x.prof, `${g.n} de ${g.de} · tallado: recto adentro, en arco afuera`, ["espesor", "fondo"]) : null; }
     case "perchas": return barra(simple ? C.simple.largo : C.slant, P.p_anc, P.p_alt, `${simple ? C.simple.n_perchas : P.n_per_r} piezas`);
     case "radiales": return barra(C.largo_radial, P.tri_anc, P.tri_esp, `${C.nt} piezas`);
     case "anillo_listones": return barra(P.an_largo ?? 6.1, P.an_alto ?? 0.04, P.an_esp ?? 0.01, "recto, antes de curvarlo");
@@ -1023,6 +1031,17 @@ export function cotaDe(k, P, C) {
     }
     default: return null;
   }
+}
+
+// 3d-25 (Mauro, 28-nov-2026: «para piezas que tienen diferentes tamaños, un dibujo con las dimensiones y cotas para cada tamaño»):
+// TODAS las piezas con cotas de un material, una por cada tamaño distinto (las vigas y los tirantes de distinto largo, los
+// montantes y las tapas de distinta medida), del más largo al más corto, cada una con cuántas hay. Un material de un solo
+// tamaño devuelve una sola, como `cotaDe`.
+const MULTI = new Set(["vigas", "tirantes", "montantes", "tapas", "tapas_ext", "cabezales", "pisos_ab"]);
+export function cotasDe(k, P, C) {
+  const r = [];
+  for (let i = 0; i < (MULTI.has(k) ? 24 : 1); i++) { const c = cotaDe(k, P, C, i); if (!c) break; r.push(c); }
+  return r;
 }
 
 // El dibujo. Devuelve { actualizar, ver, resaltar, encuadrar, destruir } o

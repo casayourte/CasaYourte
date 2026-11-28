@@ -890,6 +890,11 @@ misma tanda.**
   y alto (cintas con sus vueltas), placas de OSB, el triángulo con base, lado y altura, y la cal en su perfil. «Todas en su
   lugar» y «En el conjunto» siguen como antes. Sin cotas en el dibujo, todavía: el marco y el vidrio del sobrealto, el domo, los
   herrajes; las telas tienen su plano desplegado.
+- **Una pieza con cotas por cada tamaño (`3d-25`, `pieza3d-6`, 28-nov-2026, Mauro: «para piezas que tienen diferentes tamaños, tiene que
+  incluirse un dibujo con las dimensiones y cotas para cada tamaño»)**: `cotasDe(k, P, C)` (calculo-3d.js) devuelve una pieza con cotas por
+  cada tamaño distinto de un material, del más largo al más corto, con cuántas hay de cada uno («2 de 5»): las vigas y los tirantes de
+  distinto largo, los montantes, las tapas y los pisos de abertura de distinta medida. «Una pieza, con cotas» las pone una al lado de la otra.
+  Un material de un solo tamaño sigue con una sola pieza; `cotaDe(k, P, C, i)` dibuja la i-ésima.
 - **Las telas en plano 2D para el taller (`pieza3d-5`, `calculo-50`, `presupuestos-13`, 28-nov-2026, Mauro: «lo más importante en
   este momento son las telas en un plano 2D desplegado en el piso para la confección en el taller»)**: el 3D de cada tela abre en
   «Plano 2D para el taller» (`svgTela`, sin navegador): la forma que se corta —la lona de una pieza, el círculo con el corte y la
@@ -932,8 +937,8 @@ sirviendo el archivo nuevo o una copia vieja de la caché.
 | `calculo.html` | `CY.PANEL` | `calculo-50` |
 | `capas.js` | `SELLO_CAPAS` | `capas-2` |
 | `calculo-geo.js` | `SELLO_GEO` | `geo-18` |
-| `calculo-3d.js` | `SELLO_3D` | `3d-24` |
-| `pieza3d.js` | `SELLO_PIEZA3D` | `pieza3d-5` |
+| `calculo-3d.js` | `SELLO_3D` | `3d-25` |
+| `pieza3d.js` | `SELLO_PIEZA3D` | `pieza3d-6` |
 | `propuesta.html` | (en el comentario) | `propuesta-10` |
 | `consultas.html` | `CY.PANEL` | `consultas-4` |
 | `consultas-ia.js` | `VERSION_CONSULTAS_IA` | `consultas-ia-2` |

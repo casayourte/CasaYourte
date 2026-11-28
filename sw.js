@@ -202,7 +202,10 @@
 // v120 (28-nov-2026) — pieza3d-5 + calculo-50 + presupuestos-13 (Mauro: «lo más importante son las telas en un plano 2D desplegado
 //   para la confección»): cada tela abre en su plano 2D, con cotas de trazado y despiece en paños según la bobina; se descarga.
 //   «Partes» del 3D lista sólo lo que tiene el modelo (domo o sobrealto, no los dos).
-const VERSION = 'cy-shell-v120';
+// v121 (28-nov-2026) — 3d-25 + pieza3d-6 (Mauro: «para piezas que tienen diferentes tamaños, un dibujo con las dimensiones y cotas
+//   para cada tamaño»): «Una pieza, con cotas» dibuja una pieza por cada tamaño distinto (vigas y tirantes de distinto largo,
+//   montantes, tapas, pisos de abertura), cada una con cuántas hay de cada uno.
+const VERSION = 'cy-shell-v121';
 
 // v69 · 29-oct-2026 · `nucleo.js` (nucleo-32, general:C7): CY.explicar usa la tabla
 //   común de `errores.js` del panel (datos) y le suma sus dos causas propias.

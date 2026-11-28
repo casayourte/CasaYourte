@@ -647,6 +647,20 @@ ok("calculo-48: la pestaña Materiales con la lista de la variante y el 3D de ca
   const Cc = calc({ ...P, an_tipo: 2 }), an = cotaDe("anillo", { ...P, an_tipo: 2 }, Cc);
   ok("el anillo en cintas: Ø de afuera y de adentro, alto y vueltas", an.rotulos.some((r) => r.t.includes(`Ø de afuera ${coma(2 * Cc.an.r2)} m`)) && an.rotulos.some((r) => r.t.includes(`Ø de adentro ${coma(2 * Cc.an.r1)} m`)) && an.rotulos.some((r) => /3 vueltas de 10 mm/.test(r.t)));
   ok("una tela o un herraje no tiene pieza con cotas (la tela tiene su plano)", cotaDe("lona_techo", P, Cd) === null && cotaDe("bulones", P, Cd) === null);
+  // 3d-25: una pieza con cotas por CADA tamaño distinto (Mauro, 28-nov-2026)
+  const { cotasDe } = await import("./calculo-3d.js");
+  const distintos = new Set(Cd.vigas.map((v) => Math.round(v.L * 1000))), distT = new Set(Cd.tirantes.map((v) => Math.round(v.L * 1000)));
+  const cv = cotasDe("vigas", P, Cd), ct = cotasDe("tirantes", P, Cd);
+  ok("vigas: una pieza con cotas por cada largo distinto", cv.length === distintos.size && cv.length > 1, `${cv.length} / ${distintos.size}`);
+  ok("tirantes: una pieza con cotas por cada largo distinto", ct.length === distT.size && ct.length > 1, `${ct.length} / ${distT.size}`);
+  ok("cada tamaño dice su largo y cuántas hay; las cantidades suman el total",
+    cv.every((c, i) => c.rotulos[0].t.includes("largo " + coma([...distintos].sort((a, b) => b - a)[i] / 1000) + " m")) &&
+    cv.reduce((s2, c) => s2 + Number(c.rotulos[0].t.match(/· (\d+) de/)[1]), 0) === Cd.n_vig &&
+    ct.reduce((s2, c) => s2 + Number(c.rotulos[0].t.match(/· (\d+) de/)[1]), 0) === Cd.n_tir);
+  ok("de más largo a más corto", cv.every((c, i) => i === 0 || parseFloat(c.rotulos[0].t.match(/largo ([\d,]+)/)[1].replace(",", ".")) <= parseFloat(cv[i - 1].rotulos[0].t.match(/largo ([\d,]+)/)[1].replace(",", "."))));
+  ok("un material de un solo tamaño trae una sola pieza", cotasDe("perchas", P, Cd).length === 1 && cotasDe("trei", P, Cd).length === 1 && cotasDe("lona_techo", P, Cd).length === 0);
+  const fv = fichaPieza({ ...P }, "vigas");
+  ok("la ficha de las vigas trae una pieza por tamaño", fv.ok && fv.cotas.length === distintos.size);
   const fp = fichaPieza({ ...P }, ["cinta", "cinta_alero"]);
   ok("la ficha trae una pieza con cotas por material (dos piezas, dos)", fp.ok && fp.cotas.length === 2);
 }
