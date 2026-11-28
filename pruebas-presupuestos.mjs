@@ -3,7 +3,7 @@
 import fs from "node:fs";
 import { leerPrecio, materialesDe, comparativa, totalesPorProveedor, sinCotizar,
          estadoTrasHilo, estadoTrasPrecios, mailDePedido, ESTADO_IDS, RUBRO_IDS,
-         ultimaRespuesta, esNueva, piezaDe, piezasDe, proveedoresDeMaterial, nuevoComentario, comentariosDe, vigente, nombreCorto, resumenObra, seguimientoDe, GRUPO_PEDIDO, obraDeVariante, respuestasRecientes, leerRef, costoDeMateriales, MONEDAS } from "./presupuestos.js";
+         ultimaRespuesta, esNueva, piezaDe, piezasDe, proveedoresDeMaterial, nuevoComentario, comentariosDe, vigente, nombreCorto, resumenObra, seguimientoDe, GRUPO_PEDIDO, obraDeVariante, cambiosDeCalculo, cambioEnTexto, pedidoHecho, respuestasRecientes, leerRef, costoDeMateriales, MONEDAS } from "./presupuestos.js";
 
 let bien = 0, mal = 0;
 const ok = (n, c) => { if (c) bien++; else { mal++; console.log("  ✗ " + n); } };
@@ -235,6 +235,34 @@ console.log("11 · la lista de una variante (presupuestos-js-11)");
   ok("entran las piezas nuevas, con su pieza y sin precio: listones (no «vueltas») y bulones", M.v_anillo_listones && M.v_anillo_listones.cantidad === 12 && /6,1 m/.test(M.v_anillo_listones.unidad)
     && M.v_bulones_anillo && M.v_bulones_anillo.pieza === "bulones_anillo" && /M8 × 100/.test(M.v_bulones_anillo.nombre) && !M.v_anillo_cintas && M.v_bulones_anillo.rubro === "fijaciones");
   ok("no se copian el proveedor elegido ni los pedidos", !("proveedor" in M.per));
+}
+
+console.log("12 · la lista sigue al cálculo (presupuestos-js-12)");
+{
+  const N = { perchas: "Perchas", bulones_anillo: "Bulones del anillo", u: { u: "u" } };
+  const pres = { id: "o1", materiales: {
+    per: { nombre: "Perchas 80×40 mm", cantidad: 100, unidad: "m lineales", rubro: "madera", ref: { total: 500, moneda: "BRL" }, especificacion: "Pino." },
+    tri: { nombre: "Triángulos de la primera capa", cantidad: 60, unidad: "m lineales", rubro: "madera" },
+    tor: { nombre: "Tornillo 6 × 90 mm", cantidad: 70, unidad: "u", rubro: "fijaciones" } } };
+  const La = [{ k: "perchas", g: "techo", n: 36, largo: 3, u: "pz" }, { k: "triangulos", g: "techo", n: 8, ml: 60, u: "u" }];
+  const Lb = [{ k: "perchas", g: "techo", n: 63, largo: 3, u: "pz" }, { k: "bulones_anillo", g: "herrajes", n: 63, u: "u", txt: "M8 × 110 mm" }];
+  const cs = cambiosDeCalculo(pres, La, Lb, N, "28 nov"), por = (id) => cs.find((c) => c.id === id);
+  ok("ajusta en proporción, con su referencia, y deja dicho de cuánto era", por("per").tipo === "ajusta" && por("per").nuevo.cantidad === 175 && por("per").nuevo.ref.total === 875 && /antes 100 m lineales/.test(por("per").nuevo.especificacion) && /Pino\./.test(por("per").nuevo.especificacion));
+  ok("lo que ya no va queda «fuera» (no se borra)", por("tri").tipo === "sale" && /No va en el cálculo/.test(por("tri").nuevo.fuera) && por("tri").nuevo.cantidad === 60);
+  ok("entra lo nuevo, con su pieza y sin precio", por("v_bulones_anillo").tipo === "entra" && por("v_bulones_anillo").nuevo.pieza === "bulones_anillo" && /M8 × 110/.test(por("v_bulones_anillo").nuevo.nombre));
+  ok("la tornillería no se toca", !por("tor"));
+  ok("cada cambio se cuenta en una línea", cambioEnTexto(por("per")) === "Perchas 80×40 mm: 100 → 175 m lineales" && /ya no va/.test(cambioEnTexto(por("tri"))));
+  // aplicado, y de vuelta: lo que salió vuelve, y la marca de ajuste no se acumula
+  const pres2 = { id: "o1", materiales: Object.fromEntries(Object.entries(pres.materiales).map(([k, m]) => [k, (por(k) || {}).nuevo || m])) };
+  pres2.materiales.v_bulones_anillo = por("v_bulones_anillo").nuevo;
+  ok("lo «fuera» no cuenta en la lista ni en el costo", !materialesDe(pres2).some((m) => m.id === "tri") && materialesDe(pres2).length === 3);
+  const cs2 = cambiosDeCalculo(pres2, Lb, La, N, "29 nov"), por2 = (id) => cs2.find((c) => c.id === id);
+  ok("si la pieza vuelve, el material vuelve", por2("tri") && por2("tri").tipo === "vuelve" && !("fuera" in por2("tri").nuevo));
+  ok("volver atrás deja la cantidad de antes, con una sola marca de ajuste", por2("per").nuevo.cantidad === 100 && (por2("per").nuevo.especificacion.match(/Cantidad ajustada/g) || []).length === 1);
+  ok("lo nuevo que ya no va, sale", por2("v_bulones_anillo") && por2("v_bulones_anillo").tipo === "sale");
+  ok("sin cambio de medidas, sin cambios", cambiosDeCalculo(pres, La, La, N, "x").length === 0);
+  ok("un material cuya pieza no estaba ni antes ni ahora no se toca (no lo sacó el cambio)", !cambiosDeCalculo({ id: "o", materiales: { sob: { nombre: "Sobrealto: limatesas del techito", cantidad: 8, unidad: "u" } } }, La, Lb, N, "x").some((c) => c.id === "sob"));
+  ok("un pedido «por pedir» o descartado no traba; uno mandado sí", !pedidoHecho({ estado: "por_pedir" }) && !pedidoHecho({}) && !pedidoHecho({ estado: "descartado" }) && pedidoHecho({ estado: "pedido" }) && pedidoHecho({ estado: "cotizado" }));
 }
 
 console.log(`\n${bien} pasadas, ${mal} fallidas`);

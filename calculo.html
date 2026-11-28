@@ -307,9 +307,9 @@ import { CY } from "./nucleo.js";
 import { calc as calcGeo, corte, vanos, materiales, NOMBRES_MAT, renglonMat, despieceAnillo } from "./calculo-geo.js";
 import { montar as montar3d, PARTES as PARTES3D, CAMPO_PARTES } from "./calculo-3d.js";
 import { CAPAS, CRITERIOS } from "./capas.js";
-import { costoDeMateriales, resumenObra, seguimientoDe, vigente, obraDeVariante } from "./presupuestos.js";
+import { costoDeMateriales, resumenObra, seguimientoDe, vigente, obraDeVariante, cambiosDeCalculo, cambioEnTexto, pedidoHecho } from "./presupuestos.js";
 
-CY.PANEL = "calculo-46";
+CY.PANEL = "calculo-47";
 CY.alSalir = () => { CY.usuario = null; signOut(auth).then(() => location.replace("./admin.html")); };
 
 // ── El SDK se baja acá, y recién después arranca la pantalla ────────────────
@@ -1079,6 +1079,42 @@ $("vars").addEventListener("click", async (ev) => {
     try { await ponerEnVar("quitada", true); sucio = false; abrirVariante(null); } catch (e) { CY.aviso(CY.explicar(e), true); }
   }
 });
+/* ═══ la lista de materiales sigue al cálculo (calculo-47) ═══════════════════
+   Mauro, 28-nov-2026: «que la lista de materiales se actualice sola al cambiar el cálculo, siempre y cuando no haya
+   habido ya un pedido; en ese caso tiene que advertirse que el pedido fue realizado y que ya no coinciden». Al guardar,
+   la obra de esta variante se compara con las medidas con que se armó (`calculoDatos`, o las guardadas antes) y
+   cambia sola (presupuestos.js `cambiosDeCalculo`), SALVO los materiales que están en un pedido ya mandado: ésos no
+   se tocan y quedan en `desfase`, con lo que cambiaría, hasta que alguien lo resuelva en Presupuestos. Las medidas
+   que le corresponden a lo trabado son las de cuando se trabó (`desfase.base`), aunque se guarde varias veces. */
+const conClaves = (d) => { const o = {}; CLAVES.forEach(k => { if (d && isFinite(d[k])) o[k] = d[k]; }); return o; };
+const plenos = (d) => { const Q = { ...PORDEF, ...(d || {}) }; if (d && d.an_tipo == null) Q.an_tipo = 1; return Q; };
+async function sincronizarObra(antes, ahora) {
+  if (!CY.puede("presupuestos") || !proy || !proy.id) return;
+  const o = obraDe(proy.id, vid); if (!o) return;
+  const base = o.calculoDatos || antes; if (!base) return;
+  const fecha = new Date().toLocaleDateString("es-UY", { day: "numeric", month: "short", year: "numeric" }), iso = new Date().toISOString();
+  const Lahora = materiales(P, calc()), L = (d) => { const Q = plenos(d); return materiales(Q, calcGeo(Q)); };
+  const trabados = new Set(pedsT.filter(q => q.presupuesto === o.id && pedidoHecho(q)).flatMap(q => q.items || []));
+  const libres = cambiosDeCalculo(o, L(base), Lahora, NOMBRES_MAT, fecha).filter(c => !trabados.has(c.id));
+  const baseTrab = (o.desfase && o.desfase.base) || base;
+  const enPedido = cambiosDeCalculo(o, L(baseTrab), Lahora, NOMBRES_MAT, fecha).filter(c => trabados.has(c.id));
+  const upd = { calculoDatos: conClaves(ahora), calculoISO: iso };
+  for (const c of libres) upd[`materiales.${c.id}`] = c.nuevo;
+  if (libres.length) upd.ultimoCambio = { en: iso, cambios: libres.map(cambioEnTexto) };
+  if (enPedido.length) upd.desfase = { en: iso, base: conClaves(baseTrab), cambios: enPedido.map(c => ({ id: c.id, texto: cambioEnTexto(c), nuevo: c.nuevo })) };
+  else if (o.desfase) upd.desfase = null;
+  if (!libres.length && !enPedido.length && o.calculoDatos && !o.desfase) return;   // nada cambió
+  try {
+    await updateDoc(doc(db, "presupuestos", o.id), upd);
+    for (const c of libres) (o.materiales ||= {})[c.id] = c.nuevo;
+    Object.assign(o, { calculoDatos: upd.calculoDatos, calculoISO: iso }); if ("ultimoCambio" in upd) o.ultimoCambio = upd.ultimoCambio;
+    if ("desfase" in upd) o.desfase = upd.desfase;
+    if (libres.length || enPedido.length) CY.aviso([libres.length ? `Lista de materiales actualizada: ${libres.length} ${libres.length === 1 ? "cambio" : "cambios"}` : "",
+      enPedido.length ? `⚠ ${enPedido.length} ya ${enPedido.length === 1 ? "está pedido" : "están pedidos"}: no se cambiaron, quedó el aviso en Presupuestos` : ""].filter(Boolean).join(" · "), !!enPedido.length);
+    pintarProyectos(); if (pest === "cliente") pintarEntrega();
+  } catch (e) { CY.aviso("El cálculo se guardó, pero la lista de materiales no se pudo actualizar: " + CY.explicar(e), true); }
+}
+
 // La lista de materiales de una variante, a partir de la de la principal (presupuestos.js `obraDeVariante`).
 async function armarObraVariante() {
   const base = obraDe(proy.id, null); if (!base || !vid) return;
@@ -1087,6 +1123,7 @@ async function armarObraVariante() {
   const nv = nombreVar(proy, vid), hoy = new Date().toISOString();
   const lista = (t, xs) => xs.length ? ` ${t}: ${xs.join(", ")}.` : "";
   const cuerpo = { titulo: `${base.titulo || base.id} · ${nv}`.slice(0, 160), calculo: proy.id, variante: vid, materiales: r.materiales,
+    calculoDatos: conClaves(P), calculoISO: hoy,   // calculo-47: con qué medidas se armó
     nota: `Variante «${nv}» del proyecto, armada el ${hoy.slice(0, 10)} a partir de la lista de «${nombreVar(proy, null)}».` +
       lista("Salen", r.salen) + lista("Entran, sin precio", r.entran) + lista("Cantidad ajustada", r.ajustadas) + lista("Revisar el espesor", r.revisar) +
       " La tornillería y lo que no es una pieza del modelo se copió igual: revisalo. Los pedidos no se copian.",
@@ -1126,7 +1163,8 @@ function pintarProyectos() {
         const r = resumenObra(o, pedsT, provsT);
         return `<div class="proy-obra">${conVar ? `<b>${esc(nombreVar(p, v))}</b> · ` : ""}Materiales: <b>${esc(plataObra(r.total))}</b>${r.faltan ? ` · sin precio: ${r.faltan}` : ""}
           · pedidos: ${pl(r.pedidos.pendientes, "pendiente")}, ${pl(r.pedidos.realizados, "cotizado")}${r.pedidos.cerrados ? `, ${pl(r.pedidos.cerrados, "cerrado")}` : ""}
-          · <a href="./presupuestos.html?o=${encodeURIComponent(o.id)}">materiales y pedidos</a></div>`;
+          · <a href="./presupuestos.html?o=${encodeURIComponent(o.id)}">materiales y pedidos</a></div>` +
+          (o.desfase && (o.desfase.cambios || []).length ? `<div class="proy-obra" style="color:var(--wip)">⚠ ${o.desfase.cambios.length} ${o.desfase.cambios.length === 1 ? "material pedido ya no coincide" : "materiales pedidos ya no coinciden"} con el cálculo</div>` : "");
       } catch (e) { return `<div class="proy-obra">${esc(CY.explicar(e))}</div>`; }
     }).join("");
     if (!obra && CY.puede("presupuestos") && obrasT.length) obra = '<div class="proy-obra">Todavía sin lista de materiales.</div>';
@@ -1484,6 +1522,7 @@ $("guardar").addEventListener("click", async () => {
   const b = $("guardar"); b.disabled = true; b.textContent = "…";
   try {
     const datos = {}; CLAVES.forEach(k => { datos[k] = P[k]; });
+    const antes = proy.id ? (vid ? (((proy.variantes || {})[vid] || {}).datos || null) : (proy.datos || null)) : null;   // calculo-47
     const cuerpo = {
       nombre: $("f-nombre").value.trim() || "(sin nombre)",
       cliente: $("f-cliente").value.trim(),
@@ -1518,6 +1557,7 @@ $("guardar").addEventListener("click", async () => {
     sucio = false;
     CY.aviso("Guardado");
     pintarPiezas();
+    await sincronizarObra(antes, datos);
   } catch (e) { CY.aviso(CY.explicar(e), true); }
   finally { b.disabled = false; b.textContent = "Guardar"; }
 });
@@ -1627,9 +1667,14 @@ function pintarObraEnLinks() {
     return;
   }
   const r = resumenObra(o, pedsT, provsT), monedas = Object.entries(r.total);
+  // calculo-47: lo que ya no coincide (pedidos mandados, o el total que lleva el link del cliente)
+  const ent = enVar().entrega || {}, dg = ent.desglose || null, mt = r.total[ent.moneda];
+  const avisos = [o.desfase && (o.desfase.cambios || []).length ? `⚠ ${o.desfase.cambios.length} materiales ya pedidos no coinciden con el cálculo (se resuelve en Presupuestos).` : "",
+    ent.token && dg && isFinite(mt) && Math.abs(Math.round(mt) - Math.round(dg.materiales || 0)) >= 1 ? `⚠ El link del cliente dice materiales ${esc(ent.moneda)} ${Math.round(dg.materiales || 0).toLocaleString("es-UY")}; la obra hoy suma ${esc(ent.moneda)} ${Math.round(mt).toLocaleString("es-UY")}: usá ese total y actualizá el link.` : ""].filter(Boolean);
   $("e-obra").innerHTML = `La obra: materiales ${esc(plataObra(r.total))}${r.faltan ? ` · <b>sin precio: ${r.faltan}</b>` : ""}. ` +
     (monedas.length === 1 ? `<button class="btn" type="button" id="e-traer" data-m="${esc(monedas[0][0])}" data-v="${Math.round(monedas[0][1])}">Usar ese total</button>`
-      : monedas.length > 1 ? "Está en más de una moneda: poné el total a mano." : "");
+      : monedas.length > 1 ? "Está en más de una moneda: poné el total a mano." : "") +
+    avisos.map(a => `<br><b style="color:var(--wip)">${a}</b>`).join("");
 }
 
 function pintarEntrega() {

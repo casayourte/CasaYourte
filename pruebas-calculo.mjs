@@ -611,5 +611,17 @@ ok("calculo-3d.js está en el SHELL", /'\.\/calculo-3d\.js'/.test(sw));
   ok("Presupuestos: el 3D de una obra de variante toma las medidas de su variante", /calcCache\[clave\] = obra\.variante \? \(\(\(x\.variantes \|\| \{\}\)\[obra\.variante\] \|\| \{\}\)\.datos \|\| \{\}\) : \(x\.datos \|\| \{\}\);/.test(pr));
 }
 
+// ── calculo-47 (28-nov-2026, Mauro): la lista de materiales sigue al cálculo, salvo lo ya pedido ──
+{
+  console.log("calculo-47 · la lista sigue al cálculo");
+  ok("al guardar se sincroniza la obra de la variante abierta", /await sincronizarObra\(antes, datos\);/.test(html) && /const o = obraDe\(proy\.id, vid\); if \(!o\) return;/.test(html));
+  ok("lo que está en un pedido mandado no se cambia: queda en desfase, con sus medidas de cuando se trabó", /pedsT\.filter\(q => q\.presupuesto === o\.id && pedidoHecho\(q\)\)/.test(html)
+    && /\.filter\(c => !trabados\.has\(c\.id\)\)/.test(html) && /const baseTrab = \(o\.desfase && o\.desfase\.base\) \|\| base;/.test(html) && /upd\.desfase = \{ en: iso, base: conClaves\(baseTrab\)/.test(html));
+  ok("la obra recuerda con qué medidas se armó", /calculoDatos: conClaves\(ahora\)/.test(html) && /calculoDatos: conClaves\(P\), calculoISO: hoy/.test(html));
+  const pr = readFileSync(new URL("./presupuestos.html", import.meta.url), "utf8");
+  ok("Presupuestos avisa lo trabado y deja actualizar igual o darlo por revisado", /data-desfase="aplicar"/.test(pr) && /data-desfase="revisado"/.test(pr) && /Actualizada sola con el cálculo/.test(pr));
+  ok("Links avisa si el total del link del cliente ya no es el de la obra", /El link del cliente dice materiales/.test(html));
+}
+
 console.log(`\n${bien} bien, ${mal} mal`);
 process.exit(mal ? 1 : 0);

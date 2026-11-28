@@ -28,7 +28,7 @@
 // Sin Firebase y sin DOM: lo prueba `node pruebas-presupuestos.mjs`.
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const VERSION_PRESUPUESTOS = "presupuestos-js-11";
+export const VERSION_PRESUPUESTOS = "presupuestos-js-12";
 
 export const ESTADOS = [
   ["por_pedir", "Por pedir: el mail está listo y sin mandar"],
@@ -79,7 +79,8 @@ const ordenMat = (a, b) => (RUBRO_IDS.indexOf(a.rubro) - RUBRO_IDS.indexOf(b.rub
 
 /** Los materiales de un presupuesto, como lista ordenada por rubro. */
 export function materialesDe(pres) {
-  return Object.entries((pres && pres.materiales) || {})
+  // presupuestos-js-12: lo que el cálculo sacó (`fuera`) no cuenta; queda guardado por si vuelve
+  return Object.entries((pres && pres.materiales) || {}).filter(([, m]) => m && !m.fuera)
     .map(([id, m]) => ({ id, ...m, cantidad: Number(m.cantidad) || 0 }))
     .sort(ordenMat);
 }
@@ -416,7 +417,7 @@ export function obraDeVariante(base, Lbase, Lvar, N) {
   for (const m of materialesDe(base)) {
     const ps = piezasDe(m);
     const { id, proveedor, ...resto } = m;
-    if (ps.length && ps.every((k) => !en(V, k))) { salen.push(nombreCorto(m.nombre)); continue; }
+    if (ps.length && ps.every((k) => !en(V, k)) && ps.some((k) => en(B, k))) { salen.push(nombreCorto(m.nombre)); continue; }
     ps.forEach((k) => { cubiertas.add(k); if (MISMA_PIEZA[k]) cubiertas.add(MISMA_PIEZA[k]); });
     const nuevo = { ...resto };
     const enB = ps.filter((k) => en(B, k));
@@ -447,5 +448,69 @@ export function obraDeVariante(base, Lbase, Lvar, N) {
     entran.push(N[x.k] || x.k);
   }
   return { materiales, salen, entran, ajustadas, revisar };
+}
+
+
+// ── LA LISTA SE ACTUALIZA CON EL CÁLCULO (presupuestos-js-12, 28-nov-2026, Mauro: «que la lista de materiales se
+// actualice sola al cambiar el cálculo, siempre y cuando no haya habido ya un pedido; en ese caso tiene que
+// advertirse que el pedido fue realizado y que ya no coinciden los materiales»).
+// La obra recuerda con qué medidas se armó (`calculoDatos`). Al guardar el cálculo se comparan las piezas de antes
+// con las de ahora (renglones de materiales() de calculo-geo.js) y sale un cambio por material:
+//   · «sale»: sus piezas ya no van → queda con `fuera` (no se borra: si la pieza vuelve, el material vuelve);
+//   · «ajusta»: su cantidad cambia en la proporción de sus piezas (y su referencia de precio con ella);
+//   · «vuelve»: estaba fuera y su pieza volvió;
+//   · «entra»: una pieza nueva que ningún material cubría, sin precio y con su pieza.
+// Lo que no es pieza (tornillos, terminaciones) no se toca. Quién aplica qué lo decide la página: lo que está en un
+// pedido ya mandado (`pedidoHecho`) NO se cambia y queda en `desfase`, a la vista, hasta que alguien lo resuelva.
+export const pedidoHecho = (q) => !!q && !["por_pedir", "descartado"].includes(q.estado || "por_pedir");
+const MARCA_AJUSTE = /\s*Cantidad ajustada al cálculo del [^(]*\([^)]*\)\./g;
+export function cambiosDeCalculo(pres, Lantes, Lahora, N, fecha) {
+  const idx = (L) => Object.fromEntries((L || []).map((x) => [x.k, x]));
+  const B = idx(Lantes), V = idx(Lahora), en = (M, k) => M[k] || M[MISMA_PIEZA[k]];
+  const cant = (x) => (x ? (x.ml ?? (x.largo ? x.n * x.largo : x.n)) : 0);
+  const cambios = [], cubiertas = new Set(), mats = (pres && pres.materiales) || {};
+  for (const [id, m] of Object.entries(mats)) {
+    if (!m) continue;
+    const ps = piezasDe(m); if (!ps.length) continue;
+    const nombre = nombreCorto(m.nombre);
+    // sale sólo si el CAMBIO la sacó: estaba en las medidas de antes y ya no está (si no estaba en ninguna de las
+    // dos, la lista y el cálculo ya no coincidían de antes y esto no lo resuelve)
+    if (!ps.some((k) => en(V, k))) {
+      if (!m.fuera && ps.some((k) => en(B, k))) cambios.push({ id, tipo: "sale", nombre, antes: m.cantidad, nuevo: { ...m, fuera: `No va en el cálculo desde el ${fecha}.` } });
+      continue;
+    }
+    ps.forEach((k) => { cubiertas.add(k); if (MISMA_PIEZA[k]) cubiertas.add(MISMA_PIEZA[k]); });
+    const nuevo = { ...m }, vuelve = !!m.fuera; delete nuevo.fuera;
+    const enB = ps.filter((k) => en(B, k));
+    const qb = enB.reduce((a, k) => a + cant(en(B, k)), 0), qv = enB.reduce((a, k) => a + cant(en(V, k)), 0);
+    const f = qb > 0 ? qv / qb : 1, ajusta = Math.abs(f - 1) > 0.02;
+    if (ajusta) {
+      const continua = /lineal|m²|m2|m³|m3|\bm\b|kg|\bl\b|litro/i.test(String(m.unidad || ""));
+      nuevo.cantidad = continua ? Math.round(m.cantidad * f * 10) / 10 : Math.ceil(m.cantidad * f - 1e-9);
+      const r = leerRef(m.ref); if (r) nuevo.ref = { ...m.ref, total: Math.round(r.total * f) };
+      nuevo.especificacion = [String(m.especificacion || "").replace(MARCA_AJUSTE, "").trim(),
+        `Cantidad ajustada al cálculo del ${fecha}: × ${f.toFixed(2).replace(".", ",")} (antes ${m.cantidad} ${m.unidad || ""}).`.replace(" )", ")")].filter(Boolean).join(" ");
+    }
+    if (vuelve || ajusta) cambios.push({ id, tipo: vuelve ? "vuelve" : "ajusta", nombre, antes: m.cantidad, nuevo });
+  }
+  for (const x of Lahora || []) {
+    if (en(B, x.k) || cubiertas.has(x.k) || ["puertas", "ventanas"].includes(x.k)) continue;
+    if (x.k === "anillo_cintas" && V.anillo_listones) continue;
+    if (mats["v_" + x.k]) continue;                                   // ya está (fuera: lo trae «vuelve» arriba)
+    const lis = x.k === "anillo_listones", largo = lis ? null : (x.ml ?? (x.largo ? x.n * x.largo : null));
+    const nuevo = { nombre: (N[x.k] || x.k) + (x.sec ? ` ${x.sec[0]} × ${x.sec[1]} mm` : "") + (x.txt ? ` · ${x.txt}` : ""), pieza: x.k,
+      rubro: RUBRO_DE_PIEZA[x.k] || RUBRO_DE_GRUPO[x.g] || "otros",
+      cantidad: lis ? Math.ceil(x.n) : largo ? Math.round(largo * 1.1 * 10) / 10 : Math.ceil(x.n),
+      unidad: lis ? `piezas de ${String(x.largo).replace(".", ",")} m` : largo ? "m lineales" : ((N.u || {})[x.u] || x.u),
+      especificacion: `Entró con el cálculo del ${fecha}: sin precio todavía` + (largo ? " (con 10 % de desperdicio)." : ".") };
+    cambios.push({ id: "v_" + x.k, tipo: "entra", nombre: N[x.k] || x.k, antes: null, nuevo });
+  }
+  return cambios;
+}
+// Un cambio, contado para leer: «Perchas: 137 → 209 m lineales».
+export function cambioEnTexto(c) {
+  const u = (c.nuevo && c.nuevo.unidad) || "";
+  return c.tipo === "sale" ? `${c.nombre}: ya no va` : c.tipo === "entra" ? `${c.nombre}: entra (${c.nuevo.cantidad} ${u}, sin precio)`
+    : c.tipo === "vuelve" ? `${c.nombre}: vuelve (${c.nuevo.cantidad} ${u})` : `${c.nombre}: ${c.antes} → ${c.nuevo.cantidad} ${u}`;
 }
 

@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" href="./icono-192.png">
 <!--
-  presupuestos.html — Presupuestos y proveedores. Sello: presupuestos-11 (ver CY.PANEL)
+  presupuestos.html — Presupuestos y proveedores. Sello: presupuestos-12 (ver CY.PANEL)
 
   3-nov-2026, Mauro: «una lista que sea presupuestos y proveedores contando el
   estado del pedido, lo que fue solicitado y esperando, seguir ahí la línea de
@@ -77,6 +77,10 @@
   .resp.leida{opacity:.7}
   .sabemos{white-space:pre-wrap;font-size:.86rem}
   tr.mat-f{cursor:pointer}
+  .aviso-calc{border:1px solid var(--wip, #d6a33c);background:rgba(214,163,60,.1);border-radius:var(--r);padding:.6rem .75rem;margin:.6rem 0;font-size:.86rem}
+  .aviso-calc ul,.ult-cambio ul{margin:.3rem 0;padding-left:1.1rem}
+  .ult-cambio{font-size:.8rem;color:var(--dim);margin:.4rem 0}
+  .ult-cambio summary{cursor:pointer}
   .barra-mats{display:flex;gap:.5rem 1rem;flex-wrap:wrap;align-items:center;font-size:.82rem;margin:.5rem 0}
   .barra-mats label{display:flex;gap:.35rem;align-items:center}
   .barra-mats select{background:var(--ink2);color:inherit;border:1px solid var(--line);border-radius:var(--r);padding:.25rem .4rem;font:inherit;max-width:13rem}
@@ -246,7 +250,7 @@ import { ESTADOS, RUBROS, MONEDAS, piezasDe, proveedoresDeMaterial, nuevoComenta
 import { NOMBRES_MAT } from "./calculo-geo.js";
 import { GRUPOS_MAT } from "./calculo-3d.js";
 
-CY.PANEL = "presupuestos-11";
+CY.PANEL = "presupuestos-12";
 CY.alSalir = () => { CY.usuario = null; signOut(auth).then(() => location.replace("./admin.html")); };
 
 if (!await CY.conFirebase(cargarFirebase)) throw new Error("sin SDK");
@@ -480,6 +484,17 @@ function pintarObra() {
         <button class="btn" id="o-vincular" type="button">Vincular</button>` : '<span class="gris">cargando los cálculos…</span>'}
         <span class="gris">Se vincula una sola vez: después no se cambia desde acá.</span></div>`;
   if (puedeCalc && !calculos) cargarCalculos();
+  // presupuestos-12 (Mauro, 28-nov: «que la lista se actualice sola al cambiar el cálculo, siempre y cuando no haya
+  // habido ya un pedido; en ese caso tiene que advertirse»): lo que cambió solo, y lo que quedó trabado por un pedido.
+  const fechaCorta = (iso) => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleDateString("es-UY", { day: "numeric", month: "short" }); };
+  const df = obra.desfase && (obra.desfase.cambios || []).length ? obra.desfase : null, uc = obra.ultimoCambio;
+  const avisoCalculo = (df ? `<div class="aviso-calc"><b>⚠ El cálculo cambió el ${esc(fechaCorta(df.en))} y estos materiales ya fueron pedidos: no coinciden con las medidas.</b>
+      <ul>${df.cambios.map((c) => `<li>${esc(c.texto)}</li>`).join("")}</ul>
+      <p class="gris" style="margin:.2rem 0 .4rem">No se cambiaron porque el proveedor ya tiene el pedido con las cantidades de antes. Revisá el pedido y elegí:</p>
+      <div class="row" style="flex-wrap:wrap"><button class="btn p" type="button" data-desfase="aplicar">Actualizar la lista igual</button>
+      <button class="btn" type="button" data-desfase="revisado">Ya lo revisé: dejarla como está</button></div></div>` : "") +
+    (uc && (uc.cambios || []).length ? `<details class="ult-cambio"><summary>Actualizada sola con el cálculo el ${esc(fechaCorta(uc.en))} · ${uc.cambios.length} ${uc.cambios.length === 1 ? "cambio" : "cambios"}</summary>
+      <ul>${uc.cambios.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></details>` : "");
   // La barra de la lista: mostrar el proveedor y filtrar por uno (los de esta obra, con precio o con pedido).
   const provsObra = [...new Set(mats.flatMap((m) => provsDe(m).map((p) => p.proveedor)))].sort((a, b) => nom(a).localeCompare(nom(b)));
   if (filtroProv && filtroProv !== "-" && !provsObra.includes(filtroProv)) filtroProv = "";
@@ -507,6 +522,7 @@ function pintarObra() {
     ${cm.opcionales.length ? `<p class="gris" style="font-size:.82rem">Opcionales, aparte (abajo): ${cm.opcionales.map((o) => `${esc(o.opcion)} ${porMoneda(o.total)}`).join(" · ")}</p>` : ""}
     ${cm.faltan.length ? `<p style="color:var(--wip, #d6a33c);font-size:.86rem"><b>Falta conseguir precio:</b> ${cm.faltan.map((m) => esc(m.nombre)).join(" · ")}</p>` : ""}
     ${vinculo}
+    ${avisoCalculo}
     ${barraMats}${resumenFiltro}
     <div class="desliza"><table class="t mats"><tr><th>Material</th><th>Costo</th><th></th></tr>` +
     cm.secciones.map((x) => { const fs = x.filas.map(filaMat).join(""); if (!fs) return "";
@@ -751,6 +767,20 @@ document.addEventListener("click", async (ev) => {
     return pintarObra();
   }
   const cm = ev.target.closest("[data-comentar]"); if (cm) return comentar(cm.dataset.comentar);
+  // presupuestos-12: lo que quedó trabado por un pedido mandado
+  const dfb = ev.target.closest("[data-desfase]");
+  if (dfb && obra && obra.desfase) {
+    const aplicar = dfb.dataset.desfase === "aplicar";
+    if (aplicar && !confirm("¿Cambiar estos materiales aunque ya estén pedidos? El pedido al proveedor sigue con las cantidades de antes: avisale.")) return;
+    const upd = { desfase: null };
+    if (aplicar) for (const c of obra.desfase.cambios || []) upd[`materiales.${c.id}`] = c.nuevo;
+    try {
+      await updateDoc(doc(db, "presupuestos", obra.id), upd);
+      if (aplicar) for (const c of obra.desfase.cambios || []) obra.materiales[c.id] = c.nuevo;
+      obra.desfase = null; pintarObra();
+    } catch (e) { alert(CY.explicar(e)); }
+    return;
+  }
   const el = ev.target.closest("[data-elegir]"); if (el) return $(el.dataset.elegir).click();
   const ver = ev.target.closest("[data-ver]"); if (ver) return window.open(ver.src, "_blank");
   const ba = ev.target.closest("[data-borrar-adj]");
