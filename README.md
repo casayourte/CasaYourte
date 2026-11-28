@@ -861,6 +861,15 @@ misma tanda.**
   6,10 m), agujeros de cada uno, el primero a medio paso de la punta, uniones corridas entre vueltas— y los zócalos (el de
   abajo y el de arriba, iguales), con el orden del armado. Con cintas no hay cable; los montantes topan debajo de ellas y, en
   el doble techo, las cales apoyan encima. Sin confirmar: el ras con la cabeza del trei y el tope de los montantes.
+- **Las variantes de un proyecto (`calculo-45`, `presupuestos-11`, `presupuestos-js-11`, 28-nov-2026, Mauro: «la opción para Anita de
+  yurta simple como otra pestaña para tener un segundo presupuesto»)**: arriba del proyecto, una pestaña por variante («+ Simple»,
+  «+ Doble techo», «+ Copia de ésta»; renombrar; quitar la marca `quitada`, no borra). Cada una tiene sus medidas (3D, piezas,
+  corte), sus links y su lista de materiales: `presupuestos/<id de la principal>-<variante>` con `calculo` y `variante`. La
+  principal sigue en `datos`/`entrega`/`seguimiento` del cálculo; las otras, en `variantes.<id>`. «Armarla a partir de la de…»
+  (pestaña Links) usa `obraDeVariante`: sale lo que la variante no lleva, se ajusta en proporción lo que cambia (con su
+  referencia de precio), entra sin precio lo nuevo (con su pieza), la tornillería se copia igual y la nota lo dice todo; los
+  pedidos no se copian. La tarjeta del proyecto muestra el costo de cada variante; el 3D por pieza de Presupuestos usa las
+  medidas de la variante de esa obra. Sin regla nueva.
 - **El anillo del piso, de listones curvados (`geo-16`)**: en lugar del sándwich colado de 50 × 80 (`ap_tipo` 1, el
   de Christine, que sigue siendo el valor por defecto), `ap_tipo` 2 pone **tres vueltas de listón de 40 × 10** —los
   mismos de la cinta del alero—, **curvadas y coladas entre sí**: un anillo de 30 mm de grosor y 40 de alto que
@@ -887,11 +896,11 @@ sirviendo el archivo nuevo o una copia vieja de la caché.
 |---|---|---|
 | `nucleo.js` | `CY.VERSION` | `nucleo-34` |
 | `firebase-init.js` | (en el comentario) | `init-3` |
-| `sw.js` | `VERSION` | `cy-shell-v113` |
+| `sw.js` | `VERSION` | `cy-shell-v114` |
 | `admin.html` | `PANEL` | `admin-20` |
 | `editar.html` | `EDITOR` | `editar-23` |
 | `taller.html` | `SELLO` | `andamio-3` |
-| `calculo.html` | `CY.PANEL` | `calculo-44` |
+| `calculo.html` | `CY.PANEL` | `calculo-45` |
 | `capas.js` | `SELLO_CAPAS` | `capas-2` |
 | `calculo-geo.js` | `SELLO_GEO` | `geo-18` |
 | `calculo-3d.js` | `SELLO_3D` | `3d-23` |
@@ -899,8 +908,8 @@ sirviendo el archivo nuevo o una copia vieja de la caché.
 | `propuesta.html` | (en el comentario) | `propuesta-10` |
 | `consultas.html` | `CY.PANEL` | `consultas-4` |
 | `consultas-ia.js` | `VERSION_CONSULTAS_IA` | `consultas-ia-2` |
-| `presupuestos.html` | `CY.PANEL` | `presupuestos-10` |
-| `presupuestos.js` | `VERSION_PRESUPUESTOS` | `presupuestos-js-10` |
+| `presupuestos.html` | `CY.PANEL` | `presupuestos-11` |
+| `presupuestos.js` | `VERSION_PRESUPUESTOS` | `presupuestos-js-11` |
 | `usuarios.html` | `CY.PANEL` | `usuarios-4` |
 | `diagnostico.html` | `CY.PANEL` | `diagnostico-8` |
 | `idiomas.js` | `SELLO` | `idiomas-5` |

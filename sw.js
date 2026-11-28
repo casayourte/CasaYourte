@@ -189,7 +189,9 @@
 //   constructor. Hay que publicar REGLAS.txt (entregas suma tipo, partes, desglose y obra).
 // v113 (28-nov-2026) — geo-18 + 3d-23 + calculo-44 + pieza3d-3 + presupuestos-js-10 (+ propuesta-10) (Mauro): el anillo periférico
 //   EN CINTAS abulonadas al trei (de arranque, simple y doble; reemplaza al cable), con su despiece de taller vuelta por vuelta.
-const VERSION = 'cy-shell-v113';
+// v114 (28-nov-2026) — calculo-45 + presupuestos-11 + presupuestos-js-11 (Mauro): las VARIANTES de un proyecto (Anita: doble techo y
+//   simple), cada una con sus medidas, sus links y su propia lista de materiales, armada a partir de la principal.
+const VERSION = 'cy-shell-v114';
 
 // v69 · 29-oct-2026 · `nucleo.js` (nucleo-32, general:C7): CY.explicar usa la tabla
 //   común de `errores.js` del panel (datos) y le suma sus dos causas propias.

@@ -55,6 +55,11 @@
   .ent-total{font-family:var(--mono);font-size:1.05rem;color:var(--blond);padding:.45rem 0}
   details.ent-mas{border:1px solid var(--line);border-radius:var(--r);padding:.5rem .6rem;display:grid;gap:.5rem}
   details.ent-mas summary{cursor:pointer;color:var(--dim);font-size:.86rem}
+  .vars{display:flex;gap:.35rem;flex-wrap:wrap;align-items:center;margin:.2rem 0 .7rem}
+  .vars button{font:inherit;font-size:.84rem;border:1px solid var(--line);border-radius:999px;background:var(--ink2);color:var(--dim);padding:.3rem .75rem;cursor:pointer}
+  .vars button.on{border-color:var(--blond);background:var(--blond);color:var(--ink);font-weight:600}
+  .vars .mas{border-style:dashed}
+  .vars .k{font-family:var(--mono);font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-right:.2rem}
   .proy-obra{font-size:.78rem;color:var(--dim);margin-top:.2rem}
   .proy-obra a{color:var(--blond)}
   .proy-chips{display:flex;gap:.3rem;flex-wrap:wrap;margin-top:.3rem}
@@ -158,6 +163,7 @@
     <h1 id="p-nombre">—</h1>
     <p class="gris" id="p-sub"></p>
 
+    <nav class="vars hide" id="vars"></nav>
     <nav class="pest" id="pest"></nav>
 
     <div id="t-datos">
@@ -296,9 +302,9 @@ import { CY } from "./nucleo.js";
 import { calc as calcGeo, corte, vanos, materiales, NOMBRES_MAT, renglonMat, despieceAnillo } from "./calculo-geo.js";
 import { montar as montar3d, PARTES as PARTES3D, CAMPO_PARTES } from "./calculo-3d.js";
 import { CAPAS, CRITERIOS } from "./capas.js";
-import { costoDeMateriales, resumenObra, seguimientoDe, vigente } from "./presupuestos.js";
+import { costoDeMateriales, resumenObra, seguimientoDe, vigente, obraDeVariante } from "./presupuestos.js";
 
-CY.PANEL = "calculo-44";
+CY.PANEL = "calculo-45";
 CY.alSalir = () => { CY.usuario = null; signOut(auth).then(() => location.replace("./admin.html")); };
 
 // ── El SDK se baja acá, y recién después arranca la pantalla ────────────────
@@ -472,6 +478,7 @@ const CASOS = {
 
 let P = { ...PORDEF };
 let proy = null, proyectos = [], sucio = false, pest = "datos", cerrarProy = null;
+let vid = null;   // calculo-45: la variante abierta (null = la principal)
 let vista3d = null, reloj3d = null, cargando3d = false;   // el 3D (calculo-3d.js)
 
 /* ═══ el cálculo ═══════════════════════════════════════════
@@ -995,7 +1002,96 @@ try { new ResizeObserver(() => document.body.style.setProperty("--barra-p", $("b
    pida. Las obras y los links que no son de ningún proyecto quedan abajo, en «Para ordenar». */
 let obrasT = [], pedsT = [], provsT = [], verArch = false;
 const plataObra = (t) => Object.entries(t).map(([m, n]) => ({ USD: "US$ ", BRL: "R$ " }[m] || "$ ") + Math.round(n).toLocaleString("es-UY")).join(" · ") || "—";
-const obraDe = (id) => obrasT.find(o => o.calculo === id);
+const obraDe = (id, v = null) => obrasT.find(o => o.calculo === id && (o.variante || null) === v);
+/* ═══ las VARIANTES de un proyecto (calculo-45) ═══════════════════
+   Mauro, 28-nov-2026: «haz la opción para Anita de yurta simple como otra pestaña para tener un segundo presupuesto».
+   Un proyecto puede tener variantes: cada una con sus medidas (y su 3D, sus piezas y su corte), sus links y su
+   propia lista de materiales en Presupuestos (`presupuestos/<id>` con `calculo` y `variante`). La principal es la de
+   siempre (`datos`, `entrega`, `seguimiento` del cálculo); las demás viven en `variantes.<id>` del mismo documento.
+   Quitar una variante la marca `quitada` (no se borra). */
+const vars = (p = proy) => Object.fromEntries(Object.entries((p && p.variantes) || {}).filter(([, v]) => v && !v.quitada));
+const enVar = () => (vid ? ((proy.variantes || {})[vid] || {}) : (proy || {}));
+const rutaVar = (k) => (vid ? `variantes.${vid}.${k}` : k);
+const tipoTxt = (d) => ((d || {}).tipo === 2 ? "Simple" : "Doble techo");
+const nombreVar = (p, v) => (v ? (((p.variantes || {})[v] || {}).nombre || v) : (p.variante_nombre || tipoTxt(p.datos)));
+const datosDe = (p, v) => { const d = v ? (((p.variantes || {})[v] || {}).datos || {}) : (p.datos || {});
+  const Q = { ...PORDEF, ...d }; if (p.id && d.an_tipo == null) Q.an_tipo = 1; return Q; };
+// Guarda un campo de la variante abierta en el cálculo y en la copia local (y en la de la lista, para las tarjetas).
+async function ponerEnVar(k, v) {
+  await updateDoc(doc(db, "calculos", proy.id), { [rutaVar(k)]: v });
+  enVar()[k] = v;
+  const x = proyectos.find(p => p.id === proy.id);
+  if (x) { if (vid) { ((x.variantes ||= {})[vid] ||= {})[k] = v; } else x[k] = v; }
+}
+function pintarVariantes() {
+  const vs = vars(), hay = Object.keys(vs).length;
+  $("vars").classList.toggle("hide", !proy || !proy.id);
+  if (!proy || !proy.id) return;
+  const tipos = [null, ...Object.keys(vs)].map(v => datosDe(proy, v).tipo === 2 ? 2 : 1);
+  $("vars").innerHTML = `<span class="k">Variantes</span>` +
+    [null, ...Object.keys(vs)].map(v => `<button type="button" data-var="${esc(v || "")}" class="${(v || null) === vid ? "on" : ""}">${esc(nombreVar(proy, v))}</button>`).join("") +
+    (!tipos.includes(2) ? `<button type="button" class="mas" data-var-nueva="simple">+ Simple</button>` : "") +
+    (!tipos.includes(1) ? `<button type="button" class="mas" data-var-nueva="doble">+ Doble techo</button>` : "") +
+    `<button type="button" class="mas" data-var-nueva="copia">+ Copia de ésta</button>` +
+    (vid ? `<button type="button" data-var-renombrar>Renombrar</button><button type="button" data-var-quitar>Quitar</button>` : "");
+}
+function abrirVariante(v) {
+  if (sucio && !confirm("Tenés cambios sin guardar en esta variante. ¿Cambiar igual?")) return;
+  vid = v || null;
+  P = datosDe(proy, vid);
+  sucio = false;
+  refrescarCampos(); pintarVariantes(); pintarPiezas();
+  if (vista3d) vista3d.actualizar(P, calc());
+  if (pest === "cliente") pintarEntrega();
+}
+$("vars").addEventListener("click", async (ev) => {
+  const b = ev.target.closest("[data-var]"); if (b) return abrirVariante(b.dataset.var || null);
+  const n = ev.target.closest("[data-var-nueva]");
+  if (n) {
+    if (sucio && !confirm("Tenés cambios sin guardar. La variante nueva parte de lo que ves ahora. ¿Seguir?")) return;
+    const t = n.dataset.varNueva, id = "v" + Date.now().toString(36);
+    const datos = {}; CLAVES.forEach(k => { if (isFinite(P[k])) datos[k] = P[k]; });
+    if (t === "simple") Object.assign(datos, { tipo: 2, an_tipo: 2 });
+    if (t === "doble") Object.assign(datos, { tipo: 1, an_tipo: 2 });
+    const nombre = t === "simple" ? "Simple" : t === "doble" ? "Doble techo" : `${nombreVar(proy, vid)} · copia`;
+    const cuerpo = { [`variantes.${id}`]: { nombre, datos, creadoISO: new Date().toISOString(), creadoPor: yo.email } };
+    if (!proy.variante_nombre) cuerpo.variante_nombre = tipoTxt(proy.datos);
+    try {
+      await updateDoc(doc(db, "calculos", proy.id), cuerpo);
+      (proy.variantes ||= {})[id] = cuerpo[`variantes.${id}`]; if (cuerpo.variante_nombre) proy.variante_nombre = cuerpo.variante_nombre;
+      const x = proyectos.find(p => p.id === proy.id); if (x) { (x.variantes ||= {})[id] = cuerpo[`variantes.${id}`]; x.variante_nombre = proy.variante_nombre; }
+      sucio = false; CY.aviso(`Variante «${nombre}» creada`); abrirVariante(id);
+    } catch (e) { CY.aviso(CY.explicar(e), true); }
+    return;
+  }
+  if (ev.target.closest("[data-var-renombrar]") && vid) {
+    const nombre = (prompt("Nombre de la variante", nombreVar(proy, vid)) || "").trim().slice(0, 40); if (!nombre) return;
+    try { await ponerEnVar("nombre", nombre); pintarVariantes(); } catch (e) { CY.aviso(CY.explicar(e), true); }
+    return;
+  }
+  if (ev.target.closest("[data-var-quitar]") && vid) {
+    if (!confirm(`¿Quitar la variante «${nombreVar(proy, vid)}»? Su lista de materiales, si tiene, queda en Presupuestos.`)) return;
+    try { await ponerEnVar("quitada", true); sucio = false; abrirVariante(null); } catch (e) { CY.aviso(CY.explicar(e), true); }
+  }
+});
+// La lista de materiales de una variante, a partir de la de la principal (presupuestos.js `obraDeVariante`).
+async function armarObraVariante() {
+  const base = obraDe(proy.id, null); if (!base || !vid) return;
+  const Pb = datosDe(proy, null);
+  const r = obraDeVariante(base, materiales(Pb, calcGeo(Pb)), materiales(P, calc()), NOMBRES_MAT);
+  const nv = nombreVar(proy, vid), hoy = new Date().toISOString();
+  const lista = (t, xs) => xs.length ? ` ${t}: ${xs.join(", ")}.` : "";
+  const cuerpo = { titulo: `${base.titulo || base.id} · ${nv}`.slice(0, 160), calculo: proy.id, variante: vid, materiales: r.materiales,
+    nota: `Variante «${nv}» del proyecto, armada el ${hoy.slice(0, 10)} a partir de la lista de «${nombreVar(proy, null)}».` +
+      lista("Salen", r.salen) + lista("Entran, sin precio", r.entran) + lista("Cantidad ajustada", r.ajustadas) + lista("Revisar el espesor", r.revisar) +
+      " La tornillería y lo que no es una pieza del modelo se copió igual: revisalo. Los pedidos no se copian.",
+    creadoISO: hoy, actualizadoISO: hoy, actualizadoPor: yo.email };
+  const id = `${base.id}-${vid}`.slice(0, 120);
+  try {
+    await setDoc(doc(db, "presupuestos", id), cuerpo);
+    obrasT.push({ id, ...cuerpo }); CY.aviso("Lista de materiales armada"); pintarObraEnLinks(); pintarProyectos();
+  } catch (e) { CY.aviso(CY.explicar(e), true); }
+}
 const pl = (n, x) => `${n} ${x}${n === 1 ? "" : "s"}`;
 async function cargarProyectos() {
   try {
@@ -1017,16 +1113,19 @@ function pintarProyectos() {
   const hoyISO = new Date().toISOString().slice(0, 10);
   const chip = (e, t) => e && e.token ? `<span class="${e.activo !== false && !(e.vence_iso && e.vence_iso < hoyISO) ? "on" : ""}">${t}</span>` : "";
   $("proyectos").innerHTML = lista.length ? lista.map(p => {
-    const o = obraDe(p.id);
-    let obra = "";
-    if (o) {
+    // calculo-45: una línea por variante que tenga su lista de materiales
+    const vs = [null, ...Object.keys(vars(p))], conVar = vs.length > 1;
+    let obra = vs.map(v => {
+      const o = obraDe(p.id, v); if (!o) return "";
       try {
         const r = resumenObra(o, pedsT, provsT);
-        obra = `<div class="proy-obra">Materiales: <b>${esc(plataObra(r.total))}</b>${r.faltan ? ` · sin precio: ${r.faltan}` : ""}
+        return `<div class="proy-obra">${conVar ? `<b>${esc(nombreVar(p, v))}</b> · ` : ""}Materiales: <b>${esc(plataObra(r.total))}</b>${r.faltan ? ` · sin precio: ${r.faltan}` : ""}
           · pedidos: ${pl(r.pedidos.pendientes, "pendiente")}, ${pl(r.pedidos.realizados, "cotizado")}${r.pedidos.cerrados ? `, ${pl(r.pedidos.cerrados, "cerrado")}` : ""}
           · <a href="./presupuestos.html?o=${encodeURIComponent(o.id)}">materiales y pedidos</a></div>`;
-      } catch (e) { obra = `<div class="proy-obra">${esc(CY.explicar(e))}</div>`; }
-    } else if (CY.puede("presupuestos") && obrasT.length) obra = '<div class="proy-obra">Todavía sin lista de materiales.</div>';
+      } catch (e) { return `<div class="proy-obra">${esc(CY.explicar(e))}</div>`; }
+    }).join("");
+    if (!obra && CY.puede("presupuestos") && obrasT.length) obra = '<div class="proy-obra">Todavía sin lista de materiales.</div>';
+    if (conVar) obra = `<div class="proy-obra">Variantes: ${vs.map(v => esc(nombreVar(p, v))).join(" · ")}</div>` + obra;
     const chips = chip(p.entrega, "link del cliente") + chip(p.seguimiento, "link del constructor") + (p.archivado ? "<span>archivado</span>" : "");
     return `<div class="tarj card pulsa" data-abrir="${esc(p.id)}"${p.archivado ? ' style="opacity:.6"' : ""}>
         <div class="grow"><h3>${esc(p.nombre || "(sin nombre)")}</h3>
@@ -1085,7 +1184,7 @@ async function cargarObras() {
 let links = [];
 const fechaCorta = (d) => d ? d.toLocaleDateString("es-UY", { day: "numeric", month: "short", year: "numeric" }) : "—";
 const isoLocal = (d) => d.toLocaleDateString("sv");   // AAAA-MM-DD en la hora de acá
-const calculoDe = (token) => proyectos.find(p => (p.entrega && p.entrega.token === token) || (p.seguimiento && p.seguimiento.token === token));
+const calculoDe = (token) => proyectos.find(p => [p, ...Object.values(p.variantes || {})].some(x => x && ((x.entrega && x.entrega.token === token) || (x.seguimiento && x.seguimiento.token === token))));
 async function cargarLinks() {
   try {
     const s = await getDocs(collection(db, "entregas"));
@@ -1204,9 +1303,10 @@ $("btnNuevo").addEventListener("click", () => {
 function abrir(p) {
   if (!p) return;
   proy = JSON.parse(JSON.stringify(p));
-  P = { ...PORDEF, ...(proy.datos || {}) };
   // calculo-44: un cálculo guardado antes del anillo en cintas sigue con el colado hasta que se lo cambie a mano
-  if (proy.id && proy.datos && proy.datos.an_tipo == null) P.an_tipo = 1;
+  // (datosDe: «if (p.id && d.an_tipo == null) Q.an_tipo = 1»). calculo-45: se abre en la variante principal.
+  vid = null;
+  P = datosDe(proy, null);
   $("p-nombre").textContent = proy.nombre || "(sin nombre)";
   $("p-sub").textContent = [proy.cliente, proy.lugar].filter(Boolean).join(" · ")
     || "sin cliente · completá la ficha";
@@ -1217,7 +1317,7 @@ function abrir(p) {
   $("f-borrar").classList.toggle("hide", !proy.id);
   $("f-archivar").classList.toggle("hide", !proy.id);
   $("f-archivar").textContent = proy.archivado ? "Sacar de los archivados" : "Archivar este proyecto";
-  refrescarCampos();
+  refrescarCampos(); pintarVariantes();
   scrollDe["pest:datos"] = 0; scrollDe.proy = 0;
   verPestaña("datos");
   verSeccion("proy");
@@ -1385,7 +1485,7 @@ $("guardar").addEventListener("click", async () => {
       lugar: $("f-lugar").value.trim(),
       contacto: $("f-contacto").value.trim(),
       notas: $("f-notas").value.trim(),
-      datos,
+      ...(vid ? { [`variantes.${vid}.datos`]: datos, [`variantes.${vid}.actualizadoISO`]: new Date().toISOString() } : { datos }),
       actualizado: serverTimestamp(),
       actualizadoPor: yo.email,
       // También en texto: ordenar por un timestamp del servidor pide índice,
@@ -1402,7 +1502,11 @@ $("guardar").addEventListener("click", async () => {
       proy.id = r.id;
       $("f-borrar").classList.remove("hide");
     }
-    Object.assign(proy, cuerpo);
+    // calculo-45: las claves «variantes.<id>.…» son rutas de Firestore; en la copia local van en su lugar
+    for (const [k, v] of Object.entries(cuerpo)) { if (!k.startsWith("variantes.")) proy[k] = v; }
+    if (vid) { ((proy.variantes ||= {})[vid] ||= {}).datos = datos; }
+    { const x = proyectos.find(p => p.id === proy.id); if (x) { for (const [k, v] of Object.entries(cuerpo)) if (!k.startsWith("variantes.")) x[k] = v;
+      if (vid) ((x.variantes ||= {})[vid] ||= {}).datos = datos; } }
     $("p-nombre").textContent = cuerpo.nombre;
     $("p-sub").textContent = [cuerpo.cliente, cuerpo.lugar].filter(Boolean).join(" · ")
       || "sin cliente";
@@ -1509,8 +1613,14 @@ function pintarTotal() {
   $("e-total").textContent = a === null && b === null ? "—" : `${$("e-moneda").value} ${Math.round(t).toLocaleString("es-UY")}`;
 }
 function pintarObraEnLinks() {
-  const o = proy && proy.id ? obraDe(proy.id) : null;
-  if (!o) { $("e-obra").innerHTML = CY.puede("presupuestos") ? "Este proyecto todavía no tiene lista de materiales en Presupuestos." : ""; return; }
+  const o = proy && proy.id ? obraDe(proy.id, vid) : null;
+  if (!o) {
+    const base = vid && proy.id ? obraDe(proy.id, null) : null;
+    $("e-obra").innerHTML = !CY.puede("presupuestos") ? "" : base
+      ? `Esta variante todavía no tiene lista de materiales. <button class="btn" type="button" id="e-armar-obra">Armarla a partir de la de «${esc(nombreVar(proy, null))}»</button>`
+      : "Este proyecto todavía no tiene lista de materiales en Presupuestos.";
+    return;
+  }
   const r = resumenObra(o, pedsT, provsT), monedas = Object.entries(r.total);
   $("e-obra").innerHTML = `La obra: materiales ${esc(plataObra(r.total))}${r.faltan ? ` · <b>sin precio: ${r.faltan}</b>` : ""}. ` +
     (monedas.length === 1 ? `<button class="btn" type="button" id="e-traer" data-m="${esc(monedas[0][0])}" data-v="${Math.round(monedas[0][1])}">Usar ese total</button>`
@@ -1519,8 +1629,8 @@ function pintarObraEnLinks() {
 
 function pintarEntrega() {
   if (!proy) return;
-  const e = proy.entrega || {};
-  $("e-titulo").value = e.titulo ?? proy.nombre ?? "";
+  const e = enVar().entrega || {};
+  $("e-titulo").value = e.titulo ?? (vid ? `${proy.nombre || ""} · ${nombreVar(proy, vid)}` : proy.nombre) ?? "";
   $("e-para").value = e.para ?? proy.cliente ?? "";
   $("e-idioma").value = e.idioma || "es";
   $("e-desc").value = e.descripcion ?? "";
@@ -1555,6 +1665,7 @@ $("e-partes").addEventListener("click", (ev) => {
 ["e-mat", "e-mo", "e-moneda"].forEach((id) => $(id).addEventListener("input", pintarTotal));
 $("e-moneda").addEventListener("change", pintarTotal);
 $("e-obra").addEventListener("click", (ev) => {
+  if (ev.target.closest("#e-armar-obra")) { ev.target.closest("#e-armar-obra").disabled = true; armarObraVariante(); return; }
   const b = ev.target.closest("#e-traer"); if (!b) return;
   $("e-mat").value = b.dataset.v; $("e-moneda").value = b.dataset.m; pintarTotal();
 });
@@ -1564,7 +1675,7 @@ $("e-armar").addEventListener("click", () => {
 });
 $("e-link").addEventListener("click", async (ev) => {
   if (!ev.target.closest("#e-copiar")) return;
-  try { await navigator.clipboard.writeText(urlEntrega(proy.entrega.token)); CY.aviso("Link copiado"); }
+  try { await navigator.clipboard.writeText(urlEntrega(enVar().entrega.token)); CY.aviso("Link copiado"); }
   catch { CY.aviso("No pude copiar: mantené apretado el link.", true); }
 });
 async function guardarEntrega(activo) {
@@ -1575,7 +1686,7 @@ async function guardarEntrega(activo) {
   const mat = numero("e-mat"), mo = numero("e-mo");
   const precio = mat === null && mo === null ? null : (isFinite(mat) ? mat : 0) + (isFinite(mo) ? mo : 0);
   const partes = leerPartes();
-  const ant = proy.entrega || {};
+  const ant = enVar().entrega || {};
   const token = ant.token || tokenNuevo();
   const datos = {}; CLAVES.forEach(k => { if (isFinite(P[k])) datos[k] = P[k]; });
   const pub = {
@@ -1603,8 +1714,7 @@ async function guardarEntrega(activo) {
     const entrega = { token, vence_iso, activo: pub.activo };
     ENT_CAMPOS.forEach(k => { if (k in pub) entrega[k] = pub[k]; });
     if (!("precio" in pub)) { entrega.precio = null; entrega.desglose = null; }
-    await updateDoc(doc(db, "calculos", proy.id), { entrega });
-    proy.entrega = entrega;
+    await ponerEnVar("entrega", entrega);
     CY.aviso(pub.activo ? (ant.token ? "Link actualizado" : "Link creado") : "Link desactivado");
     pintarEntrega();
   } catch (e) { CY.aviso(CY.explicar(e), true); }
@@ -1622,7 +1732,7 @@ $("e-apagar").addEventListener("click", () => {
    salen de ahí en propuesta.html) y, si el proyecto tiene obra, en qué está cada material (presupuestos.js
    `seguimientoDe`): nombre corto, cantidad y estado, SIN precios ni proveedores. En el cálculo queda `seguimiento`. */
 function pintarSeguimiento() {
-  const s = (proy && proy.seguimiento) || {};
+  const s = (proy && enVar().seguimiento) || {};
   $("s-para").value = s.para ?? "";
   $("s-vence").value = s.vence_iso || masDias(60);
   $("s-crear").textContent = s.token ? "Actualizar el link de seguimiento" : "Crear el link de seguimiento";
@@ -1638,13 +1748,13 @@ function pintarSeguimiento() {
 async function guardarSeguimiento(activo) {
   if (!proy || !proy.id) { CY.aviso("Primero guardá el cálculo.", true); return; }
   if (sucio && !confirm("El cálculo tiene cambios sin guardar. El link va a llevar las medidas que ves ahora. ¿Seguir?")) return;
-  const ant = proy.seguimiento || {}, token = ant.token || tokenNuevo();
+  const ant = enVar().seguimiento || {}, token = ant.token || tokenNuevo();
   const vence_iso = $("s-vence").value || masDias(60);
   const datos = {}; CLAVES.forEach(k => { if (isFinite(P[k])) datos[k] = P[k]; });
-  const o = obraDe(proy.id);
+  const o = obraDe(proy.id, vid);
   const pub = {
     tipo: "constructor",
-    titulo: (proy.nombre || "Yurta").slice(0, 120),
+    titulo: ((proy.nombre || "Yurta") + (vid ? " · " + nombreVar(proy, vid) : "")).slice(0, 120),
     para: $("s-para").value.trim().slice(0, 80),
     idioma: "es",
     descripcion: "",
@@ -1661,8 +1771,7 @@ async function guardarSeguimiento(activo) {
   try {
     await setDoc(doc(db, "entregas", token), pub);
     const seguimiento = { token, para: pub.para, vence_iso, activo: pub.activo };
-    await updateDoc(doc(db, "calculos", proy.id), { seguimiento });
-    proy.seguimiento = seguimiento; const x = proyectos.find(p => p.id === proy.id); if (x) x.seguimiento = seguimiento;
+    await ponerEnVar("seguimiento", seguimiento);
     CY.aviso(pub.activo ? (ant.token ? "Link de seguimiento actualizado" : "Link de seguimiento creado") : "Link de seguimiento desactivado");
     pintarSeguimiento();
   } catch (e) { CY.aviso(CY.explicar(e), true); }
@@ -1672,7 +1781,7 @@ $("s-crear").addEventListener("click", () => guardarSeguimiento(true));
 $("s-apagar").addEventListener("click", () => { if (confirm("¿Desactivar el link de seguimiento?")) guardarSeguimiento(false); });
 $("s-link").addEventListener("click", async (ev) => {
   if (!ev.target.closest("#s-copiar")) return;
-  try { await navigator.clipboard.writeText(urlEntrega(proy.seguimiento.token)); CY.aviso("Link copiado"); }
+  try { await navigator.clipboard.writeText(urlEntrega(enVar().seguimiento.token)); CY.aviso("Link copiado"); }
   catch { CY.aviso("No pude copiar: mantené apretado el link.", true); }
 });
 

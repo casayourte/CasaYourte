@@ -3,7 +3,7 @@
 import fs from "node:fs";
 import { leerPrecio, materialesDe, comparativa, totalesPorProveedor, sinCotizar,
          estadoTrasHilo, estadoTrasPrecios, mailDePedido, ESTADO_IDS, RUBRO_IDS,
-         ultimaRespuesta, esNueva, piezaDe, piezasDe, proveedoresDeMaterial, nuevoComentario, comentariosDe, vigente, nombreCorto, resumenObra, seguimientoDe, GRUPO_PEDIDO, respuestasRecientes, leerRef, costoDeMateriales, MONEDAS } from "./presupuestos.js";
+         ultimaRespuesta, esNueva, piezaDe, piezasDe, proveedoresDeMaterial, nuevoComentario, comentariosDe, vigente, nombreCorto, resumenObra, seguimientoDe, GRUPO_PEDIDO, obraDeVariante, respuestasRecientes, leerRef, costoDeMateriales, MONEDAS } from "./presupuestos.js";
 
 let bien = 0, mal = 0;
 const ok = (n, c) => { if (c) bien++; else { mal++; console.log("  ✗ " + n); } };
@@ -209,6 +209,32 @@ console.log("10 · el proyecto: archivado, resumen y seguimiento (presupuestos-j
   const seg = seguimientoDe(pres, peds, [{ id: "pv-x", nombre: "Equis" }]);
   ok("el seguimiento del constructor: nombre corto, cantidad y estado", seg.length === 3 && seg[0].n === "Tirantes" && seg[0].c === "10 m" && seg[0].e === "cotizado" && seg[1].e === "referencia" && seg[2].e === "falta");
   ok("el seguimiento no lleva precios ni proveedores", !/Equis|pv-|precio|total|BRL|SINAPI|\b7\b|\b50\b|120/.test(JSON.stringify(seg)) && seg.every((x) => Object.keys(x).every((k) => ["n", "c", "e", "r"].includes(k))));
+}
+
+console.log("11 · la lista de una variante (presupuestos-js-11)");
+{
+  const N = { perchas: "Perchas", anillo_cintas: "Cintas", anillo_listones: "Listones del anillo", bulones_anillo: "Bulones del anillo", u: { u: "u", pz: "piezas" } };
+  const base = { id: "o1", materiales: {
+    per: { nombre: "Perchas de la segunda capa 80×40 mm", cantidad: 137, unidad: "m lineales", rubro: "madera", ref: { total: 1000, moneda: "BRL" }, proveedor: "pv-x" },
+    tri: { nombre: "Triángulos de la primera capa y perchas radiales 70×30 mm", cantidad: 80, unidad: "m lineales", rubro: "madera" },
+    cin: { nombre: "Doble cinta del muro y cinta del alero 20×10 mm", cantidad: 100, unidad: "m lineales", rubro: "madera" },
+    ani: { nombre: "Anillo periférico de arriba, dos capas coladas", cantidad: 47, unidad: "m lineales", rubro: "madera" },
+    tor: { nombre: "Tornillo de carpintería 6 × 90 mm", cantidad: 70, unidad: "u", rubro: "fijaciones" },
+    esc: { nombre: "Escuadra metálica 50 × 50 mm", cantidad: 63, unidad: "u", rubro: "fijaciones" } } };
+  const Lb = [{ k: "perchas", g: "techo", n: 36, largo: 3.5, u: "pz" }, { k: "triangulos", g: "techo", n: 8, ml: 60, u: "u" }, { k: "radiales", g: "techo", n: 8, largo: 2.7, u: "pz" },
+    { k: "cinta", g: "techo", n: 2, ml: 44, u: "pz" }, { k: "cinta_alero", g: "techo", n: 2, ml: 50, u: "pz" }, { k: "anillo", g: "muro", n: 2, ml: 42, u: "capas" }, { k: "escuadras", g: "herrajes", n: 63, u: "u" }];
+  const Lv = [{ k: "perchas", g: "techo", n: 63, largo: 3, u: "pz" }, { k: "cinta_alero", g: "techo", n: 2, ml: 50, u: "pz" },
+    { k: "anillo_cintas", g: "muro", n: 3, ml: 63, u: "vueltas", sec: [40, 10] }, { k: "anillo_listones", g: "muro", n: 12, largo: 6.1, u: "pz", sec: [40, 10] },
+    { k: "bulones_anillo", g: "herrajes", n: 63, u: "u", txt: "M8 × 100 mm" }, { k: "escuadras", g: "herrajes", n: 126, u: "u" }];
+  const r = obraDeVariante(base, Lb, Lv, N), M = r.materiales;
+  ok("salen los materiales cuyas piezas la variante no lleva (triángulos y radiales, el anillo colado)", !M.tri && !M.ani && r.salen.length === 2);
+  ok("las perchas se ajustan en proporción (36 × 3,5 → 63 × 3) y su referencia también", Math.abs(M.per.cantidad - 137 * 189 / 126) < 0.06 && M.per.ref.total === 1500 && /ajustada/.test(M.per.especificacion));
+  ok("un material de dos piezas baja si una no va (doble cinta + cinta del alero → sólo alero)", Math.abs(M.cin.cantidad - 100 * 50 / 94) < 0.06);
+  ok("las escuadras se duplican y se redondean hacia arriba", M.esc.cantidad === 126);
+  ok("lo que no es pieza se copia igual (tornillos)", M.tor && M.tor.cantidad === 70);
+  ok("entran las piezas nuevas, con su pieza y sin precio: listones (no «vueltas») y bulones", M.v_anillo_listones && M.v_anillo_listones.cantidad === 12 && /6,1 m/.test(M.v_anillo_listones.unidad)
+    && M.v_bulones_anillo && M.v_bulones_anillo.pieza === "bulones_anillo" && /M8 × 100/.test(M.v_bulones_anillo.nombre) && !M.v_anillo_cintas && M.v_bulones_anillo.rubro === "fijaciones");
+  ok("no se copian el proveedor elegido ni los pedidos", !("proveedor" in M.per));
 }
 
 console.log(`\n${bien} pasadas, ${mal} fallidas`);

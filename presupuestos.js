@@ -28,7 +28,7 @@
 // Sin Firebase y sin DOM: lo prueba `node pruebas-presupuestos.mjs`.
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const VERSION_PRESUPUESTOS = "presupuestos-js-10";
+export const VERSION_PRESUPUESTOS = "presupuestos-js-11";
 
 export const ESTADOS = [
   ["por_pedir", "Por pedir: el mail está listo y sin mandar"],
@@ -390,5 +390,62 @@ export function seguimientoDe(pres, pedidos, proveedores) {
   return cm.secciones.flatMap((x) => x.filas).map(({ material: m, costo }) => ({
     n: nombreCorto(m.nombre).slice(0, 120), c: `${m.cantidad} ${m.unidad || ""}`.trim().slice(0, 40), e: costo.tipo, r: String(m.rubro || "").slice(0, 40),
   })).slice(0, 150);
+}
+
+
+// ── LA LISTA DE MATERIALES DE UNA VARIANTE (presupuestos-js-11, 28-nov-2026, Mauro: «haz la opción para Anita de
+// yurta simple como otra pestaña para tener un segundo presupuesto»). Parte de la lista de la variante principal
+// (`base`) y de las piezas de los dos cálculos (`Lbase`, `Lvar`: los renglones de materiales() de calculo-geo.js):
+//   · SALE el material cuyas piezas la variante no lleva (en la simple: triángulos, radiales, cales, doble cinta…);
+//   · se AJUSTA en proporción el que cambia de cantidad (las perchas: 36 de 3,46 → 63 de 3,00 m), y su referencia
+//     de precio con él; si cubría varias piezas y una no va, baja en esa proporción;
+//   · ENTRA, sin precio y con su pieza, lo que la variante suma y nadie cubría (las cintas del anillo, sus bulones);
+//   · lo que no es una pieza (tornillos, terminaciones) se copia igual: hay que revisarlo, y la nota lo dice.
+// Una pieza que cambia de forma (el anillo colado → en cintas) no se ajusta: sale una y entra la otra. Los pedidos
+// no se copian (son de la otra lista); el proveedor elegido tampoco. Sin Firebase y sin DOM.
+const MISMA_PIEZA = { anillo_piso: "anillo_piso_lis", anillo_piso_lis: "anillo_piso", osb_inf: "osb", osb_sup: "osb" };
+const RUBRO_DE_PIEZA = { osb: "tableros", lona_techo: "lonas", tela_muro: "lonas", tyvek: "membranas", freno: "membranas", algodon: "telas",
+  aislacion_techo: "aislacion", aislacion_muro: "aislacion", celulosa: "aislacion", policarbonato: "policarbonato", domo: "policarbonato",
+  vidrio: "vidrios", puertas: "otros", ventanas: "otros", techito_capas: "lonas" };
+const RUBRO_DE_GRUPO = { piso: "madera", muro: "madera", techo: "madera", toono: "madera", telas: "telas", herrajes: "fijaciones" };
+export function obraDeVariante(base, Lbase, Lvar, N) {
+  const idx = (L) => Object.fromEntries((L || []).map((x) => [x.k, x]));
+  const B = idx(Lbase), V = idx(Lvar), en = (M, k) => M[k] || M[MISMA_PIEZA[k]];
+  const cant = (x) => (x ? (x.ml ?? (x.largo ? x.n * x.largo : x.n)) : 0);
+  const salen = [], ajustadas = [], revisar = [], entran = [], materiales = {}, cubiertas = new Set();
+  for (const m of materialesDe(base)) {
+    const ps = piezasDe(m);
+    const { id, proveedor, ...resto } = m;
+    if (ps.length && ps.every((k) => !en(V, k))) { salen.push(nombreCorto(m.nombre)); continue; }
+    ps.forEach((k) => { cubiertas.add(k); if (MISMA_PIEZA[k]) cubiertas.add(MISMA_PIEZA[k]); });
+    const nuevo = { ...resto };
+    const enB = ps.filter((k) => en(B, k));
+    const qb = enB.reduce((a, k) => a + cant(en(B, k)), 0), qv = enB.reduce((a, k) => a + cant(en(V, k)), 0);
+    const f = qb > 0 ? qv / qb : 1;
+    if (Math.abs(f - 1) > 0.02) {
+      const continua = /lineal|m²|m2|m³|m3|\bm\b|kg|\bl\b|litro/i.test(String(m.unidad || ""));
+      nuevo.cantidad = continua ? Math.round(m.cantidad * f * 10) / 10 : Math.ceil(m.cantidad * f - 1e-9);
+      const r = leerRef(m.ref); if (r) nuevo.ref = { ...m.ref, total: Math.round(r.total * f) };
+      nuevo.especificacion = [m.especificacion, `Cantidad ajustada a esta variante: × ${f.toFixed(2).replace(".", ",")} (en la principal: ${m.cantidad} ${m.unidad || ""}).`.replace(" )", ")")].filter(Boolean).join(" ");
+      ajustadas.push(nombreCorto(m.nombre));
+    }
+    if (enB.some((k) => en(V, k) && JSON.stringify(en(B, k).esp || null) !== JSON.stringify(en(V, k).esp || null))) {
+      nuevo.especificacion = [nuevo.especificacion, "Revisar: en esta variante cambia el espesor."].filter(Boolean).join(" ");
+      revisar.push(nombreCorto(m.nombre));
+    }
+    materiales[id] = nuevo;
+  }
+  for (const x of Lvar || []) {
+    if (en(B, x.k) || cubiertas.has(x.k) || ["puertas", "ventanas"].includes(x.k)) continue;
+    if (x.k === "anillo_cintas" && V.anillo_listones) continue;            // se compran los listones, no «vueltas»
+    const nombre = (N[x.k] || x.k) + (x.sec ? ` ${x.sec[0]} × ${x.sec[1]} mm` : "") + (x.txt ? ` · ${x.txt}` : "");
+    const lis = x.k === "anillo_listones", largo = lis ? null : (x.ml ?? (x.largo ? x.n * x.largo : null));
+    materiales["v_" + x.k] = { nombre, pieza: x.k, rubro: RUBRO_DE_PIEZA[x.k] || RUBRO_DE_GRUPO[x.g] || "otros",
+      cantidad: lis ? Math.ceil(x.n) : largo ? Math.round(largo * 1.1 * 10) / 10 : Math.ceil(x.n),
+      unidad: lis ? `piezas de ${String(x.largo).replace(".", ",")} m` : largo ? "m lineales" : ((N.u || {})[x.u] || x.u),
+      especificacion: "Nueva en esta variante: sin precio todavía" + (largo ? " (con 10 % de desperdicio)." : ".") };
+    entran.push(N[x.k] || x.k);
+  }
+  return { materiales, salen, entran, ajustadas, revisar };
 }
 

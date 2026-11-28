@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" href="./icono-192.png">
 <!--
-  presupuestos.html — Presupuestos y proveedores. Sello: presupuestos-10 (ver CY.PANEL)
+  presupuestos.html — Presupuestos y proveedores. Sello: presupuestos-11 (ver CY.PANEL)
 
   3-nov-2026, Mauro: «una lista que sea presupuestos y proveedores contando el
   estado del pedido, lo que fue solicitado y esperando, seguir ahí la línea de
@@ -246,7 +246,7 @@ import { ESTADOS, RUBROS, MONEDAS, piezasDe, proveedoresDeMaterial, nuevoComenta
 import { NOMBRES_MAT } from "./calculo-geo.js";
 import { GRUPOS_MAT } from "./calculo-3d.js";
 
-CY.PANEL = "presupuestos-10";
+CY.PANEL = "presupuestos-11";
 CY.alSalir = () => { CY.usuario = null; signOut(auth).then(() => location.replace("./admin.html")); };
 
 if (!await CY.conFirebase(cargarFirebase)) throw new Error("sin SDK");
@@ -468,8 +468,10 @@ function pintarObra() {
   // presupuestos-8 (Mauro, 28-nov: «por qué en un proyecto se puede elegir otro cálculo, para mí no tiene sentido»):
   // la obra ES de un cálculo. Vinculada, el vínculo se muestra y no se cambia desde acá; sin vincular (las obras de
   // antes), se vincula UNA vez, con confirmación, y sólo con un cálculo que no sea ya de otra obra.
-  const titCalc = (id) => ((calculos || []).find((c) => c.id === id) || {}).titulo || "cargando…";
-  const libres = (calculos || []).filter((c) => !obras.some((o) => o.id !== obra.id && o.calculo === c.id));
+  const titCalc = (id) => { const c = (calculos || []).find((x) => x.id === id); if (!c) return "cargando…";
+    const v = obra.variante ? (c.variantes[obra.variante] || obra.variante) : (Object.keys(c.variantes).length ? c.principal || "principal" : "");
+    return c.titulo + (v ? ` · variante «${v}»` : ""); };
+  const libres = (calculos || []).filter((c) => !obras.some((o) => o.id !== obra.id && o.calculo === c.id && !o.variante));
   const vinculo = !puedeCalc ? "" : obra.calculo
     ? `<div class="vinculo"><span class="material-icons" style="font-size:1rem">link</span><span>Cálculo del proyecto: <b>${esc(titCalc(obra.calculo))}</b></span>
         <span class="gris">· el 3D de cada pieza sale de ahí</span></div>`
@@ -540,7 +542,10 @@ function pintarObra() {
 // presupuestos-7: el cálculo vinculado y el 3D de una pieza.
 async function cargarCalculos() {
   calculos = [];
-  try { calculos = (await getDocs(collection(db, "calculos"))).docs.map((d) => ({ id: d.id, titulo: [d.data().nombre, d.data().cliente].filter(Boolean).join(" · ") || d.id })); } catch (e) { /* sin permiso: no hay selector que llenar */ }
+  try { calculos = (await getDocs(collection(db, "calculos"))).docs.map((d) => { const x = d.data();
+    // presupuestos-11: con las variantes (calculo-45), el nombre de cada una para el vínculo
+    const vn = Object.fromEntries(Object.entries(x.variantes || {}).map(([k, v]) => [k, (v && v.nombre) || k]));
+    return { id: d.id, titulo: [x.nombre, x.cliente].filter(Boolean).join(" · ") || d.id, variantes: vn, principal: x.variante_nombre || "" }; }); } catch (e) { /* sin permiso: no hay selector que llenar */ }
   if (obra) pintarObra();
 }
 // presupuestos-8 (Mauro, 28-nov: «al volver del render el scrolling tiene que seguir en el material que se estaba
@@ -556,12 +561,15 @@ async function abrirPieza(mid) {
   try { history.pushState({ pieza: mid }, ""); } catch (e) { /* sin historial: queda el botón */ }
   try {
     const mod = await import("./pieza3d.js");
-    if (!calcCache[obra.calculo]) {
+    // presupuestos-11: la obra de una VARIANTE toma las medidas de esa variante (calculo-45)
+    const clave = obra.calculo + "|" + (obra.variante || "");
+    if (!calcCache[clave]) {
       const sn = await getDoc(doc(db, "calculos", obra.calculo));
       if (!sn.exists()) throw new Error("El cálculo vinculado a esta obra ya no existe.");
-      calcCache[obra.calculo] = sn.data().datos || {};
+      const x = sn.data();
+      calcCache[clave] = obra.variante ? (((x.variantes || {})[obra.variante] || {}).datos || {}) : (x.datos || {});
     }
-    const ficha = mod.fichaPieza(calcCache[obra.calculo], piezasDe(m));
+    const ficha = mod.fichaPieza(calcCache[clave], piezasDe(m));
     if (!ficha.ok) { $("pz-cuerpo").innerHTML = `<div class="empty">${esc(ficha.motivo)}</div>`; return; }
     if (visor) visor.destruir();
     visor = await mod.mostrar($("pz-cuerpo"), ficha);

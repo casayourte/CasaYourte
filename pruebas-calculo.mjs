@@ -595,8 +595,20 @@ ok("calculo-3d.js está en el SHELL", /'\.\/calculo-3d\.js'/.test(sw));
     const k = corte(Q, C); ok(`${nom}: el corte dibuja las cintas, sin NaN`, /3 cintas/.test(k.svg1) && !/NaN/.test(k.svg1 + k.svg2));
     ok(`${nom}: los montantes topan debajo de las cintas`, vanos(Q, C).chasis.every((x) => cerca(x.yTope, Q.alto - Q.an_alto, 1e-9)));
   }
-  ok("calculo.html: un cálculo guardado sin an_tipo sigue con el colado", /if \(proy\.id && proy\.datos && proy\.datos\.an_tipo == null\) P\.an_tipo = 1;/.test(html));
+  ok("calculo.html: un cálculo guardado sin an_tipo sigue con el colado", /if \(p\.id && d\.an_tipo == null\) Q\.an_tipo = 1;/.test(html) && /P = datosDe\(proy, null\);/.test(html));
   ok("calculo.html: el despiece de taller de las cintas (vuelta por vuelta, zócalos, bulones y el armado)", /function tarjetaCintas\(C\)/.test(html) && /Despiece para el taller/.test(html) && /despieceAnillo\(P, C\)/.test(html));
+}
+
+// ── calculo-45 (28-nov-2026, Mauro): las VARIANTES de un proyecto, cada una con su presupuesto ──
+{
+  console.log("calculo-45 · las variantes");
+  ok("las variantes viven en el mismo cálculo y se guardan por su ruta", /\[`variantes\.\$\{vid\}\.datos`\]: datos/.test(html) && /const rutaVar = \(k\) => \(vid \? `variantes\.\$\{vid\}\.\$\{k\}` : k\);/.test(html));
+  ok("cada variante tiene sus links (entrega y seguimiento por variante)", /await ponerEnVar\("entrega", entrega\);/.test(html) && /await ponerEnVar\("seguimiento", seguimiento\);/.test(html) && !/proy\.entrega = entrega/.test(html));
+  ok("cada variante tiene su obra (calculo + variante) y se arma a partir de la principal", /obraDe = \(id, v = null\) => obrasT\.find\(o => o\.calculo === id && \(o\.variante \|\| null\) === v\)/.test(html)
+    && /obraDeVariante\(base, materiales\(Pb, calcGeo\(Pb\)\), materiales\(P, calc\(\)\), NOMBRES_MAT\)/.test(html) && /variante: vid/.test(html));
+  ok("las pestañas: + Simple / + Doble techo / + Copia, renombrar y quitar (sin borrar)", /data-var-nueva="simple"/.test(html) && /data-var-nueva="doble"/.test(html) && /data-var-nueva="copia"/.test(html) && /ponerEnVar\("quitada", true\)/.test(html));
+  const pr = readFileSync(new URL("./presupuestos.html", import.meta.url), "utf8");
+  ok("Presupuestos: el 3D de una obra de variante toma las medidas de su variante", /calcCache\[clave\] = obra\.variante \? \(\(\(x\.variantes \|\| \{\}\)\[obra\.variante\] \|\| \{\}\)\.datos \|\| \{\}\) : \(x\.datos \|\| \{\}\);/.test(pr));
 }
 
 console.log(`\n${bien} bien, ${mal} mal`);
