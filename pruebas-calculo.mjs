@@ -627,5 +627,29 @@ ok("calculo-3d.js está en el SHELL", /'\.\/calculo-3d\.js'/.test(sw));
 ok("calculo-48: la pestaña Materiales con la lista de la variante y el 3D de cada pieza (con las medidas de ahora)", /\["materiales","Materiales"\]/.test(html) && /id="t-materiales"/.test(html)
   && /const o = proy\.id \? obraDe\(proy\.id, vid\) : null/.test(html) && /mod\.fichaPieza\(\{ \.\.\.P \}, b\.dataset\.mat3d\.split\(","\)\)/.test(html));
 
+// ── 3d-24 / pieza3d-4 (28-nov-2026, Mauro: «las cotas en la madera») ──
+{
+  const { cotaDe } = await import("./calculo-3d.js");
+  const { fichaPieza } = await import("./pieza3d.js");
+  console.log("3d-24 · una pieza, con cotas");
+  const MADERA = ["pilares", "vigas", "tirantes", "trei", "montantes", "montantes_sueltos", "tapas", "tapas_ext", "pisos_ab", "perchas", "radiales", "anillo", "anillo_piso", "zocalos", "cinta", "cinta_alero", "toono", "osb", "triangulos", "cal"];
+  const confs = { doble: { ...P }, cintas: { ...P, an_tipo: 2 }, simple: { ...P, tipo: 2, tono_tipo: 2, an_tipo: 2, n_vt: 2 } };
+  const finitos = (o) => JSON.stringify(o).match(/-?[\d.]+(e-?\d+)?/g).every((x) => isFinite(+x)) && !/NaN|null|undefined|Infinity/.test(JSON.stringify(o.solidos) + JSON.stringify(o.lineas) + JSON.stringify(o.rotulos));
+  for (const [nom, Q] of Object.entries(confs)) {
+    const C = calc(Q);
+    const keys = nom === "simple" ? [...MADERA.filter((k) => !["triangulos", "cal", "radiales", "cinta"].includes(k)), "sob_solera", "sob_parantes", "sob_limatesas", "anillo_listones"] : MADERA;
+    const faltan = keys.filter((k) => { const c = cotaDe(k, Q, C); return !c || !c.solidos.length || !c.lineas.length || !c.rotulos.length || !finitos(c); });
+    ok(`${nom}: cada pieza de madera tiene su pieza con cotas, sin números rotos`, faltan.length === 0, faltan.join(", "));
+  }
+  const Cd = calc({ ...P }), coma = (v) => v.toFixed(3).replace(".", ",");
+  const per = cotaDe("perchas", P, Cd);
+  ok("la percha: su largo y su sección, los del cálculo", per.rotulos.some((r) => r.t.includes(`largo ${coma(Cd.slant)} m`)) && per.rotulos.some((r) => /alto 80 × ancho 40 mm/.test(r.t)) && per.solidos[0].d[0] === Cd.slant);
+  const Cc = calc({ ...P, an_tipo: 2 }), an = cotaDe("anillo", { ...P, an_tipo: 2 }, Cc);
+  ok("el anillo en cintas: Ø de afuera y de adentro, alto y vueltas", an.rotulos.some((r) => r.t.includes(`Ø de afuera ${coma(2 * Cc.an.r2)} m`)) && an.rotulos.some((r) => r.t.includes(`Ø de adentro ${coma(2 * Cc.an.r1)} m`)) && an.rotulos.some((r) => /3 vueltas de 10 mm/.test(r.t)));
+  ok("una tela o un herraje no tiene pieza con cotas (la tela tiene su plano)", cotaDe("lona_techo", P, Cd) === null && cotaDe("bulones", P, Cd) === null);
+  const fp = fichaPieza({ ...P }, ["cinta", "cinta_alero"]);
+  ok("la ficha trae una pieza con cotas por material (dos piezas, dos)", fp.ok && fp.cotas.length === 2);
+}
+
 console.log(`\n${bien} bien, ${mal} mal`);
 process.exit(mal ? 1 : 0);

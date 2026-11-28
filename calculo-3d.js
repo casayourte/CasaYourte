@@ -1,4 +1,7 @@
 // calculo-3d.js — el modelo en 3D de la estructura, con las medidas del cálculo.
+// Sello: 3d-24 (28-nov-2026, Mauro: «arrancá con las cotas en la madera»): `cotaDe(k, P, C)` arma UNA pieza de un material,
+// sola y apoyada en el piso, con sus líneas de cota y rótulos (listones: largo y sección; anillos: Ø de afuera, Ø de
+// adentro y alto; placas; triángulos; la cal en su perfil). `montar` la dibuja como el grupo «cota:<n>» (6.º parámetro).
 // Sello: 3d-23 (28-nov-2026, Mauro): el anillo periférico EN CINTAS (geo-18): sus vueltas por fuera del trei, al ras de su
 // cabeza, y un bulón en cada cruce de arriba («anillo/cintas», «anillo/bulones»); el anillo del piso sigue siendo el suyo.
 // Sello: 3d-22 (28-nov-2026, Mauro: «hay dibujos que aparecen en más de un material»): cada pieza lleva su `sub` dentro de la parte
@@ -90,8 +93,8 @@
 // de abajo (donde apoyan los tirantes). Todo sale de calc(P): si cambia una
 // medida, cambia el modelo.
 
-export const SELLO_3D = "3d-23";
-import { escuadraSimple, chasis } from "./calculo-geo.js";
+export const SELLO_3D = "3d-24";
+import { escuadraSimple, chasis, vanos, sobrealtoPiezas } from "./calculo-geo.js";
 export const THREE_URL = "https://cdn.jsdelivr.net/npm/three@0.160.0/+esm";
 export const ORBIT_URL = "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js/+esm";
 // Las dos con «/+esm»: jsDelivr reescribe el «import from \"three\"» de OrbitControls a
@@ -922,9 +925,109 @@ const COLORES = {
 // Las membranas finas se ven a través: el freno y el Tyvek dejan ver lo de abajo.
 const OPACIDAD = { freno: 0.6, tyvek: 0.75, vidrio: 0.3 };   // el OSB, opaco desde 3d-15
 
+// ── LAS COTAS DE UNA PIEZA (3d-24) ──
+// Una pieza tipo del material `k`, en coordenadas locales (m; y arriba; centrada en x y z, apoyada en y = 0): los
+// sólidos («caja», con giro en y opcional; «anillo»; «perfil» extruido en z), las líneas de cota (segmentos con sus
+// topes y líneas de referencia) y los rótulos. Sin navegador: el banco la prueba y `montar` la dibuja. null si el
+// material no es una pieza de madera con forma propia.
+export function cotaDe(k, P, C) {
+  const m = (v) => (v < 0.1 ? `${Math.round(v * 1000)} mm` : `${v.toFixed(3).replace(".", ",")} m`);
+  const mm = (v) => `${Math.round(v * 1000)}`;
+  const out = (solidos, lineas, rotulos, tam) => ({ k, solidos, lineas, rotulos, tam });
+  // una cota: la línea, sus dos topes (perpendiculares, en la dirección `t`) y, si se pide, las líneas de referencia desde `de`
+  const cota = (L, a, b, t, ref) => {
+    L.push([...a, ...b]);
+    for (const q of [a, b]) L.push([q[0] - t[0], q[1] - t[1], q[2] - t[2], q[0] + t[0], q[1] + t[1], q[2] + t[2]]);
+    if (ref) for (const [q, r] of ref) L.push([...q, ...r]);
+  };
+  const barra = (largo, alto, ancho, nota, rot = ["alto", "ancho"]) => {
+    if (!(largo > 0 && alto > 0 && ancho > 0)) return null;
+    const s = Math.max(largo, alto, ancho), d = Math.max(0.03, 0.07 * s), t = d / 4, L = [];
+    const x2 = largo / 2, z2 = ancho / 2;
+    cota(L, [-x2, 0, z2 + d], [x2, 0, z2 + d], [0, 0, t], [[[-x2, 0, z2], [-x2, 0, z2 + d * 1.3]], [[x2, 0, z2], [x2, 0, z2 + d * 1.3]]]);
+    cota(L, [x2 + d, 0, z2], [x2 + d, alto, z2], [t, 0, 0], [[[x2, 0, z2], [x2 + d * 1.3, 0, z2]], [[x2, alto, z2], [x2 + d * 1.3, alto, z2]]]);
+    cota(L, [x2 + d, alto, -z2], [x2 + d, alto, z2], [t, 0, 0], [[[x2, alto, -z2], [x2 + d * 1.3, alto, -z2]]]);
+    return out([{ tipo: "caja", c: [0, alto / 2, 0], d: [largo, alto, ancho] }], L,
+      [{ p: [0, 0, z2 + d * 2.4], t: `largo ${m(largo)}${nota ? " · " + nota : ""}` },
+       { p: [x2 + d * 2.2, alto + d * 1.2, 0], t: `${rot[0]} ${mm(alto)} × ${rot[1]} ${mm(ancho)} mm` }], s);
+  };
+  const anillo = (rE, rI, alto, nota) => {
+    if (!(rE > rI && rI >= 0 && alto > 0)) return null;
+    const d = Math.max(0.04, 0.07 * rE), t = d / 4, L = [];
+    cota(L, [-rE, alto + d * 0.4, 0], [rE, alto + d * 0.4, 0], [0, t, 0], [[[-rE, alto, 0], [-rE, alto + d * 0.6, 0]], [[rE, alto, 0], [rE, alto + d * 0.6, 0]]]);
+    cota(L, [-rI, alto + d * 1.4, 0], [rI, alto + d * 1.4, 0], [0, t, 0], [[[-rI, alto, 0], [-rI, alto + d * 1.6, 0]], [[rI, alto, 0], [rI, alto + d * 1.6, 0]]]);
+    cota(L, [rE + d, 0, 0], [rE + d, alto, 0], [t, 0, 0], [[[rE, 0, 0], [rE + d * 1.3, 0, 0]], [[rE, alto, 0], [rE + d * 1.3, alto, 0]]]);
+    return out([{ tipo: "anillo", r1: rI, r2: rE, y1: 0, y2: alto }], L,
+      [{ p: [0, alto + d * 0.9, rE * 0.3], t: `Ø de afuera ${m(2 * rE)}` }, { p: [0, alto + d * 1.9, -rE * 0.3], t: `Ø de adentro ${m(2 * rI)}` },
+       { p: [rE + d * 2, alto + d * 2.8, 0], t: `alto ${mm(alto)} · ancho ${mm(rE - rI)} mm${nota ? " · " + nota : ""}` }], 2 * rE);
+  };
+  const placa = (lx, lz, e, nota) => {
+    const d = 0.07 * Math.max(lx, lz), t = d / 4, L = [];
+    cota(L, [-lx / 2, 0, lz / 2 + d], [lx / 2, 0, lz / 2 + d], [0, 0, t]);
+    cota(L, [lx / 2 + d, 0, -lz / 2], [lx / 2 + d, 0, lz / 2], [t, 0, 0]);
+    return out([{ tipo: "caja", c: [0, e / 2, 0], d: [lx, e, lz] }], L,
+      [{ p: [0, 0, lz / 2 + d * 2.2], t: `largo ${m(lx)}` }, { p: [lx / 2 + d * 2.4, 0, 0], t: `ancho ${m(lz)}` },
+       { p: [0, e + d, 0], t: `espesor ${mm(e)} mm${nota ? " · " + nota : ""}` }], Math.max(lx, lz));
+  };
+  const V = () => vanos(P, C), simple = P.tipo === 2;
+  const masLarga = (xs) => Math.max(0, ...(xs || []).map((x) => x.L || 0));
+  switch (k) {
+    case "pilares": return barra(0.6, 0.14, 0.14, "la medida del 3D, sin confirmar");
+    case "vigas": return barra(masLarga(C.vigas), P.viga_alt, P.viga_anc, `la más larga de ${C.n_vig}`);
+    case "tirantes": return barra(masLarga(C.tirantes), P.tir_alt, P.tir_anc, `el más largo de ${C.n_tir}`);
+    case "trei": return barra(C.largo_lito_trei, P.anc_trei, P.e_trei, `${C.n_lito_trei} listones · agujeros cada ${mm(P.bul)} mm`);
+    case "montantes": { const x = V().montantes[0]; return x ? barra(x.largo, x.ancho, x.esp, `cantos a ${x.grados.toFixed(1).replace(".", ",")}°`, ["fondo", "espesor"]) : null; }
+    case "montantes_sueltos": return barra(P.alto - P.e_mad, C.mon_ancho, P.esp_mon, "", ["fondo", "espesor"]);
+    case "tapas": { const x = V().tapas[0]; return x ? barra(x.largo, x.ancho, x.esp, "", ["ancho", "espesor"]) : null; }
+    case "tapas_ext": { const x = V().tapas_ext[0]; return x ? barra(x.largo, x.ancho, x.esp, "ranura de 1 cm", ["ancho", "espesor"]) : null; }
+    case "cabezales": { const x = V().cabezales[0]; return x ? barra(x.largo, x.ancho, x.esp, "", ["fondo", "espesor"]) : null; }
+    case "pisos_ab": { const x = V().pisos[0]; return x ? barra(x.largo, x.esp, x.prof, "tallado: recto adentro, en arco afuera", ["espesor", "fondo"]) : null; }
+    case "perchas": return barra(simple ? C.simple.largo : C.slant, P.p_anc, P.p_alt, `${simple ? C.simple.n_perchas : P.n_per_r} piezas`);
+    case "radiales": return barra(C.largo_radial, P.tri_anc, P.tri_esp, `${C.nt} piezas`);
+    case "anillo_listones": return barra(P.an_largo ?? 6.1, P.an_alto ?? 0.04, P.an_esp ?? 0.01, "recto, antes de curvarlo");
+    case "sob_solera": { const S = sobrealtoPiezas(P, C); return barra(S.cuerda, S.e, S.e, `${2 * S.n} piezas`); }
+    case "sob_parantes": { const S = sobrealtoPiezas(P, C); return barra(C.sobrealto.alto, S.e, S.e, `${S.n} piezas`); }
+    case "sob_limatesas": return barra(C.sobrealto.slant_techito, P.p_anc, P.p_alt, `${C.sobrealto.n_vent} piezas`);
+    case "anillo": case "anillo_cintas":
+      return C.an && C.an.on ? anillo(C.an.r2, C.an.r1, C.an.alto, `${C.an.vueltas} vueltas de ${mm(C.an.esp)} mm`)
+        : anillo(C.Rext, C.Rint, C.alto_an, `${P.n_cap} capas coladas`);
+    case "anillo_piso": case "anillo_piso_lis":
+      return C.ap && C.ap.on ? anillo(C.ap.r2, C.ap.r1, C.ap.alto, `${C.ap.vueltas} vueltas`) : anillo(C.Rext_E ?? C.Rext, C.Rint, C.alto_col ?? C.alto_an, `${P.n_cap} capas coladas`);
+    case "zocalos": return anillo(C.r_trei_int, C.r_trei_int - P.e_int, P.anc_int, "abajo y arriba, iguales");
+    case "cinta": return anillo(C.R, C.R - C.c, P.anc_per, `2 listones de ${mm(P.e_per)} mm`);
+    case "cinta_alero": return anillo(C.Rp + C.c, C.Rp, P.anc_per, `2 listones de ${mm(P.e_per)} mm`);
+    case "toono": return anillo(P.r_toono, Math.max(0, P.r_toono - 0.10), 2 * P.e_mad, "2 capas coladas");
+    case "osb": case "osb_sup": return placa(P.placa_l, P.placa_a, P.osb_sup, k === "osb" && P.piso_tipo !== 2 ? `abajo, de ${mm(P.osb_inf)} mm` : "");
+    case "osb_inf": return placa(P.placa_l, P.placa_a, P.osb_inf, "");
+    case "triangulos": {
+      const B = C.cuerda, Ld = C.lado_tri, M = Math.sqrt(Math.max(0, Ld * Ld - B * B / 4)), a = P.tri_anc, e = P.tri_esp;
+      if (!(B > 0 && M > 0)) return null;
+      const d = 0.07 * Math.max(B, M), t = d / 4, L = [], z0 = M / 2, ang = Math.atan2(M, B / 2);
+      const lado = (sx) => ({ tipo: "caja", c: [sx * B / 4, e / 2, z0 - M / 2], d: [Ld, e, a], ry: sx * ang });
+      cota(L, [-B / 2, 0, z0 + d], [B / 2, 0, z0 + d], [0, 0, t]);
+      cota(L, [0, e + d * 0.3, z0], [0, e + d * 0.3, z0 - M], [t, 0, 0]);
+      return out([{ tipo: "caja", c: [0, e / 2, z0], d: [B, e, a] }, lado(-1), lado(1)], L,
+        [{ p: [0, 0, z0 + d * 2.2], t: `base ${m(B)}` }, { p: [B * 0.42, 0, 0], t: `lado ${m(Ld)}` }, { p: [-d * 2.5, e + d, z0 - M / 2], t: `altura ${m(M)}` },
+         { p: [0, e + d * 2, z0 - M * 0.75], t: `sección ${mm(a)} × ${mm(e)} mm · ${C.nt} triángulos` }], Math.max(B, M));
+    }
+    case "cal": {
+      const b = C.tri_base, h0 = C.tri_ap, h1 = C.tri_tr, w = P.p_alt;
+      if (!(b > 0 && h0 > 0)) return null;
+      const d = 0.22 * Math.max(b, h0), t = d / 6, L = [], x0 = -b / 2;
+      cota(L, [x0, -d, w / 2], [x0 + b, -d, w / 2], [0, t, 0]);
+      cota(L, [x0 - d, 0, w / 2], [x0 - d, h0, w / 2], [t, 0, 0]);
+      cota(L, [x0 + b + d, 0, w / 2], [x0 + b + d, h1, w / 2], [t, 0, 0]);
+      return out([{ tipo: "perfil", puntos: [[x0, 0], [x0 + b, 0], [x0 + b, h1], [x0, h0]], z1: -w / 2, z2: w / 2 }], L,
+        [{ p: [0, -d * 1.8, w / 2], t: `base ${mm(b)} mm` }, { p: [x0 - d * 1.6, h0 * 0.8, 0], t: `contra el trei ${mm(h0)} mm` },
+         { p: [x0 + b + d * 1.6, h1 + d * 0.9, 0], t: `punta ${mm(h1)} mm` }, { p: [0, h0 + d * 2.6, 0], t: `ancho ${mm(w)} mm · ${P.n_per_r} piezas` }], Math.max(b, h0));
+    }
+    default: return null;
+  }
+}
+
 // El dibujo. Devuelve { actualizar, ver, resaltar, encuadrar, destruir } o
 // tira si three.js no bajó: quien llama lo ataja y lo dice en la página.
-export async function montar(caja, P, C, visibles, planos = {}) {
+export async function montar(caja, P, C, visibles, planos = {}, cotas = []) {
   const THREE = await import(THREE_URL);
   const { OrbitControls } = await import(ORBIT_URL);
   const ancho = () => Math.max(260, caja.clientWidth);
@@ -1031,6 +1134,35 @@ export async function montar(caja, P, C, visibles, planos = {}) {
       }
       grp.visible = visibles["plano:" + pg] === true; grupos["plano:" + pg] = grp; esc.add(grp);
     }
+    // 3d-24: las PIEZAS CON COTAS, una al lado de la otra sobre el piso; cada una es «cota:<n>» y arranca apagada.
+    let zc = 0;
+    (cotas || []).forEach((cd, i) => {
+      if (!cd) return;
+      const grp = new THREE.Group(), y0 = suelo + 0.002, tam = Math.max(cd.tam || 1, 0.3);
+      const matPz = new THREE.MeshLambertMaterial({ color: COLORES.madera, side: THREE.DoubleSide });
+      for (const so of cd.solidos) {
+        let geo;
+        if (so.tipo === "caja") { geo = new THREE.BoxGeometry(...so.d); if (so.ry) geo.rotateY(-so.ry); geo.translate(so.c[0], so.c[1], so.c[2]); }
+        else if (so.tipo === "anillo") { const sh = new THREE.Shape(); sh.absarc(0, 0, so.r2, 0, Math.PI * 2, false);
+          if (so.r1 > 0) { const h = new THREE.Path(); h.absarc(0, 0, so.r1, 0, Math.PI * 2, true); sh.holes.push(h); }
+          geo = new THREE.ExtrudeGeometry(sh, { depth: so.y2 - so.y1, bevelEnabled: false, curveSegments: 96 }); geo.rotateX(-Math.PI / 2); geo.translate(0, so.y1, 0); }
+        else if (so.tipo === "perfil") { geo = new THREE.ExtrudeGeometry(new THREE.Shape(so.puntos.map(([x, y]) => new THREE.Vector2(x, y))), { depth: so.z2 - so.z1, bevelEnabled: false }); geo.translate(0, 0, so.z1); }
+        if (geo) { const me = new THREE.Mesh(geo, matPz); grp.add(me); grp.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 30), new THREE.LineBasicMaterial({ color: 0x5a3c1e }))); }
+      }
+      const lv = cd.lineas.flat(); const lg = new THREE.BufferGeometry(); lg.setAttribute("position", new THREE.Float32BufferAttribute(lv, 3));
+      const ls = new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: 0xf3e7cf, depthTest: false })); ls.renderOrder = 9; grp.add(ls);
+      for (const r of cd.rotulos) {
+        const cv = document.createElement("canvas"); cv.width = 640; cv.height = 96;
+        const cx2 = cv.getContext("2d"); cx2.fillStyle = "rgba(20,18,16,.9)"; cx2.fillRect(0, 0, 640, 96);
+        cx2.fillStyle = "#f3e7cf"; cx2.font = "bold 40px sans-serif"; cx2.textAlign = "center"; cx2.textBaseline = "middle"; cx2.fillText(r.t, 320, 48, 624);
+        // del mismo tamaño en la pantalla, se acerque o se aleje la cámara (como un texto)
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), depthTest: false, transparent: true, sizeAttenuation: false }));
+        sp.scale.set(0.26, 0.26 * 96 / 640, 1);
+        sp.position.set(r.p[0], r.p[1], r.p[2]); sp.renderOrder = 10; grp.add(sp);
+      }
+      grp.position.set(0, y0, zc); zc += tam * 1.4 + 0.5;
+      grp.visible = visibles["cota:" + i] === true; grupos["cota:" + i] = grp; esc.add(grp);
+    });
     // La cuadrícula de 1 m, en el suelo: la escala a la vista.
     if (rejilla) { esc.remove(rejilla); rejilla.geometry.dispose(); }
     const lado = 2 * Math.ceil((C.Rp || C.R || 4) + 1);
@@ -1066,7 +1198,7 @@ export async function montar(caja, P, C, visibles, planos = {}) {
     // 3d-22: deja a la vista SÓLO esas piezas («g» entera o «g/sub»); null vuelve a todas las de `visibles`.
     solo(lista) {
       for (const [k, G] of Object.entries(grupos)) {
-        if (k.startsWith("plano:")) continue;
+        if (k.startsWith("plano:") || k.startsWith("cota:")) continue;
         if (!lista) { G.visible = visibles[k] !== false; G.children.forEach((c) => { if (c.userData.sub != null) c.visible = true; }); continue; }
         const entera = lista.includes(k), subs = lista.filter((x) => parteDe(x) === k && x.includes("/")).map((x) => x.split("/")[1]);
         G.visible = entera || subs.length > 0;
@@ -1081,17 +1213,26 @@ export async function montar(caja, P, C, visibles, planos = {}) {
       for (const x of lista || []) {
         const G = grupos[parteDe(x)]; if (!G) continue;
         G.traverse((o) => {
+          // 3d-24: en una pieza con cotas entran en el cuadro también sus líneas de cota y sus rótulos
+          if ((o.isSprite || o.isLineSegments) && x.startsWith("cota:") && ver(o)) {
+            o.updateWorldMatrix(true, false);
+            if (o.isSprite) caja.expandByPoint(o.getWorldPosition(v));
+            else { o.geometry.computeBoundingBox(); b.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld); caja.union(b); }
+            return;
+          }
           if (!o.isMesh || !ver(o)) return;
           if (x.includes("/") && !(o.parent && o.parent.userData.sub === x.split("/")[1])) return;
+          o.updateWorldMatrix(true, false);   // 3d-24: las piezas con cotas están corridas (su grupo tiene posición)
           if (o.isInstancedMesh) {
             for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m4);
-              for (const sx of [-0.5, 0.5]) for (const sy of [-0.5, 0.5]) for (const sz of [-0.5, 0.5]) caja.expandByPoint(v.set(sx, sy, sz).applyMatrix4(m4)); }
-          } else { o.geometry.computeBoundingBox(); b.copy(o.geometry.boundingBox); caja.union(b); }
+              for (const sx of [-0.5, 0.5]) for (const sy of [-0.5, 0.5]) for (const sz of [-0.5, 0.5]) caja.expandByPoint(v.set(sx, sy, sz).applyMatrix4(m4).applyMatrix4(o.matrixWorld)); }
+          } else { o.geometry.computeBoundingBox(); b.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld); caja.union(b); }
         });
       }
       if (caja.isEmpty()) { encuadrar(); pide = true; return false; }
       const c = caja.getCenter(new THREE.Vector3()), r = Math.max(0.3, caja.getSize(new THREE.Vector3()).length() / 2);
-      const d = r / Math.sin((cam.fov * Math.PI / 180) / 2) * 1.05, el = 0.55, az = Math.PI / 4;
+      const conCota = (lista || []).some((x) => String(x).startsWith("cota:"));
+      const d = r / Math.sin((cam.fov * Math.PI / 180) / 2) * (conCota ? 1.25 : 1.05), el = conCota ? 0.75 : 0.55, az = Math.PI / 4;
       cam.position.set(c.x + d * Math.cos(el) * Math.cos(az), c.y + d * Math.sin(el), c.z + d * Math.cos(el) * Math.sin(az));
       ctl.target.copy(c); ctl.update(); pide = true; return true;
     },

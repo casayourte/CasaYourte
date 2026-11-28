@@ -883,6 +883,13 @@ misma tanda.**
   cada uno? No veo la pestaña»)**: en Cálculos, entre Piezas y Corte. Muestra la lista de materiales de la variante abierta (la
   misma de Presupuestos, sin precios) o, si todavía no tiene, las piezas del modelo; cada una abre su 3D (`pieza3d.js`: sola, en
   el conjunto y, las telas, desplegadas en el piso con sus medidas), con las medidas que se ven en ese momento.
+- **Las cotas en la madera (`3d-24`, `pieza3d-4`, 28-nov-2026, Mauro: «arrancá con las cotas en la madera»)**: el 3D de cada material
+  de madera abre en «Una pieza, con cotas»: una pieza tipo, sola y apoyada en el piso, con sus líneas de cota (topes y líneas de
+  referencia) y rótulos del mismo tamaño en la pantalla (`cotaDe` en calculo-3d.js, sin navegador): listones y barras con largo y
+  sección (la viga y el tirante, los más largos; el montante con el ángulo de sus cantos), anillos con Ø de afuera, Ø de adentro
+  y alto (cintas con sus vueltas), placas de OSB, el triángulo con base, lado y altura, y la cal en su perfil. «Todas en su
+  lugar» y «En el conjunto» siguen como antes. Sin cotas en el dibujo, todavía: el marco y el vidrio del sobrealto, el domo, los
+  herrajes; las telas tienen su plano desplegado.
 - **El anillo del piso, de listones curvados (`geo-16`)**: en lugar del sándwich colado de 50 × 80 (`ap_tipo` 1, el
   de Christine, que sigue siendo el valor por defecto), `ap_tipo` 2 pone **tres vueltas de listón de 40 × 10** —los
   mismos de la cinta del alero—, **curvadas y coladas entre sí**: un anillo de 30 mm de grosor y 40 de alto que
@@ -909,15 +916,15 @@ sirviendo el archivo nuevo o una copia vieja de la caché.
 |---|---|---|
 | `nucleo.js` | `CY.VERSION` | `nucleo-34` |
 | `firebase-init.js` | (en el comentario) | `init-3` |
-| `sw.js` | `VERSION` | `cy-shell-v118` |
+| `sw.js` | `VERSION` | `cy-shell-v119` |
 | `admin.html` | `PANEL` | `admin-20` |
 | `editar.html` | `EDITOR` | `editar-23` |
 | `taller.html` | `SELLO` | `andamio-3` |
 | `calculo.html` | `CY.PANEL` | `calculo-49` |
 | `capas.js` | `SELLO_CAPAS` | `capas-2` |
 | `calculo-geo.js` | `SELLO_GEO` | `geo-18` |
-| `calculo-3d.js` | `SELLO_3D` | `3d-23` |
-| `pieza3d.js` | `SELLO_PIEZA3D` | `pieza3d-3` |
+| `calculo-3d.js` | `SELLO_3D` | `3d-24` |
+| `pieza3d.js` | `SELLO_PIEZA3D` | `pieza3d-4` |
 | `propuesta.html` | (en el comentario) | `propuesta-10` |
 | `consultas.html` | `CY.PANEL` | `consultas-4` |
 | `consultas-ia.js` | `VERSION_CONSULTAS_IA` | `consultas-ia-2` |

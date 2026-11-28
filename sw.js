@@ -197,7 +197,9 @@
 //   el cálculo, salvo los materiales que están en un pedido ya mandado: ésos quedan avisados en Presupuestos y en Cálculos.
 // v117 (28-nov-2026) — calculo-48 (Mauro: «no veo la pestaña»): la pestaña Materiales en el proyecto de Cálculos, con el 3D de cada pieza.
 // v118 (28-nov-2026) — calculo-49 (Mauro): el lugar de abajo para la barra de guardar no lo pisa más «body.con-barra» de estilos.css.
-const VERSION = 'cy-shell-v118';
+// v119 (28-nov-2026) — 3d-24 + pieza3d-4 (Mauro: «las cotas en la madera»): «Una pieza, con cotas», la primera vista del 3D de cada
+//   material de madera: una pieza tipo sola en el piso con sus líneas de cota y rótulos del mismo tamaño en la pantalla.
+const VERSION = 'cy-shell-v119';
 
 // v69 · 29-oct-2026 · `nucleo.js` (nucleo-32, general:C7): CY.explicar usa la tabla
 //   común de `errores.js` del panel (datos) y le suma sus dos causas propias.
