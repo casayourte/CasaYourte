@@ -196,7 +196,8 @@
 // v116 (28-nov-2026) — calculo-47 + presupuestos-12 + presupuestos-js-12 (Mauro): la lista de materiales se actualiza sola al guardar
 //   el cálculo, salvo los materiales que están en un pedido ya mandado: ésos quedan avisados en Presupuestos y en Cálculos.
 // v117 (28-nov-2026) — calculo-48 (Mauro: «no veo la pestaña»): la pestaña Materiales en el proyecto de Cálculos, con el 3D de cada pieza.
-const VERSION = 'cy-shell-v117';
+// v118 (28-nov-2026) — calculo-49 (Mauro): el lugar de abajo para la barra de guardar no lo pisa más «body.con-barra» de estilos.css.
+const VERSION = 'cy-shell-v118';
 
 // v69 · 29-oct-2026 · `nucleo.js` (nucleo-32, general:C7): CY.explicar usa la tabla
 //   común de `errores.js` del panel (datos) y le suma sus dos causas propias.

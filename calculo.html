@@ -134,7 +134,10 @@
   svg.corte .barra line{stroke:var(--dim);stroke-width:2}
   /* calculo-29: el lugar de abajo es el alto REAL de la barra de guardar (en un teléfono el
      resumen ocupa cuatro renglones y tapaba «Crear el link»); lo mide un ResizeObserver. */
-  body{padding-bottom:calc(var(--barra) + var(--barra-p, 4.2rem) + var(--safe) + .8rem)}
+  /* calculo-49 (Mauro, 28-nov: «la barra inferior sigue superponiéndose al contenido, si escroleo hacia abajo hay una parte
+     que pierdo»): estilos.css pone «body.con-barra{padding-bottom: el menú}», más específico que «body», y pisaba
+     este lugar: sólo quedaba el alto del menú y lo último lo tapaba la barra de guardar. Con el mismo selector, gana éste. */
+  body,body.con-barra{padding-bottom:calc(var(--barra) + var(--barra-p, 4.2rem) + var(--safe) + .8rem)}
 </style>
 </head>
 <body>
@@ -326,7 +329,7 @@ import { CAPAS, CRITERIOS } from "./capas.js";
 import { costoDeMateriales, resumenObra, seguimientoDe, vigente, obraDeVariante, cambiosDeCalculo, cambioEnTexto, pedidoHecho,
          materialesDe, piezasDe, nombreCorto, RUBROS } from "./presupuestos.js";
 
-CY.PANEL = "calculo-48";
+CY.PANEL = "calculo-49";
 CY.alSalir = () => { CY.usuario = null; signOut(auth).then(() => location.replace("./admin.html")); };
 
 // ── El SDK se baja acá, y recién después arranca la pantalla ────────────────
