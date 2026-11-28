@@ -193,7 +193,9 @@
 //   simple), cada una con sus medidas, sus links y su propia lista de materiales, armada a partir de la principal.
 // v115 (28-nov-2026) — calculo-46 (Mauro): en el teléfono la fila de casos de Medidas ensanchaba la página y la barra de guardar
 //   (y el menú de abajo) se salían de la pantalla; las filas de botones bajan de renglón.
-const VERSION = 'cy-shell-v115';
+// v116 (28-nov-2026) — calculo-47 + presupuestos-12 + presupuestos-js-12 (Mauro): la lista de materiales se actualiza sola al guardar
+//   el cálculo, salvo los materiales que están en un pedido ya mandado: ésos quedan avisados en Presupuestos y en Cálculos.
+const VERSION = 'cy-shell-v116';
 
 // v69 · 29-oct-2026 · `nucleo.js` (nucleo-32, general:C7): CY.explicar usa la tabla
 //   común de `errores.js` del panel (datos) y le suma sus dos causas propias.
