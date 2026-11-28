@@ -205,7 +205,9 @@
 // v121 (28-nov-2026) — 3d-25 + pieza3d-6 (Mauro: «para piezas que tienen diferentes tamaños, un dibujo con las dimensiones y cotas
 //   para cada tamaño»): «Una pieza, con cotas» dibuja una pieza por cada tamaño distinto (vigas y tirantes de distinto largo,
 //   montantes, tapas, pisos de abertura), cada una con cuántas hay de cada uno.
-const VERSION = 'cy-shell-v121';
+// v122 (28-nov-2026) — 3d-26 + pieza3d-7 (Mauro: «dame una lámina 2D por tamaño»): la vista «Láminas 2D por tamaño» de cada material: por
+//   cada tamaño distinto, su lámina con el largo y la sección acotados (a escala), para descargar en blanco y negro, una o todas juntas.
+const VERSION = 'cy-shell-v122';
 
 // v69 · 29-oct-2026 · `nucleo.js` (nucleo-32, general:C7): CY.explicar usa la tabla
 //   común de `errores.js` del panel (datos) y le suma sus dos causas propias.
