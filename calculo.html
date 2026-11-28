@@ -55,6 +55,11 @@
   .ent-total{font-family:var(--mono);font-size:1.05rem;color:var(--blond);padding:.45rem 0}
   details.ent-mas{border:1px solid var(--line);border-radius:var(--r);padding:.5rem .6rem;display:grid;gap:.5rem}
   details.ent-mas summary{cursor:pointer;color:var(--dim);font-size:.86rem}
+  /* calculo-46 (Mauro, 28-nov: «la banda de guardar se superpone a la visualización»): una fila de botones que no
+     bajaba de renglón (los casos de Medidas) hacía la página más ancha que el teléfono, y con ella la barra de
+     guardar y el menú de abajo se iban de la pantalla. En Cálculos toda fila de botones baja de renglón. */
+  #v-proy .row,#v-lista .row{flex-wrap:wrap}
+  .barra-p{max-width:100vw;box-sizing:border-box}
   .vars{display:flex;gap:.35rem;flex-wrap:wrap;align-items:center;margin:.2rem 0 .7rem}
   .vars button{font:inherit;font-size:.84rem;border:1px solid var(--line);border-radius:999px;background:var(--ink2);color:var(--dim);padding:.3rem .75rem;cursor:pointer}
   .vars button.on{border-color:var(--blond);background:var(--blond);color:var(--ink);font-weight:600}
@@ -304,7 +309,7 @@ import { montar as montar3d, PARTES as PARTES3D, CAMPO_PARTES } from "./calculo-
 import { CAPAS, CRITERIOS } from "./capas.js";
 import { costoDeMateriales, resumenObra, seguimientoDe, vigente, obraDeVariante } from "./presupuestos.js";
 
-CY.PANEL = "calculo-45";
+CY.PANEL = "calculo-46";
 CY.alSalir = () => { CY.usuario = null; signOut(auth).then(() => location.replace("./admin.html")); };
 
 // ── El SDK se baja acá, y recién después arranca la pantalla ────────────────
