@@ -183,7 +183,11 @@
 // v111 (28-nov-2026) — presupuestos-9 + presupuestos-js-8 + calculo-42 (Mauro): en Materiales, «Mostrar siempre el proveedor»,
 //   el filtro por proveedor y, con más de uno, «Usar en el presupuesto» (el elegido manda en el costo); comentarios en cada
 //   material y cada proveedor; lo que se mudó de id (`reemplazadoPor`) no se muestra y su dirección lleva a la nueva.
-const VERSION = 'cy-shell-v111';
+// v112 (28-nov-2026) — calculo-43 + presupuestos-10 + presupuestos-js-9 (+ propuesta-9, fuera del SHELL) (Mauro): Cálculos es la
+//   lista de PROYECTOS (cada uno con su obra y sus pedidos; lo archivado, las pruebas, aparte; lo suelto, en «Para ordenar»); la
+//   pestaña «Links»: el del cliente con las partes y el total en materiales y mano de obra, y uno de seguimiento para otro
+//   constructor. Hay que publicar REGLAS.txt (entregas suma tipo, partes, desglose y obra).
+const VERSION = 'cy-shell-v112';
 
 // v69 · 29-oct-2026 · `nucleo.js` (nucleo-32, general:C7): CY.explicar usa la tabla
 //   común de `errores.js` del panel (datos) y le suma sus dos causas propias.

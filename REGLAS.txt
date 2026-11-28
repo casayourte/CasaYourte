@@ -2,6 +2,12 @@
 // CasaYourte — Reglas de Firestore
 // Se pegan COMPLETAS en la consola. Nunca por fragmentos.
 //
+// 28-nov-2026 · `entregas/` suma cuatro campos, todos opcionales (calculo-43, Mauro: «el acceso simplificado
+//   para el cliente… una descripción de las partes y un total… en materiales y mano de obra», y «compartir un
+//   link a otro constructor» para el seguimiento): `tipo` ('cliente' | 'constructor'), `partes` (hasta 12),
+//   `desglose` ({materiales, mano_obra}) y `obra` (hasta 150 renglones: nombre, cantidad y estado de cada
+//   material, SIN precios ni proveedores). La lectura no cambia: sin cuenta, de a uno, activo y sin vencer.
+//
 // 17-nov-2026 (tarde) · el AGENTE también crea y actualiza un link de `entregas/`
 //   (Mauro: «incluye el agente»), con la misma forma fija y nunca borra; la
 //   herramienta (datos/herramientas/firestore.mjs) le pide la autorización de
@@ -255,7 +261,8 @@ service cloud.firestore {
       allow create, update: if (con('calculo') || con('presupuestos') || esAgente())
         && token.size() >= 20
         && request.resource.data.keys().hasOnly(['titulo', 'para', 'idioma', 'descripcion', 'incluye',
-             'no_incluye', 'precio', 'moneda', 'datos', 'vence', 'activo', 'actualizado'])
+             'no_incluye', 'precio', 'moneda', 'datos', 'vence', 'activo', 'actualizado',
+             'tipo', 'partes', 'desglose', 'obra'])
         && request.resource.data.titulo is string && request.resource.data.titulo.size() <= 120
         && request.resource.data.para is string && request.resource.data.para.size() <= 80
         && request.resource.data.descripcion is string && request.resource.data.descripcion.size() <= 8000
@@ -265,6 +272,11 @@ service cloud.firestore {
         && (!('precio' in request.resource.data) || request.resource.data.precio is number)
         && request.resource.data.moneda in ['USD', 'UYU', 'EUR', 'BRL']
         && request.resource.data.datos is map
+        && (!('tipo' in request.resource.data) || request.resource.data.tipo in ['cliente', 'constructor'])
+        && (!('partes' in request.resource.data) || (request.resource.data.partes is list && request.resource.data.partes.size() <= 12))
+        && (!('desglose' in request.resource.data) || (request.resource.data.desglose is map
+             && request.resource.data.desglose.keys().hasOnly(['materiales', 'mano_obra'])))
+        && (!('obra' in request.resource.data) || (request.resource.data.obra is list && request.resource.data.obra.size() <= 150))
         && request.resource.data.vence is timestamp
         && request.resource.data.activo is bool;
     }
