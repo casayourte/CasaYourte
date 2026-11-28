@@ -7,7 +7,8 @@
 import { calc, materiales, NOMBRES_MAT, renglonMat, desplegados } from "./calculo-geo.js";
 import { montar, GRUPOS_MAT, planoDe, cotaDe, cotasDe } from "./calculo-3d.js";
 
-export const SELLO_PIEZA3D = "pieza3d-6";
+export const SELLO_PIEZA3D = "pieza3d-7";
+// pieza3d-7 (28-nov-2026, Mauro: «dame una lámina 2D por tamaño»): la vista «Láminas 2D por tamaño»: por cada tamaño distinto de una pieza, su lámina (svgLamina) con el largo y la sección acotados, para imprimir en blanco y negro o descargar; todas juntas en un archivo (svgLaminas).
 // pieza3d-6 (28-nov-2026, Mauro: «para piezas que tienen diferentes tamaños, un dibujo con las dimensiones y cotas para cada tamaño»): «Una pieza, con cotas» dibuja una por cada tamaño distinto (cotasDe de calculo-3d.js), con cuántas hay de cada uno.
 // pieza3d-5 (28-nov-2026, Mauro: «lo más importante en este momento son las telas en un plano 2D desplegado en el piso para la
 // confección en el taller»): cada tela tiene su PLANO 2D (svgTela), no en el 3D: la forma que se corta, con las cotas de
@@ -57,13 +58,25 @@ export function fichaPieza(datos, claves) {
   return { ok: true, P, C, claves: ks, grupos, telas, medidas, cotas, nombre: nombres.join(" + ") };
 }
 
+// Las láminas de una ficha: una por cada pieza con cotas (un tamaño), con su título «Material · tamaño 2 de 3» y su nombre de archivo.
+export function laminasDe(ficha) {
+  const cds = (ficha.cotas || []).filter((c) => c && c.lam), tot = {}, n = {};
+  for (const c of cds) tot[c.k] = (tot[c.k] || 0) + 1;
+  return cds.map((cd) => {
+    n[cd.k] = (n[cd.k] || 0) + 1;
+    const nombre = NOMBRES_MAT[cd.k] || cd.k, extra = tot[cd.k] > 1 ? ` · tamaño ${n[cd.k]} de ${tot[cd.k]}` : "";
+    return { cd, titulo: nombre + extra, cantidad: cd.lam.tipo === "barra" ? cd.lam.nota : "", archivo: (nombre + extra).replace(/[^\wáéíóúñ ,.·-]+/gi, "").trim() };
+  });
+}
+
 // Arma el visor dentro de `raiz`. Devuelve { destruir }.
 export async function mostrar(raiz, ficha, opciones = {}) {
   raiz.innerHTML = `<div class="tabs" id="z-modos"></div>
     <div id="z-caja" style="height:52vh;min-height:260px;border-radius:8px;overflow:hidden;background:#1d1a17"></div>
     <div id="z-plano" style="display:none"></div>
     <table class="t" style="margin-top:.7rem">${ficha.medidas.map(([k, v]) => `<tr><td class="gris">${esc(k)}</td><td>${esc(v)}</td></tr>`).join("")}</table>`;
-  const modos = [...((ficha.cotas || []).length ? [["cotas", "Una pieza, con cotas"]] : []), ["sola", "Todas en su lugar"], ["conjunto", "En el conjunto"]];
+  const laminas = laminasDe(ficha);
+  const modos = [...((ficha.cotas || []).length ? [["cotas", "Una pieza, con cotas"]] : []), ...(laminas.length ? [["laminas", laminas.length > 1 ? "Láminas 2D por tamaño" : "Lámina 2D"]] : []), ["sola", "Todas en su lugar"], ["conjunto", "En el conjunto"]];
   // pieza3d-5: en una tela, lo primero es su plano 2D para el taller
   const planosModos = ficha.telas.map((d) => ["plano:" + d.g, ficha.telas.length > 1 ? "Plano 2D · " + (d.forma === "rect" ? "muro" : "techo") : "Plano 2D para el taller"]);
   modos.unshift(...planosModos);
@@ -91,6 +104,21 @@ export async function mostrar(raiz, ficha, opciones = {}) {
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
     };
   };
+  const bajar = (svg, nombre) => {
+    const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" })), a = document.createElement("a");
+    a.href = url; a.download = nombre + ".svg"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
+  };
+  // pieza3d-7: las láminas 2D, una por tamaño; se descargan en blanco y negro (una por una, o todas en un archivo)
+  const pintarLaminas = () => {
+    zp.innerHTML = `<div style="display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin:.2rem 0 .5rem;font-size:.82rem">
+        <span class="gris">${laminas.length > 1 ? "Una lámina por cada tamaño distinto, con su largo y su sección acotados." : "La lámina de la pieza, con sus medidas acotadas."}</span>
+        ${laminas.length > 1 ? '<button class="btn" type="button" id="z-bajar-todas">Descargar todas (un archivo)</button>' : ""}</div>` +
+      laminas.map((it, i) => `<div style="background:var(--ink2, #242019);border:1px solid var(--line, #35302a);border-radius:8px;padding:.4rem;margin-bottom:.6rem;overflow-x:auto">
+        <div style="min-width:560px">${svgLamina(it.cd, { titulo: it.titulo, cantidad: it.cantidad })}</div>
+        <div style="text-align:right;margin-top:.3rem"><button class="btn" type="button" data-lam="${i}">Descargar esta lámina</button></div></div>`).join("");
+    zp.querySelectorAll("[data-lam]").forEach((b) => { b.onclick = () => { const it = laminas[+b.dataset.lam]; bajar(svgLamina(it.cd, { titulo: it.titulo, cantidad: it.cantidad, imprimir: true }), it.archivo + " · lámina"); }; });
+    const bt = zp.querySelector("#z-bajar-todas"); if (bt) bt.onclick = () => bajar(svgLaminas(laminas, { imprimir: true }), (ficha.nombre || "piezas").replace(/[^\wáéíóúñ ,.·-]+/gi, "").trim() + " · láminas");
+  };
   const planos = {}; for (const d of ficha.telas) planos[d.g] = planoDe(d, f);
   let vista;
   try {
@@ -99,6 +127,7 @@ export async function mostrar(raiz, ficha, opciones = {}) {
     vista = await montar(caja, ficha.P, ficha.C, vis, planos, ficha.cotas || []);
   } catch (e) { caja.innerHTML = `<div class="empty" style="padding:1rem">No se pudo cargar el 3D (¿sin conexión?). Las medidas están abajo${ficha.telas.length ? "; el plano 2D de la tela anda igual" : ""}.</div>`; if (!ficha.telas.length) return { destruir() {} }; vista = null; }
   const aplicar = (m) => {
+    if (m === "laminas") { caja.style.display = "none"; zp.style.display = ""; pintarLaminas(); return; }
     const plano = m.startsWith("plano:") ? m.slice(6) : null;
     // pieza3d-5: el plano de una tela es 2D: se esconde el 3D y se dibuja aparte
     caja.style.display = plano ? "none" : ""; zp.style.display = plano ? "" : "none";
@@ -215,3 +244,79 @@ export function svgTela(d, { ancho = 1.4, solape = 0.04, imprimir = false } = {}
   return `<svg class="plano-tela" viewBox="0 0 ${W} ${r1(H)}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(d.nombre)}, desplegada">${g}</svg>`;
 }
 
+
+// ── LA LÁMINA 2D DE UNA PIEZA, por tamaño, para el taller (pieza3d-7, 28-nov-2026, Mauro: «dame una lámina 2D por tamaño») ──
+// `cd` es una pieza con cotas de cotaDe (calculo-3d.js) con su ficha `lam`. Barra: el largo de frente y su sección, a otra escala. Anillo:
+// la planta con los dos diámetros y su sección. Placa: la planta y el espesor. Triángulo y perfil de cal: la forma con sus lados.
+// `imprimir`: blanco y negro, para el taller. Sin navegador.
+export function svgLamina(cd, { titulo = "", cantidad = "", imprimir = false } = {}) {
+  const L = cd && cd.lam; if (!L) return "";
+  const col = imprimir ? { fondo: "#ffffff", pieza: "#f1e6d0", borde: "#1d1a17", texto: "#111111", cota: "#333333", acento: "#b2401c" }
+    : { fondo: "transparent", pieza: "rgba(214,170,110,.22)", borde: "var(--wool, #efe8da)", texto: "var(--wool, #efe8da)", cota: "var(--dim, #a89e8c)", acento: "#e07a4f" };
+  const W = 760, mx = 40, r1 = (v) => Number(v).toFixed(1), mm = (v) => String(Math.round(v * 1000));
+  const mt = (v) => (v < 0.1 ? `${mm(v)} mm` : `${fm(v, 3)} m`);
+  const T = (x, y, t, a = "middle", c = col.texto, fs = 15) => `<text x="${r1(x)}" y="${r1(y)}" text-anchor="${a}" fill="${c}" font-size="${fs}" font-family="IBM Plex Mono, ui-monospace, monospace">${esc(t)}</text>`;
+  const Ln = (x1, y1, x2, y2, c = col.cota, w = 1, dash = "") => `<line x1="${r1(x1)}" y1="${r1(y1)}" x2="${r1(x2)}" y2="${r1(y2)}" stroke="${c}" stroke-width="${w}"${dash ? ` stroke-dasharray="${dash}"` : ""}/>`;
+  // si la cota es más angosta que su texto, el texto arranca en el primer tope (no se sale por la izquierda)
+  const hc = (x1, x2, y, t, abajo = true) => Ln(x1, y, x2, y) + Ln(x1, y - 5, x1, y + 5) + Ln(x2, y - 5, x2, y + 5) +
+    (x2 - x1 < t.length * 9 ? T(x1, abajo ? y + 17 : y - 7, t, "start") : T((x1 + x2) / 2, abajo ? y + 17 : y - 7, t));
+  const vc = (x, y1, y2, t, izq = false) => Ln(x, y1, x, y2) + Ln(x - 5, y1, x + 5, y1) + Ln(x - 5, y2, x + 5, y2) + (izq ? T(x - 9, (y1 + y2) / 2 + 5, t, "end") : T(x + 9, (y1 + y2) / 2 + 5, t, "start"));
+  const caja = (x, y, w, h, relleno = col.pieza) => `<rect x="${r1(x)}" y="${r1(y)}" width="${r1(w)}" height="${r1(h)}" fill="${relleno}" stroke="${col.borde}" stroke-width="1.6"/>`;
+  let g = T(mx, 30, titulo || cd.k, "start", col.texto, 19) + (cantidad ? T(mx, 52, cantidad, "start", col.acento, 15) : ""), y = 80;
+  if (L.tipo === "barra") {
+    const S = 560 / L.largo, h = Math.max(L.alto * S, 16);
+    g += T(mx, y, "De frente · a escala en el largo" + (L.alto * S < 16 ? " (el alto, ampliado)" : ""), "start", col.cota, 13);
+    g += caja(mx, y + 14, L.largo * S, h) + hc(mx, mx + L.largo * S, y + h + 40, `largo ${mt(L.largo)}`) + vc(mx + L.largo * S + 20, y + 14, y + 14 + h, `${L.rot[0]} ${mm(L.alto)} mm`);
+    y += h + 90;
+    g += T(mx, y, "Sección · otra escala", "start", col.cota, 13);
+    const S2 = Math.min(200 / Math.max(L.ancho, 0.001), 130 / Math.max(L.alto, 0.001)), w2 = L.ancho * S2, h2 = L.alto * S2;
+    g += caja(mx, y + 14, w2, h2) + hc(mx, mx + w2, y + h2 + 36, `${L.rot[1]} ${mm(L.ancho)} mm`) + vc(mx + w2 + 20, y + 14, y + 14 + h2, `${L.rot[0]} ${mm(L.alto)} mm`);
+    y += h2 + 70;
+  } else if (L.tipo === "anillo") {
+    const R = 140, S = R / L.rE, cx = mx + R + 30, cy = y + R + 20;
+    g += T(mx, y, "Planta · a escala", "start", col.cota, 13);
+    g += `<circle cx="${r1(cx)}" cy="${r1(cy)}" r="${r1(R)}" fill="${col.pieza}" stroke="${col.borde}" stroke-width="1.6"/>`;
+    if (L.rI > 0) g += `<circle cx="${r1(cx)}" cy="${r1(cy)}" r="${r1(L.rI * S)}" fill="${imprimir ? col.fondo : "var(--ink, #181614)"}" stroke="${col.borde}" stroke-width="1.4"/>`;
+    g += hc(cx - R, cx + R, cy + R + 26, `Ø de afuera ${mt(2 * L.rE)}`);
+    if (L.rI > 0) g += Ln(cx - L.rI * S, cy, cx + L.rI * S, cy, col.acento, 1.2, "5 3") + T(cx, cy + 5, `Ø de adentro ${mt(2 * L.rI)}`, "middle", col.acento, 14);
+    const x2 = cx + R + 110;
+    g += T(x2, y, "Sección · otra escala", "start", col.cota, 13);
+    const anc = L.rE - L.rI, S2 = Math.min(200 / Math.max(anc, 0.001), 130 / Math.max(L.alto, 0.001)), w2 = anc * S2, h2 = L.alto * S2;
+    g += caja(x2, y + 14, w2, h2) + hc(x2, x2 + w2, y + h2 + 36, `ancho ${mm(anc)} mm`) + vc(x2 + w2 + 20, y + 14, y + 14 + h2, `alto ${mm(L.alto)} mm`);
+    if (L.nota) g += T(x2, y + h2 + 80, L.nota, "start", col.texto, 15);
+    y = cy + R + 70;
+  } else if (L.tipo === "placa") {
+    const S = Math.min(560 / L.lx, 280 / L.lz), w = L.lx * S, h = L.lz * S;
+    g += T(mx, y, "Planta · a escala", "start", col.cota, 13);
+    g += caja(mx, y + 14, w, h) + hc(mx, mx + w, y + h + 40, `largo ${mt(L.lx)}`) + vc(mx + w + 20, y + 14, y + 14 + h, `ancho ${mt(L.lz)}`);
+    g += T(mx, y + h + 78, `espesor ${mm(L.e)} mm${L.nota ? " · " + L.nota : ""}`, "start", col.texto, 15);
+    y += h + 110;
+  } else if (L.tipo === "triangulo") {
+    const S = Math.min(420 / L.B, 260 / L.M), b = L.B * S, h = L.M * S, x0 = mx + 150;
+    g += T(mx, y, "De frente · a escala", "start", col.cota, 13);
+    g += `<path d="M${r1(x0)} ${r1(y + 14 + h)} L${r1(x0 + b)} ${r1(y + 14 + h)} L${r1(x0 + b / 2)} ${r1(y + 14)} Z" fill="${col.pieza}" stroke="${col.borde}" stroke-width="1.6"/>`;
+    g += hc(x0, x0 + b, y + h + 40, `base ${mt(L.B)}`) + vc(x0 + b + 30, y + 14, y + 14 + h, `altura ${mt(L.M)}`) + T(x0 + b / 4 - 12, y + 14 + h / 2, `lado ${mt(L.Ld)}`, "end", col.texto, 15);
+    g += T(mx, y + h + 78, `sección ${mm(L.a)} × ${mm(L.e)} mm${L.nota ? " · " + L.nota : ""}`, "start", col.texto, 15);
+    y += h + 110;
+  } else if (L.tipo === "perfil") {
+    const S = Math.min(460 / L.b, 240 / Math.max(L.h0, L.h1, 0.001)), b = L.b * S, a0 = L.h0 * S, a1 = L.h1 * S, x0 = mx + 190, yb = y + 14 + Math.max(a0, a1);
+    g += T(mx, y, "De perfil · a escala", "start", col.cota, 13);
+    g += `<path d="M${r1(x0)} ${r1(yb)} L${r1(x0 + b)} ${r1(yb)} L${r1(x0 + b)} ${r1(yb - a1)} L${r1(x0)} ${r1(yb - a0)} Z" fill="${col.pieza}" stroke="${col.borde}" stroke-width="1.6"/>`;
+    g += hc(x0, x0 + b, yb + 26, `base ${mm(L.b)} mm`) + vc(x0 - 22, yb - a0, yb, `contra el trei ${mm(L.h0)} mm`, true) + vc(x0 + b + 20, yb - a1, yb, `punta ${mm(L.h1)} mm`);
+    g += T(mx, yb + 64, `ancho ${mm(L.w)} mm${L.nota ? " · " + L.nota : ""}`, "start", col.texto, 15);
+    y = yb + 90;
+  } else return "";
+  g = `<rect x="0" y="0" width="${W}" height="${r1(y)}" fill="${col.fondo}"/>` + g;
+  return `<svg class="plano-pieza" viewBox="0 0 ${W} ${r1(y)}" width="${W}" height="${r1(y)}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(titulo)}">${g}</svg>`;
+}
+
+// Todas las láminas de un material, una debajo de otra, en UN solo archivo (cada una con su título y su cantidad).
+export function svgLaminas(items, { imprimir = false } = {}) {
+  let y = 0, cuerpo = "";
+  for (const it of items) {
+    const s = svgLamina(it.cd, { titulo: it.titulo, cantidad: it.cantidad, imprimir }); if (!s) continue;
+    const h = Number(s.match(/viewBox="0 0 760 ([\d.]+)"/)[1]);
+    cuerpo += s.replace("<svg ", `<svg y="${y}" `); y += h + 30;
+  }
+  return `<svg viewBox="0 0 760 ${y}" width="760" height="${y}" xmlns="http://www.w3.org/2000/svg">${imprimir ? `<rect width="760" height="${y}" fill="#ffffff"/>` : ""}${cuerpo}</svg>`;
+}

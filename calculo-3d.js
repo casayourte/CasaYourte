@@ -1,4 +1,5 @@
 // calculo-3d.js — el modelo en 3D de la estructura, con las medidas del cálculo.
+// Sello: 3d-26 (28-nov-2026, Mauro: «dame una lámina 2D por tamaño»): cada pieza con cotas lleva su ficha `lam` (barra, anillo, placa, triángulo, perfil) para dibujar su lámina 2D (svgLamina, pieza3d.js).
 // Sello: 3d-25 (28-nov-2026, Mauro): `cotasDe(k, P, C)`: una pieza con cotas por CADA TAMAÑO distinto de un material (vigas, tirantes, montantes, tapas…).
 // Sello: 3d-24 (28-nov-2026, Mauro: «arrancá con las cotas en la madera»): `cotaDe(k, P, C)` arma UNA pieza de un material,
 // sola y apoyada en el piso, con sus líneas de cota y rótulos (listones: largo y sección; anillos: Ø de afuera, Ø de
@@ -94,7 +95,7 @@
 // de abajo (donde apoyan los tirantes). Todo sale de calc(P): si cambia una
 // medida, cambia el modelo.
 
-export const SELLO_3D = "3d-25";
+export const SELLO_3D = "3d-26";
 import { escuadraSimple, chasis, vanos, sobrealtoPiezas } from "./calculo-geo.js";
 export const THREE_URL = "https://cdn.jsdelivr.net/npm/three@0.160.0/+esm";
 export const ORBIT_URL = "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js/+esm";
@@ -934,7 +935,7 @@ const OPACIDAD = { freno: 0.6, tyvek: 0.75, vidrio: 0.3 };   // el OSB, opaco de
 export function cotaDe(k, P, C, i = 0) {
   const m = (v) => (v < 0.1 ? `${Math.round(v * 1000)} mm` : `${v.toFixed(3).replace(".", ",")} m`);
   const mm = (v) => `${Math.round(v * 1000)}`;
-  const out = (solidos, lineas, rotulos, tam) => ({ k, solidos, lineas, rotulos, tam });
+  const out = (solidos, lineas, rotulos, tam, lam) => ({ k, solidos, lineas, rotulos, tam, lam });   // lam (3d-26): la ficha de la lámina 2D de esa pieza
   // una cota: la línea, sus dos topes (perpendiculares, en la dirección `t`) y, si se pide, las líneas de referencia desde `de`
   const cota = (L, a, b, t, ref) => {
     L.push([...a, ...b]);
@@ -950,7 +951,8 @@ export function cotaDe(k, P, C, i = 0) {
     cota(L, [x2 + d, alto, -z2], [x2 + d, alto, z2], [t, 0, 0], [[[x2, alto, -z2], [x2 + d * 1.3, alto, -z2]]]);
     return out([{ tipo: "caja", c: [0, alto / 2, 0], d: [largo, alto, ancho] }], L,
       [{ p: [0, 0, z2 + d * 2.4], t: `largo ${m(largo)}${nota ? " · " + nota : ""}` },
-       { p: [x2 + d * 2.2, alto + d * 1.2, 0], t: `${rot[0]} ${mm(alto)} × ${rot[1]} ${mm(ancho)} mm` }], s);
+       { p: [x2 + d * 2.2, alto + d * 1.2, 0], t: `${rot[0]} ${mm(alto)} × ${rot[1]} ${mm(ancho)} mm` }], s,
+      { tipo: "barra", largo, alto, ancho, nota, rot });
   };
   const anillo = (rE, rI, alto, nota) => {
     if (!(rE > rI && rI >= 0 && alto > 0)) return null;
@@ -960,7 +962,8 @@ export function cotaDe(k, P, C, i = 0) {
     cota(L, [rE + d, 0, 0], [rE + d, alto, 0], [t, 0, 0], [[[rE, 0, 0], [rE + d * 1.3, 0, 0]], [[rE, alto, 0], [rE + d * 1.3, alto, 0]]]);
     return out([{ tipo: "anillo", r1: rI, r2: rE, y1: 0, y2: alto }], L,
       [{ p: [0, alto + d * 0.9, rE * 0.3], t: `Ø de afuera ${m(2 * rE)}` }, { p: [0, alto + d * 1.9, -rE * 0.3], t: `Ø de adentro ${m(2 * rI)}` },
-       { p: [rE + d * 2, alto + d * 2.8, 0], t: `alto ${mm(alto)} · ancho ${mm(rE - rI)} mm${nota ? " · " + nota : ""}` }], 2 * rE);
+       { p: [rE + d * 2, alto + d * 2.8, 0], t: `alto ${mm(alto)} · ancho ${mm(rE - rI)} mm${nota ? " · " + nota : ""}` }], 2 * rE,
+      { tipo: "anillo", rE, rI, alto, nota });
   };
   const placa = (lx, lz, e, nota) => {
     const d = 0.07 * Math.max(lx, lz), t = d / 4, L = [];
@@ -968,7 +971,8 @@ export function cotaDe(k, P, C, i = 0) {
     cota(L, [lx / 2 + d, 0, -lz / 2], [lx / 2 + d, 0, lz / 2], [t, 0, 0]);
     return out([{ tipo: "caja", c: [0, e / 2, 0], d: [lx, e, lz] }], L,
       [{ p: [0, 0, lz / 2 + d * 2.2], t: `largo ${m(lx)}` }, { p: [lx / 2 + d * 2.4, 0, 0], t: `ancho ${m(lz)}` },
-       { p: [0, e + d, 0], t: `espesor ${mm(e)} mm${nota ? " · " + nota : ""}` }], Math.max(lx, lz));
+       { p: [0, e + d, 0], t: `espesor ${mm(e)} mm${nota ? " · " + nota : ""}` }], Math.max(lx, lz),
+      { tipo: "placa", lx, lz, e, nota });
   };
   const V = () => vanos(P, C), simple = P.tipo === 2;
   // 3d-25: los TAMAÑOS DISTINTOS de un material (por sus medidas en mm), del más largo al más corto, con cuántas hay de cada uno
@@ -1016,7 +1020,8 @@ export function cotaDe(k, P, C, i = 0) {
       cota(L, [0, e + d * 0.3, z0], [0, e + d * 0.3, z0 - M], [t, 0, 0]);
       return out([{ tipo: "caja", c: [0, e / 2, z0], d: [B, e, a] }, lado(-1), lado(1)], L,
         [{ p: [0, 0, z0 + d * 2.2], t: `base ${m(B)}` }, { p: [B * 0.42, 0, 0], t: `lado ${m(Ld)}` }, { p: [-d * 2.5, e + d, z0 - M / 2], t: `altura ${m(M)}` },
-         { p: [0, e + d * 2, z0 - M * 0.75], t: `sección ${mm(a)} × ${mm(e)} mm · ${C.nt} triángulos` }], Math.max(B, M));
+         { p: [0, e + d * 2, z0 - M * 0.75], t: `sección ${mm(a)} × ${mm(e)} mm · ${C.nt} triángulos` }], Math.max(B, M),
+        { tipo: "triangulo", B, Ld, M, a, e, nota: `${C.nt} triángulos` });
     }
     case "cal": {
       const b = C.tri_base, h0 = C.tri_ap, h1 = C.tri_tr, w = P.p_alt;
@@ -1027,7 +1032,8 @@ export function cotaDe(k, P, C, i = 0) {
       cota(L, [x0 + b + d, 0, w / 2], [x0 + b + d, h1, w / 2], [t, 0, 0]);
       return out([{ tipo: "perfil", puntos: [[x0, 0], [x0 + b, 0], [x0 + b, h1], [x0, h0]], z1: -w / 2, z2: w / 2 }], L,
         [{ p: [0, -d * 1.8, w / 2], t: `base ${mm(b)} mm` }, { p: [x0 - d * 1.6, h0 * 0.8, 0], t: `contra el trei ${mm(h0)} mm` },
-         { p: [x0 + b + d * 1.6, h1 + d * 0.9, 0], t: `punta ${mm(h1)} mm` }, { p: [0, h0 + d * 2.6, 0], t: `ancho ${mm(w)} mm · ${P.n_per_r} piezas` }], Math.max(b, h0));
+         { p: [x0 + b + d * 1.6, h1 + d * 0.9, 0], t: `punta ${mm(h1)} mm` }, { p: [0, h0 + d * 2.6, 0], t: `ancho ${mm(w)} mm · ${P.n_per_r} piezas` }], Math.max(b, h0),
+        { tipo: "perfil", b, h0, h1, w, nota: `${P.n_per_r} piezas` });
     }
     default: return null;
   }

@@ -895,6 +895,11 @@ misma tanda.**
   cada tamaño distinto de un material, del más largo al más corto, con cuántas hay de cada uno («2 de 5»): las vigas y los tirantes de
   distinto largo, los montantes, las tapas y los pisos de abertura de distinta medida. «Una pieza, con cotas» las pone una al lado de la otra.
   Un material de un solo tamaño sigue con una sola pieza; `cotaDe(k, P, C, i)` dibuja la i-ésima.
+- **Una lámina 2D por tamaño (`3d-26`, `pieza3d-7`, 28-nov-2026, Mauro: «dame una lámina 2D por tamaño»)**: la vista «Láminas 2D por tamaño» (o «Lámina 2D»
+  si hay una sola) de cada material: por cada tamaño distinto, su lámina (`svgLamina`, pieza3d.js, sin navegador) con título «Material · tamaño n de N»: de
+  frente el largo (a escala) y la sección a otra escala, con todas sus cotas y cuántas hay; anillos con la planta, los dos Ø y la sección; placas con la planta
+  y el espesor; el triángulo y el perfil de cal con sus lados. Se descarga en blanco y negro (SVG), una por una o todas en un archivo (`svgLaminas`).
+  Cada pieza con cotas lleva su ficha `lam` (calculo-3d.js). Sin lámina: el marco y el vidrio del sobrealto, el domo y los herrajes (las telas tienen su plano).
 - **Las telas en plano 2D para el taller (`pieza3d-5`, `calculo-50`, `presupuestos-13`, 28-nov-2026, Mauro: «lo más importante en
   este momento son las telas en un plano 2D desplegado en el piso para la confección en el taller»)**: el 3D de cada tela abre en
   «Plano 2D para el taller» (`svgTela`, sin navegador): la forma que se corta —la lona de una pieza, el círculo con el corte y la
@@ -937,8 +942,8 @@ sirviendo el archivo nuevo o una copia vieja de la caché.
 | `calculo.html` | `CY.PANEL` | `calculo-50` |
 | `capas.js` | `SELLO_CAPAS` | `capas-2` |
 | `calculo-geo.js` | `SELLO_GEO` | `geo-18` |
-| `calculo-3d.js` | `SELLO_3D` | `3d-25` |
-| `pieza3d.js` | `SELLO_PIEZA3D` | `pieza3d-6` |
+| `calculo-3d.js` | `SELLO_3D` | `3d-26` |
+| `pieza3d.js` | `SELLO_PIEZA3D` | `pieza3d-7` |
 | `propuesta.html` | (en el comentario) | `propuesta-10` |
 | `consultas.html` | `CY.PANEL` | `consultas-4` |
 | `consultas-ia.js` | `VERSION_CONSULTAS_IA` | `consultas-ia-2` |

@@ -661,6 +661,24 @@ ok("calculo-48: la pestaña Materiales con la lista de la variante y el 3D de ca
   ok("un material de un solo tamaño trae una sola pieza", cotasDe("perchas", P, Cd).length === 1 && cotasDe("trei", P, Cd).length === 1 && cotasDe("lona_techo", P, Cd).length === 0);
   const fv = fichaPieza({ ...P }, "vigas");
   ok("la ficha de las vigas trae una pieza por tamaño", fv.ok && fv.cotas.length === distintos.size);
+  // pieza3d-7: la lámina 2D de cada tamaño (Mauro, 28-nov-2026: «dame una lámina 2D por tamaño»)
+  const { laminasDe, svgLamina, svgLaminas } = await import("./pieza3d.js");
+  const lv = laminasDe(fv);
+  ok("las vigas: una lámina por tamaño, con su título «tamaño n de N»", lv.length === distintos.size && lv.every((it, i) => it.titulo.includes(`tamaño ${i + 1} de ${lv.length}`)));
+  const sv = lv.map((it) => svgLamina(it.cd, { titulo: it.titulo, cantidad: it.cantidad, imprimir: true }));
+  ok("cada lámina de viga dice su largo, su sección y cuántas hay", sv.every((x, i) => x.includes("<svg") && /largo \d,\d{3} m/.test(x) && x.includes("alto 190 mm") && x.includes("ancho 40 mm") && / de 5/.test(x)));
+  ok("la lámina impresa es blanco y negro (sin variables de tema)", sv.every((x) => !x.includes("var(--")) && svgLamina(lv[0].cd, { titulo: "x" }).includes("var(--"));
+  const todas = svgLaminas(lv, { imprimir: true });
+  ok("todas en un archivo: una debajo de otra, un svg por lámina", (todas.match(/<svg /g) || []).length === lv.length + 1 && !/NaN|undefined/.test(todas));
+  for (const [nom, Q] of Object.entries(confs)) {
+    const C = calc(Q), malas = [];
+    for (const k of MADERA) {
+      let f; try { f = fichaPieza({ ...Q }, k); } catch (e) { malas.push(k + " tira"); continue; }
+      if (!f.ok) continue;
+      for (const it of laminasDe(f)) { const x = svgLamina(it.cd, { titulo: it.titulo, imprimir: true }); if (!x || /NaN|undefined|Infinity/.test(x)) malas.push(it.titulo); }
+    }
+    ok(`${nom}: ninguna lámina sale vacía ni con números rotos`, malas.length === 0, malas.join(", "));
+  }
   const fp = fichaPieza({ ...P }, ["cinta", "cinta_alero"]);
   ok("la ficha trae una pieza con cotas por material (dos piezas, dos)", fp.ok && fp.cotas.length === 2);
 }
