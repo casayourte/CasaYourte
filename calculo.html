@@ -324,12 +324,12 @@ import { cargarFirebase,
          collection, serverTimestamp, onAuthStateChanged, signOut } from "./firebase-init.js";
 import { CY } from "./nucleo.js";
 import { calc as calcGeo, corte, vanos, materiales, NOMBRES_MAT, renglonMat, despieceAnillo } from "./calculo-geo.js";
-import { montar as montar3d, PARTES as PARTES3D, CAMPO_PARTES, GRUPOS_MAT } from "./calculo-3d.js";
+import { montar as montar3d, PARTES as PARTES3D, CAMPO_PARTES, GRUPOS_MAT, piezas3d } from "./calculo-3d.js";
 import { CAPAS, CRITERIOS } from "./capas.js";
 import { costoDeMateriales, resumenObra, seguimientoDe, vigente, obraDeVariante, cambiosDeCalculo, cambioEnTexto, pedidoHecho,
          materialesDe, piezasDe, nombreCorto, RUBROS } from "./presupuestos.js";
 
-CY.PANEL = "calculo-49";
+CY.PANEL = "calculo-50";
 CY.alSalir = () => { CY.usuario = null; signOut(auth).then(() => location.replace("./admin.html")); };
 
 // ── El SDK se baja acá, y recién después arranca la pantalla ────────────────
@@ -1006,6 +1006,7 @@ function pintarPiezas() {
 
   $("salida").innerHTML = h;
   if (vista3d) { clearTimeout(reloj3d); reloj3d = setTimeout(() => vista3d && vista3d.actualizar(P, calc()), 250); }
+  try { casillasDelModelo(); } catch (e) { /* sin el 3D, sin casillas */ }
   const k = corte(P, C);
   $("corte1").innerHTML = k.svg1;
   $("corte2").innerHTML = k.svg2;
@@ -1110,7 +1111,7 @@ let visorMat = null, volverMat = null;
 function pintarMateriales() {
   if (!proy) return;
   const o = proy.id ? obraDe(proy.id, vid) : null, RUBRO = Object.fromEntries(RUBROS);
-  const boton = (claves, id) => claves.some(k => GRUPOS_MAT[k]) ? `<button class="btn b3d" type="button" data-mat3d="${esc(claves.join(","))}" data-matid="${esc(id)}" title="Ver en 3D, con sus medidas"><span class="material-icons">view_in_ar</span></button>` : "";
+  const boton = (claves, id, nombre = "") => claves.some(k => GRUPOS_MAT[k]) ? `<button class="btn b3d" type="button" data-mat3d="${esc(claves.join(","))}" data-matid="${esc(id)}" data-matnombre="${esc(nombre)}" title="Ver en 3D, con sus medidas"><span class="material-icons">view_in_ar</span></button>` : "";
   let h = `<p class="gris">${o ? `La lista de materiales de ${Object.keys(vars()).length ? `la variante «${esc(nombreVar(proy, vid))}»` : "este proyecto"}, la misma de
     Presupuestos (precios, proveedores y pedidos, <a href="./presupuestos.html?o=${encodeURIComponent(o.id)}">allá</a>).`
     : `${CY.puede("presupuestos") && obrasT.length ? "Este proyecto todavía no tiene lista de materiales en Presupuestos: éstas son" : "Éstas son"} las piezas del modelo, de las medidas que ves.`}
@@ -1118,7 +1119,7 @@ function pintarMateriales() {
   if (o) {
     const ms = materialesDe(o), rubros = [...new Set(ms.map(m => m.rubro))];
     h += rubros.map(r => `<div class="tarj"><h3>${esc(RUBRO[r] || r || "Otros")}</h3>` + ms.filter(m => m.rubro === r).map(m =>
-      `<div class="fil" data-matfila="${esc(m.id)}"><span class="n">${esc(nombreCorto(m.nombre))}<em>${esc(`${m.cantidad} ${m.unidad || ""}`)}</em></span>${boton(piezasDe(m), m.id)}</div>`).join("") + `</div>`).join("");
+      `<div class="fil" data-matfila="${esc(m.id)}"><span class="n">${esc(nombreCorto(m.nombre))}<em>${esc(`${m.cantidad} ${m.unidad || ""}`)}</em></span>${boton(piezasDe(m), m.id, m.nombre)}</div>`).join("") + `</div>`).join("");
   } else {
     const C = calc(), fmt = (v, d) => Number(v).toFixed(d).replace(".", ","), L = materiales(P, C);
     h += [...new Set(L.map(x => x.g))].map(g => `<div class="tarj"><h3>${esc(NOMBRES_MAT.grupos[g])}</h3>` + L.filter(x => x.g === g).map(x => { const r = renglonMat(x, NOMBRES_MAT, fmt);
@@ -1139,7 +1140,7 @@ $("t-materiales").addEventListener("click", async (ev) => {
       const ficha = mod.fichaPieza({ ...P }, b.dataset.mat3d.split(","));
       if (!ficha.ok) { $("mat-cuerpo").innerHTML = `<div class="empty">${esc(ficha.motivo)}</div>`; return; }
       if (visorMat) visorMat.destruir();
-      visorMat = await mod.mostrar($("mat-cuerpo"), ficha);
+      visorMat = await mod.mostrar($("mat-cuerpo"), ficha, { anchoBobina: mod.anchoDeBobina(b.dataset.matnombre) });
     } catch (e) { $("mat-cuerpo").innerHTML = `<div class="empty">${esc(CY.explicar(e))}</div>`; }
     return;
   }
@@ -1464,7 +1465,15 @@ const visibles3d = {};
 const leer3d = (k, d) => { try { const v = localStorage.getItem("cy-calc3d-2:" + k); return v === null ? d : v === "1"; } catch { return d; } };
 const guardar3d = (k, v) => { try { localStorage.setItem("cy-calc3d-2:" + k, v ? "1" : "0"); } catch {} };
 for (const [k] of PARTES3D) visibles3d[k] = leer3d("parte:" + k, true);
-const casilla3d = ([k, t]) => `<label><input type="checkbox" data-parte="${k}" ${visibles3d[k] ? "checked" : ""}> ${t}</label>`;
+const casilla3d = ([k, t]) => `<label data-casilla="${k}"><input type="checkbox" data-parte="${k}" ${visibles3d[k] ? "checked" : ""}> ${t}</label>`;
+// calculo-50 (Mauro, 28-nov: «el cuarto de domo es una de las opciones… el sobrealto es otra, lo reemplaza»): en «Partes» van
+// sólo las partes que tiene ESTE modelo (con sobrealto no aparece el domo, ni al revés).
+let partesHay = "";
+function casillasDelModelo() {
+  const hay = new Set(piezas3d(P, calc()).piezas.map(p => p.g)), firma = [...hay].sort().join();
+  if (firma === partesHay) return; partesHay = firma;
+  document.querySelectorAll("#partes3d [data-casilla]").forEach(l => l.classList.toggle("hide", !hay.has(l.dataset.casilla)));
+}
 $("partes3d").innerHTML = `<b class="v3-tit">Estructura</b>` + PARTES3D.filter(p => !p[2]).map(casilla3d).join("") +
   `<b class="v3-tit">Las capas · de adentro hacia afuera</b>` + PARTES3D.filter(p => p[2]).map(casilla3d).join("") +
   `<span class="v3-todas"><button class="btn" data-todas="1">Todas</button><button class="btn" data-todas="e">Sólo estructura</button><button class="btn" data-todas="0">Ninguna</button></span>`;

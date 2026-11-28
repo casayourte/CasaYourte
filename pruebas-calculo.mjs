@@ -651,5 +651,27 @@ ok("calculo-48: la pestaña Materiales con la lista de la variante y el 3D de ca
   ok("la ficha trae una pieza con cotas por material (dos piezas, dos)", fp.ok && fp.cotas.length === 2);
 }
 
+// ── pieza3d-5 (28-nov-2026, Mauro: «lo más importante son las telas en un plano 2D desplegado para la confección») ──
+{
+  const { panosDe, svgTela, anchoDeBobina, fichaPieza } = await import("./pieza3d.js");
+  const { desplegados } = await import("./calculo-geo.js");
+  console.log("pieza3d-5 · las telas en plano 2D");
+  const C = calc({ ...P }), D = desplegados({ ...P }, C);
+  for (const g of Object.keys(D)) {
+    const d = D[g], r = panosDe(d, 1.42, 0.04), alto = d.forma === "rect" ? d.alto : null;
+    const cubre = r.panos.length && r.panos[0].y0 <= (d.forma === "rect" ? -d.alto / 2 : -d.rExt) + 1e-9 && r.panos.every((p, k) => !k || Math.abs(p.y0 - (r.panos[k - 1].y0 + 1.38)) < 1e-9);
+    ok(`${g}: los paños arrancan abajo, se pisan 4 cm y suman su largo`, cubre && Math.abs(r.total - r.panos.reduce((a, p) => a + p.largo, 0)) < 1e-9);
+    const svg = svgTela(d, { ancho: 1.42, solape: 0.04 });
+    ok(`${g}: el plano 2D se dibuja sin números rotos y nombra cada paño`, /<svg/.test(svg) && !/NaN|undefined|Infinity/.test(svg) && r.panos.every((p) => svg.includes(`${p.n} · `)));
+  }
+  const L = panosDe(D.lona_techo, 1.42, 0.04);
+  ok("la lona de una pieza (7 m): 7 paños de 1,42 m, el del medio del ancho del círculo", L.panos.length === 7 && Math.abs(Math.max(...L.panos.map((p) => p.largo)) - 2 * D.lona_techo.rExt) < 0.02);
+  ok("el muro: vueltas a lo largo del perímetro, con el solape del cierre", panosDe(D.lona_muro, 1.6, 0.04).panos.every((p) => Math.abs(p.largo - (D.lona_muro.ancho + 0.04)) < 1e-9));
+  ok("el ancho de la bobina sale del nombre del material (el menor de los dos)", anchoDeBobina("Lona, bobina de 50 × 1,42 m") === 1.42 && anchoDeBobina("Tyvek, rollo de 0,91 × 30,5 m (27,8 m²)") === 0.91 && anchoDeBobina("Algodón crudo") === null);
+  const imp = svgTela(D.lona_techo, { ancho: 1.42, imprimir: true });
+  ok("el plano para imprimir: blanco y negro, sin colores de la página", /#ffffff/.test(imp) && !/var\(--/.test(imp));
+  ok("una tela abre primero en su plano 2D", (() => { const f = fichaPieza({ ...P }, "lona_techo"); return f.ok && f.telas.length === 1; })());
+}
+
 console.log(`\n${bien} bien, ${mal} mal`);
 process.exit(mal ? 1 : 0);

@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" href="./icono-192.png">
 <!--
-  presupuestos.html — Presupuestos y proveedores. Sello: presupuestos-12 (ver CY.PANEL)
+  presupuestos.html — Presupuestos y proveedores. Sello: presupuestos-13 (ver CY.PANEL)
 
   3-nov-2026, Mauro: «una lista que sea presupuestos y proveedores contando el
   estado del pedido, lo que fue solicitado y esperando, seguir ahí la línea de
@@ -250,7 +250,7 @@ import { ESTADOS, RUBROS, MONEDAS, piezasDe, proveedoresDeMaterial, nuevoComenta
 import { NOMBRES_MAT } from "./calculo-geo.js";
 import { GRUPOS_MAT } from "./calculo-3d.js";
 
-CY.PANEL = "presupuestos-12";
+CY.PANEL = "presupuestos-13";
 CY.alSalir = () => { CY.usuario = null; signOut(auth).then(() => location.replace("./admin.html")); };
 
 if (!await CY.conFirebase(cargarFirebase)) throw new Error("sin SDK");
@@ -588,7 +588,7 @@ async function abrirPieza(mid) {
     const ficha = mod.fichaPieza(calcCache[clave], piezasDe(m));
     if (!ficha.ok) { $("pz-cuerpo").innerHTML = `<div class="empty">${esc(ficha.motivo)}</div>`; return; }
     if (visor) visor.destruir();
-    visor = await mod.mostrar($("pz-cuerpo"), ficha);
+    visor = await mod.mostrar($("pz-cuerpo"), ficha, { anchoBobina: mod.anchoDeBobina(m.nombre) });   // presupuestos-13: el ancho de la bobina, del nombre
   } catch (e) { $("pz-cuerpo").innerHTML = `<div class="empty">${esc(CY.explicar(e))}</div>`; }
 }
 function cerrarPieza() {

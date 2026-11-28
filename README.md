@@ -890,6 +890,15 @@ misma tanda.**
   y alto (cintas con sus vueltas), placas de OSB, el triángulo con base, lado y altura, y la cal en su perfil. «Todas en su
   lugar» y «En el conjunto» siguen como antes. Sin cotas en el dibujo, todavía: el marco y el vidrio del sobrealto, el domo, los
   herrajes; las telas tienen su plano desplegado.
+- **Las telas en plano 2D para el taller (`pieza3d-5`, `calculo-50`, `presupuestos-13`, 28-nov-2026, Mauro: «lo más importante en
+  este momento son las telas en un plano 2D desplegado en el piso para la confección en el taller»)**: el 3D de cada tela abre en
+  «Plano 2D para el taller» (`svgTela`, sin navegador): la forma que se corta —la lona de una pieza, el círculo con el corte y la
+  lengüeta; las capas del techo, el sector con la cuerda de su abertura; las del muro, el rectángulo— con el radio de afuera y
+  el del agujero, los ángulos, el borde exterior y la caja que ocupa, y el **despiece en paños** (`panosDe`): tiras de la bobina
+  de abajo hacia arriba, pisadas por el solape, cada una numerada con su largo y desde dónde arranca. El ancho de la bobina sale
+  del nombre del material («bobina de 50 × 1,42 m»: `anchoDeBobina`; si no, 1,40) y el solape es 4 cm; los dos se cambian ahí.
+  «Descargar el plano» baja un SVG en blanco y negro para imprimir. El plano anda aunque el 3D no cargue. Y «Partes» del 3D de
+  Medidas lista sólo lo que lleva el modelo: el cuarto de domo y el sobrealto son excluyentes.
 - **El anillo del piso, de listones curvados (`geo-16`)**: en lugar del sándwich colado de 50 × 80 (`ap_tipo` 1, el
   de Christine, que sigue siendo el valor por defecto), `ap_tipo` 2 pone **tres vueltas de listón de 40 × 10** —los
   mismos de la cinta del alero—, **curvadas y coladas entre sí**: un anillo de 30 mm de grosor y 40 de alto que
@@ -916,19 +925,19 @@ sirviendo el archivo nuevo o una copia vieja de la caché.
 |---|---|---|
 | `nucleo.js` | `CY.VERSION` | `nucleo-34` |
 | `firebase-init.js` | (en el comentario) | `init-3` |
-| `sw.js` | `VERSION` | `cy-shell-v119` |
+| `sw.js` | `VERSION` | `cy-shell-v120` |
 | `admin.html` | `PANEL` | `admin-20` |
 | `editar.html` | `EDITOR` | `editar-23` |
 | `taller.html` | `SELLO` | `andamio-3` |
-| `calculo.html` | `CY.PANEL` | `calculo-49` |
+| `calculo.html` | `CY.PANEL` | `calculo-50` |
 | `capas.js` | `SELLO_CAPAS` | `capas-2` |
 | `calculo-geo.js` | `SELLO_GEO` | `geo-18` |
 | `calculo-3d.js` | `SELLO_3D` | `3d-24` |
-| `pieza3d.js` | `SELLO_PIEZA3D` | `pieza3d-4` |
+| `pieza3d.js` | `SELLO_PIEZA3D` | `pieza3d-5` |
 | `propuesta.html` | (en el comentario) | `propuesta-10` |
 | `consultas.html` | `CY.PANEL` | `consultas-4` |
 | `consultas-ia.js` | `VERSION_CONSULTAS_IA` | `consultas-ia-2` |
-| `presupuestos.html` | `CY.PANEL` | `presupuestos-12` |
+| `presupuestos.html` | `CY.PANEL` | `presupuestos-13` |
 | `presupuestos.js` | `VERSION_PRESUPUESTOS` | `presupuestos-js-12` |
 | `usuarios.html` | `CY.PANEL` | `usuarios-4` |
 | `diagnostico.html` | `CY.PANEL` | `diagnostico-8` |
