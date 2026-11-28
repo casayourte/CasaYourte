@@ -199,7 +199,10 @@
 // v118 (28-nov-2026) — calculo-49 (Mauro): el lugar de abajo para la barra de guardar no lo pisa más «body.con-barra» de estilos.css.
 // v119 (28-nov-2026) — 3d-24 + pieza3d-4 (Mauro: «las cotas en la madera»): «Una pieza, con cotas», la primera vista del 3D de cada
 //   material de madera: una pieza tipo sola en el piso con sus líneas de cota y rótulos del mismo tamaño en la pantalla.
-const VERSION = 'cy-shell-v119';
+// v120 (28-nov-2026) — pieza3d-5 + calculo-50 + presupuestos-13 (Mauro: «lo más importante son las telas en un plano 2D desplegado
+//   para la confección»): cada tela abre en su plano 2D, con cotas de trazado y despiece en paños según la bobina; se descarga.
+//   «Partes» del 3D lista sólo lo que tiene el modelo (domo o sobrealto, no los dos).
+const VERSION = 'cy-shell-v120';
 
 // v69 · 29-oct-2026 · `nucleo.js` (nucleo-32, general:C7): CY.explicar usa la tabla
 //   común de `errores.js` del panel (datos) y le suma sus dos causas propias.
