@@ -191,7 +191,9 @@
 //   EN CINTAS abulonadas al trei (de arranque, simple y doble; reemplaza al cable), con su despiece de taller vuelta por vuelta.
 // v114 (28-nov-2026) — calculo-45 + presupuestos-11 + presupuestos-js-11 (Mauro): las VARIANTES de un proyecto (Anita: doble techo y
 //   simple), cada una con sus medidas, sus links y su propia lista de materiales, armada a partir de la principal.
-const VERSION = 'cy-shell-v114';
+// v115 (28-nov-2026) — calculo-46 (Mauro): en el teléfono la fila de casos de Medidas ensanchaba la página y la barra de guardar
+//   (y el menú de abajo) se salían de la pantalla; las filas de botones bajan de renglón.
+const VERSION = 'cy-shell-v115';
 
 // v69 · 29-oct-2026 · `nucleo.js` (nucleo-32, general:C7): CY.explicar usa la tabla
 //   común de `errores.js` del panel (datos) y le suma sus dos causas propias.
