@@ -879,6 +879,10 @@ misma tanda.**
   queda en `desfase` con lo que cambiaría y las medidas de cuando se trabó, y se ve en Presupuestos («Actualizar la lista
   igual» o «Ya lo revisé»), en la tarjeta del proyecto y al guardar. Lo que cambió solo queda en `ultimoCambio` («Actualizada
   sola con el cálculo…»). En Links se avisa si el total de materiales del link del cliente ya no es el de la obra.
+- **La pestaña Materiales del proyecto (`calculo-48`, 28-nov-2026, Mauro: «¿dónde está la lista de los materiales con la vista 3D de
+  cada uno? No veo la pestaña»)**: en Cálculos, entre Piezas y Corte. Muestra la lista de materiales de la variante abierta (la
+  misma de Presupuestos, sin precios) o, si todavía no tiene, las piezas del modelo; cada una abre su 3D (`pieza3d.js`: sola, en
+  el conjunto y, las telas, desplegadas en el piso con sus medidas), con las medidas que se ven en ese momento.
 - **El anillo del piso, de listones curvados (`geo-16`)**: en lugar del sándwich colado de 50 × 80 (`ap_tipo` 1, el
   de Christine, que sigue siendo el valor por defecto), `ap_tipo` 2 pone **tres vueltas de listón de 40 × 10** —los
   mismos de la cinta del alero—, **curvadas y coladas entre sí**: un anillo de 30 mm de grosor y 40 de alto que
@@ -905,11 +909,11 @@ sirviendo el archivo nuevo o una copia vieja de la caché.
 |---|---|---|
 | `nucleo.js` | `CY.VERSION` | `nucleo-34` |
 | `firebase-init.js` | (en el comentario) | `init-3` |
-| `sw.js` | `VERSION` | `cy-shell-v116` |
+| `sw.js` | `VERSION` | `cy-shell-v117` |
 | `admin.html` | `PANEL` | `admin-20` |
 | `editar.html` | `EDITOR` | `editar-23` |
 | `taller.html` | `SELLO` | `andamio-3` |
-| `calculo.html` | `CY.PANEL` | `calculo-47` |
+| `calculo.html` | `CY.PANEL` | `calculo-48` |
 | `capas.js` | `SELLO_CAPAS` | `capas-2` |
 | `calculo-geo.js` | `SELLO_GEO` | `geo-18` |
 | `calculo-3d.js` | `SELLO_3D` | `3d-23` |

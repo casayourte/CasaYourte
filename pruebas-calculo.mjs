@@ -623,5 +623,9 @@ ok("calculo-3d.js está en el SHELL", /'\.\/calculo-3d\.js'/.test(sw));
   ok("Links avisa si el total del link del cliente ya no es el de la obra", /El link del cliente dice materiales/.test(html));
 }
 
+// ── calculo-48: la pestaña Materiales del proyecto, con el 3D de cada pieza ──
+ok("calculo-48: la pestaña Materiales con la lista de la variante y el 3D de cada pieza (con las medidas de ahora)", /\["materiales","Materiales"\]/.test(html) && /id="t-materiales"/.test(html)
+  && /const o = proy\.id \? obraDe\(proy\.id, vid\) : null/.test(html) && /mod\.fichaPieza\(\{ \.\.\.P \}, b\.dataset\.mat3d\.split\(","\)\)/.test(html));
+
 console.log(`\n${bien} bien, ${mal} mal`);
 process.exit(mal ? 1 : 0);
