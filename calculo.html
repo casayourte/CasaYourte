@@ -329,7 +329,7 @@ import { CAPAS, CRITERIOS } from "./capas.js";
 import { costoDeMateriales, resumenObra, seguimientoDe, vigente, obraDeVariante, cambiosDeCalculo, cambioEnTexto, pedidoHecho,
          materialesDe, piezasDe, nombreCorto, RUBROS } from "./presupuestos.js";
 
-CY.PANEL = "calculo-51";
+CY.PANEL = "calculo-52";
 CY.alSalir = () => { CY.usuario = null; signOut(auth).then(() => location.replace("./admin.html")); };
 
 // ── El SDK se baja acá, y recién después arranca la pantalla ────────────────
@@ -440,7 +440,14 @@ const CAMPOS = [
   ["umb_caida","Suelo del vano · caída",          0.010, "m · del tope al borde de afuera, con goterón"],
   ["·","LAS CAPAS"],
   ["lona_tipo","Lona del techo",                  1,     "1 = una pieza en cono, cerrada con un cordón en zigzag (como una zapatilla) · 2 = en paños solapados, sin costura ni cordón", [[1, "Una pieza, acordonada"], [2, "En paños, sin costura"]]],
-  ["lona_baja","Lona del techo · bajada",         0.100, "m · pasa la cinta del alero, urlete"],
+  ["lona_gap", "Lona · lazado: de A a B cerrado",0.200, "m · entre los ojales de las dos bandas"],
+  ["lona_paso","Lona · ojales cada",              0.350, "m · remachados en la banda"],
+  ["lona_dob", "Lona · doblez de la banda de ojales",0.050,"m · doble espesor donde va el ojal; la banda se corta de 2 × doblez + soldadura"],
+  ["lona_sol", "Lona · termosoldado",             0.050, "m · el solape de paños y bandas"],
+  ["lona_pas", "Lona · pasante de la soga",       0.050, "m · el dobladillo de la banda de cierre"],
+  ["lona_entra","Lona · banda de cierre: entra",  0.100, "m · hacia el centro, bajo la madera (en la simple llega al muro + 5 cm, sola)"],
+  ["lona_cierre_sol","Lona · banda de cierre: se superpone",0.400,"m · da toda la vuelta y se pisa en el lazado"],
+  ["lona_bob", "Lona · ancho de la bobina",       1.420, "m · para los paños y las tiras de las bandas"],
   ["·","EL TOONO · VENTILACIÓN Y CIERRE"],
   ["diente",   "Diente de las cámaras",           0.015, "m · cerrado hacia adentro, a confirmar"],
   ["tapa_cam", "Anillo tapa · alto de las cámaras",0.030,"m · hermanado con las del toono"],
@@ -470,6 +477,8 @@ const SOLO = {
   apis: ["ap_vueltas", "ap_esp", "ap_alto"],   // sólo con el anillo de listones curvados
   ventanas: ["vt_anc", "vt_ant"],
   domo: ["dom_ang", "dom_frec", "ts_giro", "ts_esp", "ts_rendija"],   // calculo-40: la tapa aislante sólo va con el domo
+  lazada: ["lona_gap", "lona_paso", "lona_dob", "lona_pas", "lona_entra", "lona_cierre_sol"],   // calculo-52: sólo con la lona de una pieza
+  entra: ["lona_entra"],                   // en la simple se calcula (hasta el muro + 5 cm)
   sobre: ["sa_alto", "sa_vent", "sa_desb", "sa_ang", "sa_abre", "sa_abiertas"],
   // calculo-30 (Mauro: «se deshabiliten las opciones de los cálculos que no corresponden»)
   arriba: ["n_partes"],                    // las partes para el transporte son del anillo de ARRIBA
@@ -479,6 +488,7 @@ const SOLO = {
 const usa = (k) => !((SOLO.doble.includes(k) && P.tipo === 2) || (SOLO.simple.includes(k) && P.tipo !== 2)
   || (SOLO.domo.includes(k) && P.tono_tipo === 2) || (SOLO.sobre.includes(k) && P.tono_tipo !== 2)
   || (SOLO.cable.includes(k) && P.s_anillo === 1) || (SOLO.cintas.includes(k) && P.an_tipo !== 2) || (SOLO.colado.includes(k) && P.an_tipo === 2) || (SOLO.piso2.includes(k) && P.piso_tipo === 2) || (SOLO.apis.includes(k) && P.ap_tipo !== 2)
+  || (SOLO.lazada.includes(k) && P.lona_tipo === 2) || (SOLO.entra.includes(k) && P.tipo === 2)
   || (SOLO.ventanas.includes(k) && !(P.n_vt > 0))
   || (SOLO.arriba.includes(k) && P.tipo === 2 && P.s_anillo !== 1)
   || (SOLO.puertas.includes(k) && !(P.n_ab > 0))
@@ -889,18 +899,26 @@ function pintarPiezas() {
     (en un cono, las tiras rectas se superponen): se cuentan en tiras, no en superficie.`, [
     ["", "Superficie del techo, del toono al alero", "π (Rp + r toono) × largo", m2(C.area_techo), "d"],
   ]);
-  else h += tarjeta("La lona del techo, cortada plana",
-    `Una pieza plana con el agujero del toono, cortada en un radio. Se cierra en cono acordonando
-    en zigzag —como una zapatilla— las anillas de una banda termosoldada que baja sobre la línea
-    de una percha con las del borde cortado. <b>La pieza es el círculo entero</b>: la lengüeta que
-    queda lleva todo el sobrante del cono, sin recortar.`, [
-    ["", "Radio exterior de la pieza", "(Rp + c) ÷ cos + bajada", m(C.lona_r_ext), "d"],
+  else { const Z = C.lona, cmz = (v) => (Math.round(v * 1000) / 10).toString().replace(".", ",") + " cm";
+    h += tarjeta("La lona del techo, lazada",
+    `Una pieza plana con el agujero del toono: el círculo entero, cortado en un radio (<b>A</b>). Se cierra
+    lazando dos <b>bandas de ojales</b> hechas aparte: se dobla ${cmz(Z.dob)} (doble espesor), se remachan los
+    ojales y se termosueldan con ${cmz(Z.sol)} a la lona. <b>B</b> no es un radio: es una paralela al radio de
+    cierre, a ${cmz(Z.gap)}. La lengüeta va pegada debajo. El cono termina en la cinta del alero; la
+    <b>banda de cierre</b> es otra pieza, que se suelda con el cono ya cerrado, da toda la vuelta y lleva la soga
+    que se ata a la estructura${simple ? "; en la simple baja también el aislante y entra hasta el muro" : ""}.
+    El plano para el taller está en Materiales → la lona → «Plano 2D».`, [
+    ["", "Radio de la pieza (fin del cono)", "(Rp + c) ÷ cos", m(C.lona_r_ext), "d"],
     ["", "Radio del agujero", "(r toono − 0,05) ÷ cos", m(C.lona_r_int), "d"],
-    ["", "Ángulo del cono cerrado", "360° × cos(ángulo)", C.lona_ang_cono.toFixed(1).replace(".", ",") + "°", "d"],
-    ["", "La lengüeta", "360° − el cono", C.lengueta_ang.toFixed(1).replace(".", ",") + "°", "d"],
-    ["", "La lengüeta, medida en el borde", "2π × radio × (1 − cos)", m(C.sobrante_cono), "d"],
-    ["", "Superficie de la pieza", "", m2(C.lona_area), "d"],
-  ]);
+    ["", "Ángulo del cono cerrado / lengüeta", "360° × cos(ángulo)", C.lona_ang_cono.toFixed(1).replace(".", ",") + "° / " + C.lengueta_ang.toFixed(1).replace(".", ",") + "°", "d"],
+    ["", "Cuerda del radio de cierre (borde / agujero)", "desde la punta de A", m(Z.cuerda) + " / " + m(Z.cuerdaInt), "d"],
+    ["", "Línea de B, desde el radio de cierre", "paralela, hacia la pieza", cmz(Z.gap), "d"],
+    ["", "Bandas de ojales: 2, se cortan de", "2 × doblez + soldadura", `${cmz(Z.banda.corte)} × ${m(Z.banda.largo)}`, "d"],
+    ["", "Ojales por banda", `cada ≈ ${cmz(Z.paso)}`, un(Z.n_ojales), "d"],
+    ["", "Banda de cierre: ancho de corte", `${cmz(Z.sol)} + baja ${cmz(Z.bajada)} + entra ${cmz(Z.entra)} + ${cmz(Z.pas)} + ${cmz(Z.sol)}`, cmz(Z.ancho), "d"],
+    ["", "Banda de cierre: largo", "la vuelta + lo que se pisa", m(Z.largo), "d"],
+    ["", "Superficie de lona (cono + bandas)", "", m2(C.lona_area), "d"],
+  ]); }
 
   h += `<h2 style="margin:1.2rem 0 .5rem">El remate del toono</h2>`;
   if (sobre) {
@@ -1466,6 +1484,7 @@ const leer3d = (k, d) => { try { const v = localStorage.getItem("cy-calc3d-2:" +
 const guardar3d = (k, v) => { try { localStorage.setItem("cy-calc3d-2:" + k, v ? "1" : "0"); } catch {} };
 for (const [k] of PARTES3D) visibles3d[k] = leer3d("parte:" + k, true);
 const casilla3d = ([k, t]) => `<label data-casilla="${k}"><input type="checkbox" data-parte="${k}" ${visibles3d[k] ? "checked" : ""}> ${t}</label>`;
+// calculo-52 (29-nov-2026): la lona LAZADA (geo-20): sus campos (`lona_gap`…`lona_bob`, sólo con la lona de una pieza; `lona_entra` sólo en la doble) y su tarjeta; sale `lona_baja`.
 // calculo-51 (Mauro, 29-nov: «pasá el desborde de la simple a 20 cm»): `desb_s` arranca en 0,20 (también la simple de 6 m).
 // calculo-50 (Mauro, 28-nov: «el cuarto de domo es una de las opciones… el sobrealto es otra, lo reemplaza»): en «Partes» van
 // sólo las partes que tiene ESTE modelo (con sobrealto no aparece el domo, ni al revés).

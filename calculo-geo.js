@@ -1,5 +1,10 @@
 // calculo-geo.js — la geometría de la yurta, sin navegador y sin Firebase.
-// Sello: geo-19 (29-nov-2026): en la simple el desborde pasa a 20 cm (Mauro, 29-nov: «sí, pasá el desborde de la simple a
+// Sello: geo-20 (29-nov-2026): LA LONA DEL TECHO LAZADA (`lonaLazada`, discutida con Mauro sobre el plano): el cono termina en
+// la cinta del alero; dos bandas de ojales hechas aparte (doblez remachado + 5 cm de termosoldado) sobre A (el corte) y B
+// (paralela al radio de cierre); la banda de cierre aparte, de toda la vuelta, que baja la madera (y el aislante en la
+// simple) y entra hacia el centro con la soga en el dobladillo. La lona en m² suma las bandas; ojales, cordón y soga en
+// los herrajes. `lona_baja` ya no existe (lo que baja es la banda de cierre).
+// geo-19 (29-nov-2026): en la simple el desborde pasa a 20 cm (Mauro, 29-nov: «sí, pasá el desborde de la simple a
 // 20 cm»; con 50 es demasiado y con 10 la banda de cierre de la lona no alcanza).
 // geo-18 (28-nov-2026): EL ANILLO PERIFÉRICO EN CINTAS ABULONADAS (Mauro, 28-nov: «es un implemento que usaremos
 // para todos los desarrollos y sustituiría el cable en la yurta simple»). `an_tipo` 2 (desde hoy el de arranque): en vez
@@ -94,7 +99,7 @@
 // TODO lo que se elige por diseño es un campo de la página: si cambia una
 // medida, cambian los números y el dibujo.
 
-export const SELLO_GEO = "geo-19";
+export const SELLO_GEO = "geo-20";
 
 // geo-18: ¿lleva anillo periférico arriba? El doble techo siempre; la simple, en cintas o con el colado (si no, cable).
 export const conAnilloDe = (P) => P.tipo !== 2 || P.s_anillo === 1 || P.an_tipo === 2;
@@ -264,6 +269,7 @@ export const NOMBRES_MAT = {
   tornillos_690: "Tornillos 6 × 90",
   anillo_cintas: "Anillo periférico: cintas abulonadas al trei", anillo_listones: "Listones para las cintas del anillo",
   bulones_anillo: "Bulones del anillo (zócalo + trei + cintas)",
+  ojales_lona: "Ojales de la lona (bandas A y B, remachados)", cordon_lona: "Cordón del lazado de la lona", soga_lona: "Soga de la banda de cierre de la lona",
   u: { u: "u", pz: "piezas", capas: "capas", vueltas: "vueltas", placas: "placas", m: "m", m2: "m²", m3: "m³" },
   palabras: { cu: "c/u", total: "en total", abren: "se abren", compra: "se compran hechas", aprox: "≈" },
 };
@@ -350,7 +356,7 @@ export function materiales(P, C) {
     add("toono", "policarbonato", 2 * Math.PI * Rd * Rd * (1 - Math.cos(phi)), "m2", { aprox: true });
   }
   // LAS TELAS Y LAS CAPAS
-  add("telas", "lona_techo", C.lona_area, "m2");
+  add("telas", "lona_techo", C.lona_area, "m2", C.lona ? { txt: N_LONA(C.lona) } : {});
   add("telas", "tela_muro", 2 * Math.PI * C.R * (P.alto + C.alto_piso + 0.1), "m2");
   for (const k of ["algodon", "freno"]) add("telas", k, C.area_techo + C.area_muro, "m2");
   add("telas", "aislacion_techo", C.area_techo, "m2", { esp: [Math.round((simple ? (P.s_ais ?? 0.04) : C.H) * 1000)] });
@@ -363,6 +369,11 @@ export function materiales(P, C) {
   if (conAnillo && C.an.on) add("herrajes", "bulones_anillo", C.n_pts, "u", { txt: despieceAnillo(P, C).bulon.nombre });
   else if (conAnillo) add("herrajes", "tornillos_690", C.n_pts, "u");
   if (sobre) { add("herrajes", "bisagras", 2 * C.sobrealto.n_abiertas, "u"); add("herrajes", "compases", C.sobrealto.n_abiertas, "u"); }
+  if (C.lona) {                                                // geo-20: el lazado y la banda de cierre de la lona de una pieza
+    add("herrajes", "ojales_lona", 2 * C.lona.n_ojales, "u");
+    add("herrajes", "cordon_lona", C.lona.cordon, "m", { aprox: true });
+    add("herrajes", "soga_lona", C.lona.soga, "m", { aprox: true });
+  }
   return L;
 }
 
@@ -495,11 +506,14 @@ export function calc(P) {
   //    TODO el resto del círculo (geo-4, Mauro: «deja el total del material para
   //    la lengüeta»): la pieza es el círculo entero, sin recorte. Pasa la cinta del alero (c) y baja `lona_baja` para el
   //    urlete con el cordón que la cierra debajo del alero y la tensa.
-  const lona_r_ext = (Rp + c) / cos + (P.lona_baja || 0);
+  //    geo-20 (29-nov-2026): el cono TERMINA en la cinta del alero (ya no baja: lo que baja es la banda de cierre).
+  const lona_r_ext = (Rp + c) / cos;
   const lona_r_int = Math.max(0, P.r_toono - 0.05) / cos;
   const lona_ang_cono = 360 * cos;
   const lona_ang = 360;
-  const lona_area = Math.PI * (lona_r_ext ** 2 - lona_r_int ** 2);
+  const lona_disco = Math.PI * (lona_r_ext ** 2 - lona_r_int ** 2);
+  const lona = P.lona_tipo === 2 ? null : lonaLazada(P, { cos, R, Rp, c, simple: P.tipo === 2, rExt: lona_r_ext, rInt: lona_r_int, cono: lona_ang_cono });
+  const lona_area = lona_disco + (lona ? lona.area : 0);
 
   return { R, A, H, c, Rint, Rext, r_trei, r_trei_int, r_int_lito,
     h0, tri_base: A - c, tri_ap, tri_tr, cinta_max, barrido,
@@ -521,7 +535,7 @@ export function calc(P) {
     desb_e, slant, area_techo: Math.PI * (Rp + P.r_toono) * slant,
     area_muro: 2 * Math.PI * R * P.alto,
     mon, n_mon: mon.n_mon, n_mon_ab: mon.de_ab, n_mon_sueltos: mon.sueltos.length, mon_max_sep: mon.max_sep,
-    lona_r_ext, lona_r_int, lona_ang_cono, lona_ang, lona_area,
+    lona_r_ext, lona_r_int, lona_ang_cono, lona_ang, lona_area, lona_disco, lona,
     sobrante_cono: 2 * Math.PI * lona_r_ext * (1 - cos),       // la lengüeta, medida en el borde
     lengueta_ang: 360 - lona_ang_cono,
     mon_ancho: A + 2 * P.e_trei,
@@ -739,6 +753,43 @@ export function corte(P, C, ancho = 680) {
 }
 
 
+// ── LA LONA DEL TECHO LAZADA (geo-20, 29-nov-2026, Mauro, discutido sobre el plano «Lona del techo lazada») ──
+// La pieza del cono es el círculo entero (la lengüeta, pegada debajo); se cierra lazando DOS BANDAS DE OJALES:
+//   · A es el propio radio del corte; B es una PARALELA al radio de cierre (donde cae A al cerrar), no un radio: así,
+//     cerradas, quedan paralelas, con los ojales a `lona_gap` (20 cm). «Desde la punta de A en el borde se mide la
+//     cuerda»: ahí pasa el radio de cierre.
+//   · Las bandas se cortan aparte (Mauro: «conviene cortar bandas… para usar la máquina remachadora»): se dobla
+//     `lona_dob` (5 cm) para tener doble espesor, se remachan los ojales (cada `lona_paso`, 35 cm) y quedan `lona_sol`
+//     (5 cm) para termosoldarla a la lona en el piso. En A el doblez sale afuera del corte; en B mira hacia A.
+//   · El cono termina en la cinta del alero. La BANDA DE CIERRE es otra pieza plana (recta: no se suelda con el cono en
+//     plano, sino ya cerrado): se suelda 5 cm por debajo del borde, baja el alto de la madera, entra hacia el centro y
+//     termina en un dobladillo (pasante de 5 cm + 5 de soldadura) con la soga. Da TODA la vuelta y se superpone en el
+//     lazado (`lona_cierre_sol`); la soga sale por los dos extremos y se ata a la estructura, tensando y cerrando el anillo.
+//   · En la simple la lona va sobre el aislante: la banda baja además su espesor comprimido (s_ais × 3/4) y entra hasta
+//     tocar el muro y 5 cm más, para apretar (Mauro: «tiene que llegar hasta el muro y apretarse»).
+//   · Los paños: tiras de la bobina (`lona_bob`), solapadas `lona_sol`; en cada costura va encima el más cercano al centro.
+export function lonaLazada(P, k) {
+  const v = (x, d) => (Number.isFinite(P[x]) ? P[x] : d);
+  const sol = v("lona_sol", 0.05), gap = v("lona_gap", 0.20), dob = v("lona_dob", 0.05), paso = v("lona_paso", 0.35);
+  const pas = v("lona_pas", 0.05), bob = v("lona_bob", 1.42), solC = v("lona_cierre_sol", 0.40);
+  const Re = k.Rp + k.c, hm = (P.p_anc ?? 0.08) / k.cos;                  // el alto de la madera en la punta de la percha, a plomo
+  const aisC = k.simple ? (P.s_ais ?? 0.04) * 0.75 : 0;                     // el aislante comprimido, como en el resto (× 3/4)
+  const bajada = hm + aisC / k.cos, entra = k.simple ? (Re - k.R) + 0.05 : v("lona_entra", 0.10);
+  const ancho = sol + bajada + entra + pas + sol, perim = 2 * Math.PI * Re, largo = perim + solC;
+  const nTiras = Math.max(1, Math.floor(bob / ancho)), trozo = largo / nTiras + sol;
+  const leng = 360 - k.cono, cuerda = 2 * k.rExt * Math.sin(leng / 2 * Math.PI / 180), cuerdaInt = 2 * k.rInt * Math.sin(leng / 2 * Math.PI / 180);
+  const banda = { dob, corte: 2 * dob + sol, ancho: dob + sol, largo: Math.ceil((k.rExt - k.rInt + 0.10) * 100) / 100 };
+  const dB = gap + dob / 2;                                                 // los ojales de B, desde el radio de cierre
+  const s0 = Math.sqrt(Math.max(0, k.rInt ** 2 - dB ** 2)) + 0.06, s1 = Math.sqrt(Math.max(0, k.rExt ** 2 - (gap + dob) ** 2)) - 0.08;
+  const n_ojales = Math.max(2, Math.round((s1 - s0) / paso) + 1);
+  const nB = Math.max(1, Math.floor(bob / banda.corte));
+  return { sol, gap, dob, paso, pas, bob, hm, aisC, bajada, entra, ancho, perim, solape: solC, largo, nTiras, trozo,
+    banda, bandaBobina: Math.ceil(2 / nB) * banda.largo, leng, cuerda, cuerdaInt, dB, s0, s1, n_ojales,
+    cordon: (n_ojales - 1) * 2 * Math.hypot(paso, gap) + 1.5, soga: largo + 2,
+    area: 2 * banda.corte * banda.largo + ancho * largo };
+}
+const N_LONA = (z) => `con 2 bandas de ojales de ${Math.round(z.banda.corte * 100)} cm y la banda de cierre de ${Math.round(z.ancho * 1000) / 10} cm`;
+
 // ── LAS TELAS DESPLEGADAS (geo-17, 27-nov-2026, Mauro: «el techo en un formato de cono… también en formato
 // desplegado en el piso para la confección en el taller, con las medidas»). Cada tela de la lista con su forma
 // PLANA, la que se corta en el taller; la clave es la parte del 3D (`g` de PARTES en calculo-3d.js).
@@ -757,7 +808,7 @@ export function desplegados(P, C) {
   const rect = (g, nombre, alto) => ({ g, nombre, forma: "rect", ancho: 2 * Math.PI * C.R, alto });
   out.lona_techo = sector("lona_techo", P.lona_tipo === 2 ? "Lona del techo, en paños (superficie desarrollada)" : "Lona del techo, pieza plana",
     P.lona_tipo === 2 ? { rInt: C.lona_r_int, rExt: C.lona_r_ext, ang: C.lona_ang_cono, panos: true }
-                      : { rInt: C.lona_r_int, rExt: C.lona_r_ext, ang: C.lona_ang, cono: C.lona_ang_cono });
+                      : { rInt: C.lona_r_int, rExt: C.lona_r_ext, ang: C.lona_ang, cono: C.lona_ang_cono, lazado: C.lona });
   out.lona_techo.arcoExt = out.lona_techo.rExt * out.lona_techo.ang * Math.PI / 180;
   out.tyvek = sector("tyvek", "Tyvek del techo");
   out.algodon_techo = sector("algodon_techo", "Algodón del techo");

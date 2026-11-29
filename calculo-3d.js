@@ -1,4 +1,5 @@
 // calculo-3d.js — el modelo en 3D de la estructura, con las medidas del cálculo.
+// Sello: 3d-27 (29-nov-2026, geo-20): la banda de cierre de la lona lazada baja y entra lo que calcula `C.lona` (alto de la madera, y el aislante en la simple); sale `lona_baja`.
 // Sello: 3d-26 (28-nov-2026, Mauro: «dame una lámina 2D por tamaño»): cada pieza con cotas lleva su ficha `lam` (barra, anillo, placa, triángulo, perfil) para dibujar su lámina 2D (svgLamina, pieza3d.js).
 // Sello: 3d-25 (28-nov-2026, Mauro): `cotasDe(k, P, C)`: una pieza con cotas por CADA TAMAÑO distinto de un material (vigas, tirantes, montantes, tapas…).
 // Sello: 3d-24 (28-nov-2026, Mauro: «arrancá con las cotas en la madera»): `cotaDe(k, P, C)` arma UNA pieza de un material,
@@ -95,7 +96,7 @@
 // de abajo (donde apoyan los tirantes). Todo sale de calc(P): si cambia una
 // medida, cambia el modelo.
 
-export const SELLO_3D = "3d-26";
+export const SELLO_3D = "3d-27";
 import { escuadraSimple, chasis, vanos, sobrealtoPiezas } from "./calculo-geo.js";
 export const THREE_URL = "https://cdn.jsdelivr.net/npm/three@0.160.0/+esm";
 export const ORBIT_URL = "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js/+esm";
@@ -253,7 +254,8 @@ export const CAMPO_PARTES = {
   alt_ab: ["montantes", "trei"], esp_mon: ["montantes", "cabezales", "suelo_ab", "tapas"], tapa_anc: ["tapas"], tapa_esp: ["tapas", "suelo_ab"], anc_ab: ["montantes", "cabezales", "suelo_ab", "tapas", "trei", "zocalos"],
   sep_mon: ["montantes"], umb_esp: ["suelo_ab", "montantes", "tapas"], umb_vuelo: ["suelo_ab"], umb_caida: ["suelo_ab", "montantes", "tapas"],
   umb_tope: ["suelo_ab", "montantes", "tapas"], tope_lat: ["suelo_ab"], mon_nariz: ["montantes", "cabezales", "suelo_ab", "tapas"], tapa_ext_anc: ["tapas"],
-  lona_baja: ["lona_techo"],
+  lona_gap: ["lona_techo"], lona_paso: ["lona_techo"], lona_dob: ["lona_techo"], lona_sol: ["lona_techo"], lona_pas: ["lona_techo"],
+  lona_entra: ["lona_techo"], lona_cierre_sol: ["lona_techo"], lona_bob: ["lona_techo"],
   diente: ["toono"], tapa_cam: ["tapa"], tapa_vuelo: ["tapa", "domo"], tapa_ranura: ["tapa"], dom_ang: ["domo"], dom_frec: ["domo"],
   ts_giro: ["tapa_sol"], ts_esp: ["tapa_sol"], ts_rendija: ["tapa_sol"], lona_tipo: ["lona_techo"],
   // 3d-11: la simple y el sobrealto
@@ -714,8 +716,9 @@ export function piezas3d(P, C) {
   const yLona = simple ? (r) => yS(r) + 0.013 + sAis : (r) => yTopP(r) + 0.003;
   {
     const v = [], r1 = simple ? P.r_toono : Math.max(0.05, P.r_toono - 0.05), rC = rOut + C.c + 0.003;
-    const baja = Math.max(P.anc_per + 0.01, P.lona_baja || 0.1), yBorde = simple ? yLona(rC) : yAl + 0.003;
-    revolver(v, [[r1, yLona(r1)], [rOut, yLona(rOut)], [rC, yBorde], [rC, yBorde - baja], [rC - 0.04, yBorde - baja]]);
+    // 3d-27 (geo-20): la banda de cierre baja lo que calcula la lona lazada y entra hacia el centro (la soga, en el dobladillo)
+    const Z = C.lona, baja = Z ? Z.bajada : Math.max(P.anc_per + 0.01, 0.1), entra = Z ? Z.entra : 0.04, yBorde = simple ? yLona(rC) : yAl + 0.003;
+    revolver(v, [[r1, yLona(r1)], [rOut, yLona(rOut)], [rC, yBorde], [rC, yBorde - baja], [rC - entra, yBorde - baja]]);
     malla("lona_techo", "lona", v);
     // El cierre: la banda con las anillas baja sobre la línea de una percha, y
     // el cordón la cose en zigzag con las del borde de la lona.

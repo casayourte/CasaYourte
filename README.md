@@ -900,6 +900,7 @@ misma tanda.**
   frente el largo (a escala) y la sección a otra escala, con todas sus cotas y cuántas hay; anillos con la planta, los dos Ø y la sección; placas con la planta
   y el espesor; el triángulo y el perfil de cal con sus lados. Se descarga en blanco y negro (SVG), una por una o todas en un archivo (`svgLaminas`).
   Cada pieza con cotas lleva su ficha `lam` (calculo-3d.js). Sin lámina: el marco y el vidrio del sobrealto, el domo y los herrajes (las telas tienen su plano).
+- **La lona del techo lazada (`geo-20`, `3d-27`, `pieza3d-8`, `calculo-52`, `capas-3`, `propuesta-11`, 29-nov-2026, discutida con Mauro sobre el plano «Lona del techo lazada»)**: `lonaLazada(P, k)` en `calculo-geo.js`. El cono termina en la cinta del alero (sale `lona_baja`). Se laza con dos **bandas de ojales** hechas aparte (se cortan de 2 × doblez + 5 cm, se doblan, se remachan los ojales cada 35 cm y se termosueldan): A es el propio corte y B una paralela al radio de cierre, a 20 cm, que se traza desde la cuerda medida en la punta de A. La **banda de cierre** es otra pieza recta que se suelda con el cono cerrado 5 cm bajo el borde, baja el alto de la madera (la percha a plomo; en la simple, también el aislante comprimido), entra hacia el centro (10 cm; en la simple, hasta el muro + 5 cm) y lleva la soga en el dobladillo; da toda la vuelta y se pisa 40 cm en el lazado. La lona en m² suma las bandas; ojales, cordón y soga van a los herrajes. El plano 2D (Materiales → la lona → «Plano 2D») marca las bandas, los ojales, la cuerda, la línea de la banda de cierre y qué paño va encima en cada costura, y al costado dibuja las dos piezas con cuánto se corta. Campos nuevos: `lona_gap`, `lona_paso`, `lona_dob`, `lona_sol`, `lona_pas`, `lona_entra`, `lona_cierre_sol`, `lona_bob`.
 - **El desborde de la simple, 20 cm (`geo-19`, `calculo-51`, 29-nov-2026, Mauro: «sí, pasá el desborde de la simple a 20 cm»)**: `desb_s` arranca en 0,20. Un cálculo ya guardado conserva el suyo hasta que se cambie el campo.
 - **Las telas en plano 2D para el taller (`pieza3d-5`, `calculo-50`, `presupuestos-13`, 28-nov-2026, Mauro: «lo más importante en
   este momento son las telas en un plano 2D desplegado en el piso para la confección en el taller»)**: el 3D de cada tela abre en
@@ -936,16 +937,16 @@ sirviendo el archivo nuevo o una copia vieja de la caché.
 |---|---|---|
 | `nucleo.js` | `CY.VERSION` | `nucleo-34` |
 | `firebase-init.js` | (en el comentario) | `init-3` |
-| `sw.js` | `VERSION` | `cy-shell-v123` |
+| `sw.js` | `VERSION` | `cy-shell-v124` |
 | `admin.html` | `PANEL` | `admin-20` |
 | `editar.html` | `EDITOR` | `editar-23` |
 | `taller.html` | `SELLO` | `andamio-3` |
-| `calculo.html` | `CY.PANEL` | `calculo-51` |
-| `capas.js` | `SELLO_CAPAS` | `capas-2` |
-| `calculo-geo.js` | `SELLO_GEO` | `geo-19` |
-| `calculo-3d.js` | `SELLO_3D` | `3d-26` |
-| `pieza3d.js` | `SELLO_PIEZA3D` | `pieza3d-7` |
-| `propuesta.html` | (en el comentario) | `propuesta-10` |
+| `calculo.html` | `CY.PANEL` | `calculo-52` |
+| `capas.js` | `SELLO_CAPAS` | `capas-3` |
+| `calculo-geo.js` | `SELLO_GEO` | `geo-20` |
+| `calculo-3d.js` | `SELLO_3D` | `3d-27` |
+| `pieza3d.js` | `SELLO_PIEZA3D` | `pieza3d-8` |
+| `propuesta.html` | (en el comentario) | `propuesta-11` |
 | `consultas.html` | `CY.PANEL` | `consultas-4` |
 | `consultas-ia.js` | `VERSION_CONSULTAS_IA` | `consultas-ia-2` |
 | `presupuestos.html` | `CY.PANEL` | `presupuestos-13` |

@@ -1,5 +1,6 @@
 // capas.js — las capas del muro y del techo, y los criterios que las deciden.
-// Sello: capas-2 (26-nov-2026: la tapa aislante sólo con el domo; la lona en paños, sin cordón)
+// Sello: capas-3 (29-nov-2026: la lona de una pieza, lazada: bandas de ojales y banda de cierre)
+// capas-2 (26-nov-2026: la tapa aislante sólo con el domo; la lona en paños, sin cordón)
 // capas-1 (25-nov-2026)
 //
 // Mauro, 25-nov-2026: «dejemos un registro de estos conceptos y criterios,
@@ -13,7 +14,7 @@
 //
 // Sin DOM y sin Firebase: lo revisa `node pruebas-calculo.mjs`.
 
-export const SELLO_CAPAS = "capas-2";
+export const SELLO_CAPAS = "capas-3";
 
 // De ADENTRO hacia AFUERA, en el muro y en el techo.
 export const CAPAS = [
@@ -31,6 +32,8 @@ export const CAPAS = [
 
 // Las decisiones, cada una con su porqué. La más nueva, arriba.
 export const CRITERIOS = [
+  { fecha: "29-nov-2026", titulo: "La lona de una pieza se laza con dos bandas de ojales y termina en una banda de cierre",
+    texto: "Los paños se sueldan en el piso (en cada costura va encima el más cercano al centro, para que el agua pase por arriba del solape) y se corta el círculo entero: la lengüeta va pegada debajo. Las bandas de ojales se cortan aparte, se doblan para tener doble espesor, se remachan con la máquina y se termosueldan con 5 cm: una sobre el corte (A) y otra sobre una paralela al radio de cierre (B), para que cerradas queden paralelas a 20 cm. El cono termina en la cinta del alero; la banda de cierre es otra pieza, recta, que se suelda con el cono ya cerrado 5 cm por debajo del borde, baja el alto de la madera, entra hacia el centro y lleva la soga en un dobladillo; da toda la vuelta y se pisa en el lazado, y la soga sale por los dos extremos y se ata a la estructura. En la simple la lona va sobre el aislante: la banda baja además su espesor comprimido y entra hasta el muro y 5 cm más, para apretar. Con la lona en paños sueltos, sin soldar, nada de esto: ver el criterio del 26-nov." },
   { fecha: "26-nov-2026", titulo: "Con el sobrealto no va la tapa aislante del toono",
     texto: "La tapa redonda interior (con su bisagra, su soga y su manivela) está para cortar el sol que entra de arriba por el domo. Con el sobrealto las ventanas son laterales y no hay sol cenital: no hace falta. Cada vez que la propuesta lleve sobrealto, la tapa sale (Cálculos la apaga sola)." },
   { fecha: "26-nov-2026", titulo: "La lona en paños no lleva el cierre de zapatilla",

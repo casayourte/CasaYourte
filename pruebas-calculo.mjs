@@ -213,9 +213,9 @@ ok("3D: todo arranca prendido en la página, capas incluidas (calculo-41)", /vis
 ok("3D: en la propuesta, «Terminada» prende todas las capas (propuesta-8)", /terminada: \(\) => true/.test(readFileSync(new URL("./propuesta.html", import.meta.url), "utf8")));
 // ── la lona plana ──
 ok("lona plana: el cono cerrado ocupa 360° × cos 30° = 311,8°", cerca(C.lona_ang_cono, 311.77, 0.01));
-ok("lona plana: radio exterior (Rp + c)/cos + bajada = 4,742", cerca(C.lona_r_ext, (4.0 + 0.02) / Math.cos(Math.PI / 6) + 0.1, 1e-6), C.lona_r_ext);
+ok("lona plana: el cono termina en la cinta del alero, (Rp + c)/cos = 4,642 (geo-20: lo que baja es la banda de cierre)", cerca(C.lona_r_ext, (4.0 + 0.02) / Math.cos(Math.PI / 6), 1e-6), C.lona_r_ext);
 ok("lona plana: la pieza es el círculo entero, la lengüeta lleva todo el sobrante", C.lona_ang === 360 && cerca(C.lengueta_ang, 48.23, 0.01) && cerca(C.sobrante_cono, 2 * Math.PI * C.lona_r_ext * (1 - Math.cos(Math.PI / 6)), 1e-9));
-ok("lona plana: la superficie es la del anillo plano entero", cerca(C.lona_area, Math.PI * (C.lona_r_ext ** 2 - C.lona_r_int ** 2), 1e-9));
+ok("lona plana: la superficie es el anillo plano entero más las bandas", cerca(C.lona_disco, Math.PI * (C.lona_r_ext ** 2 - C.lona_r_int ** 2), 1e-9) && cerca(C.lona_area, C.lona_disco + C.lona.area, 1e-9));
 // ── el toono por anillos (3d-6) ──
 ok("geodésica 3V: 30·9 + 2 caras... 20 × 9 = 180 caras y 270 aristas", (() => { const g = geodesica(3); return g.caras.length === 180 && g.aristas.length === 270; })());
 ok("geodésica: todos los puntos en la esfera de radio 1", geodesica(4).aristas.flat().every(p => cerca(Math.hypot(...p), 1, 1e-9)));
@@ -703,6 +703,36 @@ ok("calculo-48: la pestaña Materiales con la lista de la variante y el 3D de ca
   const imp = svgTela(D.lona_techo, { ancho: 1.42, imprimir: true });
   ok("el plano para imprimir: blanco y negro, sin colores de la página", /#ffffff/.test(imp) && !/var\(--/.test(imp));
   ok("una tela abre primero en su plano 2D", (() => { const f = fichaPieza({ ...P }, "lona_techo"); return f.ok && f.telas.length === 1; })());
+}
+
+
+// ── geo-20 / pieza3d-8 / calculo-52 / capas-3 (29-nov-2026, Mauro): la lona del techo LAZADA ──
+{
+  const { calc: cg, lonaLazada, desplegados, materiales, SELLO_GEO } = await import("./calculo-geo.js");
+  const { svgTela, SELLO_PIEZA3D } = await import("./pieza3d.js");
+  const { SELLO_CAPAS, CRITERIOS } = await import("./capas.js");
+  console.log("geo-20 · la lona lazada");
+  ok("geo-20: los sellos subieron", Number(SELLO_GEO.split("-")[1]) >= 20 && Number(SELLO_PIEZA3D.split("-")[1]) >= 8 && SELLO_CAPAS === "capas-3");
+  const Q = { ...P, D: 7, ang: 30, desb: 0.5, r_toono: 1, p_anc: 0.08 }, Cq = cg(Q), Z = Cq.lona, cos = Math.cos(Math.PI / 6);
+  ok("el cono llega a la cinta del alero", cerca(Cq.lona_r_ext, (3.5 + 0.5 + Cq.c) / cos, 1e-9));
+  ok("la banda de ojales se corta de 2 × doblez + soldadura (15 cm) y queda de 10", cerca(Z.banda.corte, 0.15, 1e-9) && cerca(Z.banda.ancho, 0.10, 1e-9));
+  ok("doble: la banda de cierre baja la madera a plomo y entra 10 cm", cerca(Z.bajada, 0.08 / cos, 1e-9) && cerca(Z.entra, 0.10, 1e-9)
+    && cerca(Z.ancho, 0.05 + 0.08 / cos + 0.10 + 0.05 + 0.05, 1e-9));
+  ok("la banda de cierre da toda la vuelta y se pisa 40 cm en el lazado", cerca(Z.largo, 2 * Math.PI * (Cq.Rp + Cq.c) + 0.40, 1e-9));
+  ok("la cuerda del radio de cierre: 2 R sen(lengüeta/2)", cerca(Z.cuerda, 2 * Cq.lona_r_ext * Math.sin(Cq.lengueta_ang / 2 * Math.PI / 180), 1e-9));
+  ok("ojales cada ≈ 35 cm, los mismos en A y en B", Z.n_ojales >= 8 && Math.abs((Z.s1 - Z.s0) / (Z.n_ojales - 1) - 0.35) < 0.05);
+  const Qs = { ...Q, tipo: 2, desb_s: 0.20, s_ais: 0.04 }, Zs = cg(Qs).lona, Cs = cg(Qs);
+  ok("simple: baja además el aislante comprimido (× 3/4) y entra hasta el muro + 5 cm", cerca(Zs.bajada, 0.08 / cos + 0.03 / cos, 1e-9) && cerca(Zs.entra, Cs.Rp + Cs.c - Cs.R + 0.05, 1e-9));
+  ok("en paños no hay lazado", cg({ ...Q, lona_tipo: 2 }).lona === null);
+  const L = materiales(Q, Cq), k = (x) => L.find((e) => e.k === x);
+  ok("los herrajes: ojales de las dos bandas, cordón y soga", k("ojales_lona").n === 2 * Z.n_ojales && cerca(k("soga_lona").n, Z.largo + 2, 1e-9) && k("cordon_lona").n > 5);
+  ok("en paños, sin ojales ni soga", !materiales({ ...Q, lona_tipo: 2 }, cg({ ...Q, lona_tipo: 2 })).some((e) => /lona$/.test(e.k) && e.g === "herrajes"));
+  const d = desplegados(Q, Cq).lona_techo, sv = svgTela(d, { ancho: 1.42, solape: 0.05 });
+  ok("el plano lleva las bandas al costado, la línea de la banda de cierre y quién va encima", d.lazado === Z && /Bandas de ojales/.test(sv) && /Banda de cierre/.test(sv) && /encima/.test(sv) && /cuerda/.test(sv) && /ancha/.test(sv));
+  ok("en blanco y negro también", /Bandas de ojales/.test(svgTela(d, { imprimir: true })));
+  const html = readFileSync(new URL("./calculo.html", import.meta.url), "utf8");
+  ok("calculo.html: los campos de la lona lazada y sin lona_baja", /\["lona_gap"/.test(html) && /\["lona_cierre_sol"/.test(html) && !/\["lona_baja"/.test(html) && /lazada: \["lona_gap"/.test(html));
+  ok("capas: el criterio de la lona lazada, arriba", CRITERIOS[0].fecha === "29-nov-2026" && /bandas de ojales/.test(CRITERIOS[0].titulo));
 }
 
 console.log(`\n${bien} bien, ${mal} mal`);
