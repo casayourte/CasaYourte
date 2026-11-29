@@ -266,8 +266,8 @@ ok("calculo.html ya no pide el cable (el doble techo no lo lleva)", !/faltan los
   const Q = { ...P, tipo: 2 }, Cs = calc(Q), K = piezas3d(Q, Cs), de = (g) => K.piezas.filter(p => p.g === g);
   ok("simple: una percha por punto de arriba del trei (63), con su escuadra", Cs.simple.n_perchas === C.n_pts && Cs.simple.escuadras === 63);
   ok("simple: el paso es el de los bulones, medido en la cabeza", cerca(Cs.simple.paso, 2 * Math.PI * C.r_trei / 63, 1e-9) && Math.abs(Cs.simple.paso - P.bul) < 0.01);
-  ok("simple: el desborde es el suyo (10 cm), y la percha va del toono a la punta", P.desb_s === 0.1 && cerca(Cs.Rp, Cs.R + 0.1, 1e-12)
-    && cerca(Cs.simple.largo, (Cs.R + 0.1 - P.r_toono) / Math.cos(P.ang * Math.PI / 180), 1e-9) && cerca(C.Rp, C.R + P.desb, 1e-12));
+  ok("simple: el desborde es el suyo (20 cm), y la percha va del toono a la punta", P.desb_s === 0.2 && cerca(Cs.Rp, Cs.R + 0.2, 1e-12)
+    && cerca(Cs.simple.largo, (Cs.R + 0.2 - P.r_toono) / Math.cos(P.ang * Math.PI / 180), 1e-9) && cerca(C.Rp, C.R + P.desb, 1e-12));
   ok("3D simple: 63 perchas de la sección de la 2.ª capa; cada una con su escuadra metálica (pata, ala, tornillo 6×40 y bulón)",
     de("perchas").length === 63 && de("escuadras").length === 63 * 4 && de("escuadras").every(p => p.mat === "metal"));
   ok("3D simple: sin primera capa (ni triángulos, ni radiales, ni cal, ni doble cinta, ni anillo tapa, ni tapa aislante)",

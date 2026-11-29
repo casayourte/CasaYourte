@@ -329,7 +329,7 @@ import { CAPAS, CRITERIOS } from "./capas.js";
 import { costoDeMateriales, resumenObra, seguimientoDe, vigente, obraDeVariante, cambiosDeCalculo, cambioEnTexto, pedidoHecho,
          materialesDe, piezasDe, nombreCorto, RUBROS } from "./presupuestos.js";
 
-CY.PANEL = "calculo-50";
+CY.PANEL = "calculo-51";
 CY.alSalir = () => { CY.usuario = null; signOut(auth).then(() => location.replace("./admin.html")); };
 
 // ── El SDK se baja acá, y recién después arranca la pantalla ────────────────
@@ -409,7 +409,7 @@ const CAMPOS = [
   ["·","EL TECHO · SEGUNDA CAPA"],
   ["n_per_r",  "Perchas radiales",                36,    "unidades"],
   ["desb",     "Desborde de la percha",           0.500, "m · doble techo"],
-  ["desb_s",   "Desborde de la percha · simple",  0.100, "m · en la simple es corto"],
+  ["desb_s",   "Desborde de la percha · simple",  0.200, "m · en la simple es corto (20 cm)"],
   ["p_anc",    "Alto de la percha",               0.080, "m"],
   ["p_alt",    "Ancho de la percha",              0.040, "m"],
   ["r_toono",  "Radio exterior del toono",        1.000, "m · Ø 2,00 en Christine"],
@@ -496,7 +496,7 @@ const CASOS = {
   simple:    { ...PORDEF, tipo: 2, tono_tipo: 2 },
   // calculo-27: la simple de 6 m con una puerta y dos ventanas (el modelo de la consulta del 17-nov).
   simple6:   { ...PORDEF, D:6, ais_nom:.120, ais_techo:.120, E:.050, e_mad:.040, e_trei:.020, T:.042, anc_per:.040, tri_anc:.080, tri_esp:.040,
-              alto:2.280, n_per_r:30, desb:.450, desb_s: .100, tipo: 2, tono_tipo: 2, r_toono: .800, sa_alto: .350, n_ab: 1, n_gr: 1, n_vt: 2, piso_tipo: 2, ap_tipo: 2 },
+              alto:2.280, n_per_r:30, desb:.450, desb_s: .200, tipo: 2, tono_tipo: 2, r_toono: .800, sa_alto: .350, n_ab: 1, n_gr: 1, n_vt: 2, piso_tipo: 2, ap_tipo: 2 },
   g6:        {D:6, ais_nom:.120, ais_techo:.120, E:.050, e_mad:.040, e_trei:.020, T:.042, anc_per:.040, tri_anc:.080, tri_esp:.040,
               alto:2.280, n_per_r:30, desb:.450, r_toono:.900},
 };
@@ -1466,6 +1466,7 @@ const leer3d = (k, d) => { try { const v = localStorage.getItem("cy-calc3d-2:" +
 const guardar3d = (k, v) => { try { localStorage.setItem("cy-calc3d-2:" + k, v ? "1" : "0"); } catch {} };
 for (const [k] of PARTES3D) visibles3d[k] = leer3d("parte:" + k, true);
 const casilla3d = ([k, t]) => `<label data-casilla="${k}"><input type="checkbox" data-parte="${k}" ${visibles3d[k] ? "checked" : ""}> ${t}</label>`;
+// calculo-51 (Mauro, 29-nov: «pasá el desborde de la simple a 20 cm»): `desb_s` arranca en 0,20 (también la simple de 6 m).
 // calculo-50 (Mauro, 28-nov: «el cuarto de domo es una de las opciones… el sobrealto es otra, lo reemplaza»): en «Partes» van
 // sólo las partes que tiene ESTE modelo (con sobrealto no aparece el domo, ni al revés).
 let partesHay = "";

@@ -900,6 +900,7 @@ misma tanda.**
   frente el largo (a escala) y la sección a otra escala, con todas sus cotas y cuántas hay; anillos con la planta, los dos Ø y la sección; placas con la planta
   y el espesor; el triángulo y el perfil de cal con sus lados. Se descarga en blanco y negro (SVG), una por una o todas en un archivo (`svgLaminas`).
   Cada pieza con cotas lleva su ficha `lam` (calculo-3d.js). Sin lámina: el marco y el vidrio del sobrealto, el domo y los herrajes (las telas tienen su plano).
+- **El desborde de la simple, 20 cm (`geo-19`, `calculo-51`, 29-nov-2026, Mauro: «sí, pasá el desborde de la simple a 20 cm»)**: `desb_s` arranca en 0,20. Un cálculo ya guardado conserva el suyo hasta que se cambie el campo.
 - **Las telas en plano 2D para el taller (`pieza3d-5`, `calculo-50`, `presupuestos-13`, 28-nov-2026, Mauro: «lo más importante en
   este momento son las telas en un plano 2D desplegado en el piso para la confección en el taller»)**: el 3D de cada tela abre en
   «Plano 2D para el taller» (`svgTela`, sin navegador): la forma que se corta —la lona de una pieza, el círculo con el corte y la
@@ -935,13 +936,13 @@ sirviendo el archivo nuevo o una copia vieja de la caché.
 |---|---|---|
 | `nucleo.js` | `CY.VERSION` | `nucleo-34` |
 | `firebase-init.js` | (en el comentario) | `init-3` |
-| `sw.js` | `VERSION` | `cy-shell-v120` |
+| `sw.js` | `VERSION` | `cy-shell-v123` |
 | `admin.html` | `PANEL` | `admin-20` |
 | `editar.html` | `EDITOR` | `editar-23` |
 | `taller.html` | `SELLO` | `andamio-3` |
-| `calculo.html` | `CY.PANEL` | `calculo-50` |
+| `calculo.html` | `CY.PANEL` | `calculo-51` |
 | `capas.js` | `SELLO_CAPAS` | `capas-2` |
-| `calculo-geo.js` | `SELLO_GEO` | `geo-18` |
+| `calculo-geo.js` | `SELLO_GEO` | `geo-19` |
 | `calculo-3d.js` | `SELLO_3D` | `3d-26` |
 | `pieza3d.js` | `SELLO_PIEZA3D` | `pieza3d-7` |
 | `propuesta.html` | (en el comentario) | `propuesta-10` |

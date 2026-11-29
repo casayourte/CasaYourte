@@ -1,5 +1,7 @@
 // calculo-geo.js — la geometría de la yurta, sin navegador y sin Firebase.
-// Sello: geo-18 (28-nov-2026): EL ANILLO PERIFÉRICO EN CINTAS ABULONADAS (Mauro, 28-nov: «es un implemento que usaremos
+// Sello: geo-19 (29-nov-2026): en la simple el desborde pasa a 20 cm (Mauro, 29-nov: «sí, pasá el desborde de la simple a
+// 20 cm»; con 50 es demasiado y con 10 la banda de cierre de la lona no alcanza).
+// geo-18 (28-nov-2026): EL ANILLO PERIFÉRICO EN CINTAS ABULONADAS (Mauro, 28-nov: «es un implemento que usaremos
 // para todos los desarrollos y sustituiría el cable en la yurta simple»). `an_tipo` 2 (desde hoy el de arranque): en vez
 // del sándwich colado, VUELTAS de listón (40 × 10) alrededor de la cara de afuera del trei, en su parte alta, SIN colar
 // (la yurta se desarma), abulonadas en cada cruce de arriba del trei con un bulón que hace sándwich: zócalo superior +
@@ -92,7 +94,7 @@
 // TODO lo que se elige por diseño es un campo de la página: si cambia una
 // medida, cambian los números y el dibujo.
 
-export const SELLO_GEO = "geo-18";
+export const SELLO_GEO = "geo-19";
 
 // geo-18: ¿lleva anillo periférico arriba? El doble techo siempre; la simple, en cintas o con el colado (si no, cable).
 export const conAnilloDe = (P) => P.tipo !== 2 || P.s_anillo === 1 || P.an_tipo === 2;
@@ -429,7 +431,7 @@ export function calc(P) {
   const r_trei_med = r_trei - P.e_trei;
   const alfa = 2 * Math.asin(Math.min(1, P.bul / (2 * r_trei_med)));
   const n_pts = Math.round(2 * Math.PI / alfa);  // puntos de abajo (y de arriba) del trei
-  const desb_e = P.tipo === 2 ? (P.desb_s ?? 0.10) : P.desb;   // geo-12: la simple tiene el suyo
+  const desb_e = P.tipo === 2 ? (P.desb_s ?? 0.20) : P.desb;   // geo-12: la simple tiene el suyo
   const Rp = R + desb_e;
 
   // ── PRIMERA capa · los triángulos (ver el comentario largo en la versión
