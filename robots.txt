@@ -12,6 +12,11 @@ User-agent: *
 Allow: /$
 Allow: /index.html
 Allow: /album.html
+# Una página por oferta (ofertas-1, 3-dic-2026): si se suma una, se suma acá y en sitemap.xml.
+Allow: /yurta-habitable.html
+Allow: /planos-yurta-autoconstruccion.html
+Allow: /lonas-para-yurtas.html
+Allow: /montaje-y-formacion-yurtas.html
 Allow: /assets/
 # Los íconos, explícitos: son lo que Google muestra al lado del nombre, y si un
 # día alguien cierra la raíz con un Disallow general, esto no se tiene que ir
