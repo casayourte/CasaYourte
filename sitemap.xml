@@ -2,7 +2,7 @@
 <!--
   CasaYourte · mapa del sitio
 
-  Ocho direcciones: dos páginas por cuatro idiomas (es, fr, en, pt desde el
+  Doce direcciones: dos páginas por cuatro idiomas (es, fr, en, pt desde el
   19-oct-2026). El idioma NO cambia la dirección salvo por ?lang=xx, así que
   sin este archivo el buscador no tiene forma de saber que existe otra
   versión: el botón cambia el texto y la dirección se queda igual.
@@ -12,6 +12,9 @@
   apuntan a la misma dirección de su idioma. Es lo que le dice a
   Google «estas dos son la misma página en dos idiomas» en lugar de
   «estas dos son contenido duplicado».
+
+  Desde el 3-dic-2026 (ofertas-1) suma una página por oferta, sólo en español: yurta-habitable, planos-yurta-autoconstruccion,
+  lonas-para-yurtas y montaje-y-formacion-yurtas.
 
   Las fechas se ponen a mano. Cuando cambie algo de fondo, se actualizan;
   mentir acá —poner la fecha de hoy en cada visita— hace que el buscador
@@ -154,6 +157,42 @@
     <lastmod>2026-10-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://casayourte.com/yurta-habitable.html</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://casayourte.com/yurta-habitable.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://casayourte.com/yurta-habitable.html"/>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://casayourte.com/planos-yurta-autoconstruccion.html</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://casayourte.com/planos-yurta-autoconstruccion.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://casayourte.com/planos-yurta-autoconstruccion.html"/>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://casayourte.com/lonas-para-yurtas.html</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://casayourte.com/lonas-para-yurtas.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://casayourte.com/lonas-para-yurtas.html"/>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://casayourte.com/montaje-y-formacion-yurtas.html</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://casayourte.com/montaje-y-formacion-yurtas.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://casayourte.com/montaje-y-formacion-yurtas.html"/>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
   </url>
 
 </urlset>

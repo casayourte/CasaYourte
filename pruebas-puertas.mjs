@@ -412,8 +412,10 @@ titulo("QUITAR UN BLOQUE DURA — corrido de verdad");
   ok("los datos estructurados no declaran un Product sin precio (Search Console: problema crítico)",
      !/"@type":\s*"Product"/.test(index) || /"price"/.test(index));
   const mapa = leer("sitemap.xml");
-  ok("sitemap.xml: cada dirección con sus 10 alternas (4 idiomas, 5 países, x-default)",
-     (mapa.match(/<url>/g) || []).length === 8 && (mapa.match(/hreflang=/g) || []).length === 80);
+  // Ocho direcciones con sus 10 alternas (4 idiomas, 5 países, x-default) = 80, y desde ofertas-1 (3-dic-2026) cuatro páginas por oferta,
+  // sólo en español, con 2 alternas cada una (ella misma y x-default) = 8. Las de las ofertas las comprueba pruebas-ofertas.mjs.
+  ok("sitemap.xml: cada dirección con sus 10 alternas (4 idiomas, 5 países, x-default) y cada oferta con las suyas",
+     (mapa.match(/<url>/g) || []).length === 12 && (mapa.match(/hreflang=/g) || []).length === 88);
 }
 
 titulo("consultas-2 · capturas y audios privados");
