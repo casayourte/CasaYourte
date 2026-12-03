@@ -23,6 +23,7 @@ menú ⋮ → *Agregar a la pantalla principal*.
 |---|---|
 | `index.html` | el catálogo. Lee sus textos de `contenido.json` |
 | `album.html` | los álbumes de obra que estén marcados como públicos |
+| `yurta-habitable.html`, `planos-yurta-autoconstruccion.html`, `lonas-para-yurtas.html`, `montaje-y-formacion-yurtas.html` | una página por oferta, para el buscador y para que cada anuncio apunte a la suya (`ofertas-1`, 3-dic-2026): texto fijo y genérico, **sin precios**, sin JavaScript, sólo en español; estilo `ofertas.css`; las enlaza el `<nav class="mapa">` de `index.html`, y están en `sitemap.xml` y `robots.txt`. Su banco es `pruebas-ofertas.mjs`. Las versiones en francés, inglés y portugués, pendientes |
 
 **Páginas de administración** — todas piden cuenta
 
@@ -913,6 +914,7 @@ node pruebas-modelos.mjs
 node pruebas-calculo.mjs
 node pruebas-consultas.mjs
 node pruebas-presupuestos.mjs
+node pruebas-ofertas.mjs
 ```
 
 Sin npm, sin navegador, sin dependencias: `node` a secas. Son 16 casos sobre el orden y el

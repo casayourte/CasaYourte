@@ -875,3 +875,15 @@ fijar el trei luego de colocar el piso de OSB.» Antes el anillo del piso era el
 6 m» ya viene con `ap_tipo` 2; el resto de los casos, con el sándwich. El radio (bajo el pie del trei) y el ancho de
 la ranura (30 mm) son una elección mía, sin confirmar.
 
+
+
+---
+
+## 3-dic-2026 — una página por oferta (ofertas-1)
+
+Mauro preguntó si lo hecho para el Paseo y Casa Verde estaba hecho en CasaYourte. El sitio ya tenía lo técnico (Search Console verificado, sitemap con los cuatro
+idiomas y `hreflang` por país, datos estructurados, canonical por idioma), pero todo el catálogo vivía en una sola página, así que cada oferta no podía salir en
+su propia búsqueda. Se hicieron cuatro páginas fijas en español, una por línea de las «Cuatro maneras de empezar» (yurta habitable, planos, lonas, montaje y
+formación), sin precios —no hay un precio honesto que declarar, como ya dice la nota de los datos estructurados— y sin JavaScript. Se sacó `hipo.html`, una
+calculadora de hipotenusa suelta que no enlazaba nadie y que `robots.txt` no bloqueaba. `pruebas-puertas.mjs` esperaba ocho direcciones y 80 `hreflang` en el
+sitemap: ahora son doce y 88. Pendiente: las versiones en francés, inglés y portugués (con `hreflang` entre ellas), que el sitio sirve por `?lang=`.

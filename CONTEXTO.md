@@ -50,7 +50,7 @@ Todo en la raíz. Cada archivo con lógica lleva su **sello** (`nucleo-34`, `cal
 | `propuesta.html` (`propuesta-7`) | **Pública, por link** (`?p=<token>`): la propuesta para un cliente con el 3D por componente, resumen de materiales y precio opcional; lee por REST, sin SDK ni sesión; no se indexa ni está en el SHELL |
 | `consultas.html` + `consultas-ia.js` | Consultas de clientes: una por persona, la conversación entera en `mensajes`, adjuntos como **bytes en la base** (900 KB), y leer una captura con IA sin repetir |
 | `presupuestos.html` + `presupuestos.js` | Presupuestos y proveedores: materiales de una obra, un pedido de precio por proveedor con su hilo y sus precios, comparación **por moneda** (UYU y USD nunca se suman). Privado |
-| `diagnostico.html`, `hipo.html` | Pruebas de conexión; una página auxiliar |
+| `diagnostico.html` | Pruebas de conexión (`hipo.html`, una calculadora de hipotenusa suelta y sin relación con el sitio, se sacó el 3-dic-2026) |
 | `sw.js` | Service worker: el panel abre sin señal. **Si cambia algo del SHELL, sube su `VERSION`** |
 | `contenido.json` | El **respaldo** del sitio publicado (~180 textos × 4 idiomas, orden, secciones, reemplazos de imagen) |
 | `assets/` | Imágenes, el video y láminas (no entran a este contexto) |
