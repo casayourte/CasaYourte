@@ -57,6 +57,7 @@ credenciales o saltarse una regla: **parar y preguntarle a Mauro acá**. Ya pas�
 - El agente **escribe** `sitio/taller`, `sitio/publicado` (desde 19-oct), `consultas/` (crear/completar), `avisos/` (sólo crear) y, creando/completando, presupuestos y sus pedidos; **nunca borra**. **Cada cambio deja antes su copia en `_historial/`** (sin copia no escribe; `historial` y `deshacer <id>`).
   **Crear o borrar un álbum o una foto, sólo con `--autorizado "<lo que dijo Mauro>"`.** Una invitación del agente, sólo con autorización.
 - Una colección nueva entra con su regla en la misma tanda; las reglas se editan completas; hay que **publicar `REGLAS.txt`** cuando cambia.
+- **`REGLAS.txt` lleva la sonda** (`match /_reglas/{v}`, desde la v14, 8-dic-2026): la base dice qué versión está publicada y si el agente entra. **Si se cambia el texto de las reglas, se vuelve a sellar** desde `datos` (`node herramientas/sonda-reglas.mjs sellar ../CasaYourte/REGLAS.txt vN`; `revisar` lo comprueba) y, después de publicar, `sonda-reglas.mjs comprobar casayourte --anotar`. Detalle: § 4.10 de `PROTOCOLO-DESARROLLO.md`.
 
 **Sitio y editor**
 - **El taller (`sitio/taller`) es el piloto**: la garantía está en las reglas (`taller` ≠ `contenido`). «Al sitio» desde el chat es `firestore.mjs casayourte copiar sitio taller publicado` (copia entera, no mezcla).
