@@ -209,7 +209,10 @@
 //   cada tamaño distinto, su lámina con el largo y la sección acotados (a escala), para descargar en blanco y negro, una o todas juntas.
 // v125 (13-dic-2026) — presupuestos-14 + presupuestos-js-13 (Mauro: «la interfaz para modificar y cargar estas informaciones…
 //   manualmente»): materiales, obra (con sus enlaces) y pedidos se cargan y corrigen a mano; el aporte de CasaYourte va aparte.
-const VERSION = 'cy-shell-v125';
+// v126 (13-dic-2026) — calculo-53 + carpeta.js (carpeta-1) + init-4 (Mauro: «igual que el presupuesto de Anita» y «la carpeta
+//   del cliente… protegida bajo clave»): la yurta octogonal en Cálculos y la pestaña «Carpeta» (acuerdos, documentos, pagos y
+//   el documento del acuerdo). Entra carpeta.js al SHELL; octogono*.html, octogono.js y cliente.html quedan afuera (como propuesta).
+const VERSION = 'cy-shell-v126';
 
 // v69 · 29-oct-2026 · `nucleo.js` (nucleo-32, general:C7): CY.explicar usa la tabla
 //   común de `errores.js` del panel (datos) y le suma sus dos causas propias.
@@ -346,6 +349,7 @@ const SHELL = [
   './consultas-ia.js',
   './presupuestos.html',
   './presupuestos.js',
+  './carpeta.js',
   './diagnostico.html',
   './assets/lamina-muro.jpg',
   './assets/lamina-triangulo.jpg',

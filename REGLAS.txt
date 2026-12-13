@@ -2,6 +2,20 @@
 // CasaYourte — Reglas de Firestore
 // Se pegan COMPLETAS en la consola. Nunca por fragmentos.
 //
+// 13-dic-2026 · v15. Dos cosas, las dos de Mauro el 13-dic-2026:
+//   1) el AGENTE CREA un proyecto en `calculos/` («Lo creas vos quiere decir vos claude»: el proyecto de la
+//      yurta octogonal). Sólo CREA, con forma fija, `creadoPor: 'Claude'` y `autorizado` (lo que dijo Mauro);
+//      no lee, no lista, no cambia ni borra: los cálculos siguen sellados para él, como las invitaciones.
+//   2) ENTRA `carpetas/{id}`: la carpeta del CLIENTE de un proyecto («un acceso a las conversaciones con el
+//      cliente donde se sistematicen los acuerdos y avances… lo que se le transmitió… un control de pagos…
+//      visibles para el cliente en una sesión que está protegida bajo clave… no pública en Internet»). La
+//      escribe quien tiene 'calculo', y el agente crea o completa (con copia en `_historial`, nunca borra).
+//      El CLIENTE la lee DE A UNA (get, nunca list) con SU cuenta: mail CONFIRMADO (email_verified) y que esté
+//      en `mails` de la carpeta. Todo lo que hay en la carpeta lo ve el cliente: lo interno va en el cálculo.
+//      Cuidado de la nota de 11-sep: «una regla que abre la base a quien tenga tal mail se la abre a quien
+//      consiga registrar ese mail primero»; por eso pide el mail CONFIRMADO (sólo lo confirma quien lo lee)
+//      y abre UNA carpeta, nada más.
+//
 // 28-nov-2026 · `entregas/` suma cuatro campos, todos opcionales (calculo-43, Mauro: «el acceso simplificado
 //   para el cliente… una descripción de las partes y un total… en materiales y mano de obra», y «compartir un
 //   link a otro constructor» para el seguimiento): `tipo` ('cliente' | 'constructor'), `partes` (hasta 12),
@@ -126,7 +140,7 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     // ── SONDA (datos: reglas-sonda.js): dice desde afuera qué versión está publicada y si el agente entra. No hay documentos ni datos.
-    match /_reglas/{v} { allow get: if v == "v14-7261bc5a" || (v == "agente" && request.auth != null && request.auth.uid == "UID-DEL-AGENTE"); }
+    match /_reglas/{v} { allow get: if v == "v15-7a539f9f" || (v == "agente" && request.auth != null && request.auth.uid == "UID-DEL-AGENTE"); }
 
 
     // ---------- quién es quién ----------
@@ -251,6 +265,27 @@ service cloud.firestore {
     // obra. Sólo quien tenga el permiso 'calculo' los ve y los escribe.
     match /calculos/{id} {
       allow read, create, update, delete: if con('calculo');
+      // 13-dic-2026 · el AGENTE sólo CREA (ver la nota de arriba). `currentDocument.exists=false` en la
+      // herramienta; acá, sin `update`, no puede pisar uno que ya existe.
+      allow create: if esAgente()
+        && request.resource.data.keys().hasOnly(['nombre', 'cliente', 'lugar', 'notas', 'datos', 'forma',
+             'creadoPor', 'creadoISO', 'actualizadoISO', 'autorizado'])
+        && request.resource.data.nombre is string && request.resource.data.nombre.size() <= 120
+        && request.resource.data.datos is map
+        && request.resource.data.creadoPor == 'Claude'
+        && request.resource.data.autorizado is string
+        && request.resource.data.autorizado.size() > 0;
+    }
+
+    // ---------- la carpeta del cliente (13-dic-2026) ----------
+    // Ver la nota de arriba. El id es el del cálculo. `mails`: quiénes la pueden abrir, en minúsculas.
+    match /carpetas/{id} {
+      allow read, create, update, delete: if con('calculo');
+      allow create, update: if esAgente();
+      allow get: if request.auth != null
+        && request.auth.token.email_verified == true
+        && resource.data.mails is list
+        && request.auth.token.email.lower() in resource.data.mails;
     }
 
     // ---------- el link para el cliente (17-nov-2026) ----------

@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tu yurta · CasaYourte</title>
-<!-- propuesta-11 (29-nov-2026): los herrajes de la lona lazada (ojales, cordón y soga, geo-20) en los cuatro idiomas.
+<!-- propuesta-12 (13-dic-2026): la yurta OCTOGONAL (`datos.forma: "octogono"`, calculo-53): el 3D, las cifras y los
+     planos los dibuja octogono-cliente.html (octogono.html para el constructor) en un iframe del mismo sitio.
+     propuesta-11 (29-nov-2026): los herrajes de la lona lazada (ojales, cordón y soga, geo-20) en los cuatro idiomas.
      propuesta-10 (28-nov-2026): el anillo periférico en cintas (geo-18) en la lista, en los cuatro idiomas.
      propuesta-9 (28-nov-2026, Mauro): el link del cliente con las PARTES y el total en materiales y mano de obra (la lista
      larga, plegada), y el link de SEGUIMIENTO para otro constructor (tipo «constructor»): piezas con medidas, corte y estado
@@ -327,6 +329,7 @@ async function pintar() {
   const t = T[lang] || T.es;
   marcarIdioma();
   if (!E) { noDisponible(); return; }
+  if (E.datos && E.datos.forma === "octogono") { pintarOct(t); return; }
   const { calc, resumen, materiales, NOMBRES_MAT, renglonMat, corte } = await import("./calculo-geo.js");
   const constructor = E.tipo === "constructor";
   const P = E.datos || {}, C = calc(P), Rs = resumen(P, C);
@@ -416,6 +419,47 @@ async function pintar() {
     <p class="pie">${esc(constructor ? t.seg_pie(fecha) : t.pie(fecha))} · <a href="./">casayourte.com</a></p>`;
   document.title = (E.titulo || "Tu yurta") + " · CasaYourte";
   montar3d(P, C, t);
+}
+
+/* propuesta-12 (13-dic-2026): la yurta OCTOGONAL (calculo-53). Sus medidas no son las de calculo-geo.js: el 3D, las
+   cifras y los planos los dibuja octogono-cliente.html (o, para otro constructor, la hoja técnica octogono.html) en un
+   iframe del mismo sitio, con las medidas del link en el hash; el resto (partes, presupuesto, obra) es el mismo. */
+let OCT_ALTO = false;
+function pintarOct(t) {
+  const constructor = E.tipo === "constructor";
+  const fecha = new Intl.DateTimeFormat(lang, { day: "numeric", month: "long", year: "numeric" }).format(E.vence);
+  const d = {}; for (const [k, v] of Object.entries(E.datos || {})) if (typeof v === "number" && isFinite(v)) d[k] = v;
+  const src = (constructor ? "./octogono.html?v=1" : "./octogono-cliente.html?v=1") + "#embebida=1&d=" + encodeURIComponent(JSON.stringify(d));
+  const plata = (v) => new Intl.NumberFormat(lang, { style: "currency", currency: E.moneda || "USD", maximumFractionDigits: 0 }).format(v);
+  const dg = E.desglose && typeof E.desglose === "object" ? E.desglose : null;
+  const precio = !constructor && typeof E.precio === "number" ? plata(E.precio) : "";
+  const partesE = Array.isArray(E.partes) ? E.partes.filter(x => x && (x.t || x.d)) : [];
+  const parrafos = String(E.descripcion || "").split(/\n\s*\n/).map(p => p.trim()).filter(Boolean).map(p => `<p>${esc(p).replace(/\n/g, "<br>")}</p>`).join("");
+  const lista = (xs) => `<ul>${xs.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
+  $("main").innerHTML = `
+    <span class="eyebrow">${esc(constructor ? t.seg_eyebrow : t.eyebrow)}</span>
+    <h1>${esc(E.titulo || "")}</h1>
+    ${E.para ? `<p class="para">${esc(t.para)} ${esc(E.para)}</p>` : ""}
+    <span class="vence">${esc(t.vence)} ${esc(fecha)}</span>
+    <iframe id="oct" src="${esc(src)}" title="${esc(E.titulo || "")}" style="width:100%;border:0;min-height:46rem;border-radius:6px;margin:1rem 0;display:block;background:#fbf8f3"></iframe>
+    <div class="grid">
+      ${partesE.length || parrafos || precio ? `<div class="caja desc">${partesE.length ? `<h2>${esc(t.partes_t)}</h2>${partesE.map(x => `<h3 class="parte-t">${esc(x.t || "")}</h3><p>${esc(x.d || "")}</p>`).join("")}` : ""}
+        ${parrafos ? `<h2${partesE.length ? ' style="margin-top:1.3rem"' : ""}>${esc(t.descripcion)}</h2>${parrafos}` : ""}</div>` : ""}
+      <div class="caja">${!precio ? "" : `<h2>${esc(dg ? t.presupuesto_t : t.precio)}</h2>${dg ? `
+        <div class="fil"><span class="n">${esc(t.materiales_l)}</span><span class="v">${esc(plata(dg.materiales || 0))}</span></div>
+        <div class="fil"><span class="n">${esc(t.mano_obra)}</span><span class="v">${esc(plata(dg.mano_obra || 0))}</span></div>
+        <div class="fil"><span class="n"><b>${esc(t.total)}</b></span><span class="v precio" style="font-size:1.6rem">${esc(precio)}</span></div>` : `<div class="precio">${esc(precio)}</div>`}`}
+        ${(E.incluye || []).length ? `<h3 style="margin-top:1rem">${esc(t.incluye)}</h3>${lista(E.incluye)}` : ""}
+        ${(E.no_incluye || []).length ? `<h3 style="margin-top:1rem">${esc(t.no_incluye)}</h3>${lista(E.no_incluye)}` : ""}
+        ${constructor && Array.isArray(E.obra) && E.obra.length ? `<h2>${esc(t.obra_t)}</h2><p class="sub" style="margin:-.3rem 0 .6rem">${esc(t.obra_sub)}</p>
+          ${E.obra.map(x => `<div class="fil"><span class="n">${esc(x.n || "")}<br><span class="sub">${esc(x.c || "")}</span></span><span class="v est ${esc(x.e || "")}">${esc((t.est || {})[x.e] || x.e || "")}</span></div>`).join("")}` : ""}
+      </div>
+    </div>
+    <p class="pie">${esc(constructor ? t.seg_pie(fecha) : t.pie(fecha))} · <a href="./">casayourte.com</a></p>`;
+  document.title = (E.titulo || "Tu yurta") + " · CasaYourte";
+  if (!OCT_ALTO) { OCT_ALTO = true; addEventListener("message", (ev) => {
+    if (ev.origin !== location.origin || !ev.data || !(ev.data.octogono > 0)) return;
+    const f = document.getElementById("oct"); if (f) f.style.height = Math.min(30000, ev.data.octogono + 20) + "px"; }); }
 }
 
 // Lo que se ve en cada modo: «terminada» con las lonas por fuera; «la

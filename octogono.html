@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Yurta octogonal · hoja técnica</title>
+<meta name="description" content="Hoja técnica de una yurta octogonal: 3D, perchas, módulos, cerramiento, tornillería, domo, piso y madera.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Domine:wght@500;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap" rel="stylesheet">
+<style>
+.embebida header.band h1,.embebida header.band .lead{display:none}.embebida .fig3d{height:540px!important}@media(max-width:600px){.embebida .fig3d{height:440px!important}}
+:root{color-scheme:light dark;--bg:light-dark(#fbf8f3,#17130f);--bg2:light-dark(#f1ebe1,#221c16);--ink:light-dark(#1f1a16,#efe6da);--mut:light-dark(#6b5d50,#b2a392);--line:light-dark(#d9cfc1,#3a3128);--wood:light-dark(#a4482a,#e0855e);--cota:light-dark(#1d5fa8,#7fb2ee);--euc:light-dark(#4b6b58,#8fb59c);--warn:light-dark(#8a5a00,#f0c060);--warnbg:light-dark(#fff3d6,#3a2d10)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(22px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:0 auto}
+h1,h2{font-family:Domine,Georgia,serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(30px,4.4vw,48px)}
+h2{font-size:clamp(23px,2.6vw,31px);margin-bottom:.4em}
+h3{font-size:17px;margin:1.2em 0 .3em}
+p{margin:.4em 0 .8em;max-width:70ch}
+.lead{color:var(--mut);font-size:17px;max-width:62ch}
+.cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:10px 22px;margin-top:20px}
+.cifra b{display:block;font:700 clamp(24px,2.6vw,32px)/1.1 Domine,serif;color:var(--wood);white-space:nowrap}
+.cifra span{font-size:14px;color:var(--mut)}
+.alt{background:var(--bg2)}
+.visor{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:18px;margin-top:22px}
+.fig3d{position:relative;height:min(68vh,620px);min-height:380px;border-radius:10px;overflow:hidden;background:#cfdde6}
+.fig3d canvas{position:absolute;inset:0;width:100%!important;height:100%!important;touch-action:none}
+.fig3d .estado{position:absolute;inset:auto 12px 12px 12px;font-size:14px;color:#1f1a16;background:#ffffffd9;padding:6px 10px;border-radius:6px;width:max-content;max-width:calc(100% - 24px)}
+.modos{display:flex;gap:6px;flex-wrap:wrap;position:absolute;top:12px;left:12px}
+.modos button{font:600 14px "Nunito Sans",sans-serif;padding:8px 12px;min-height:40px;border-radius:20px;border:1px solid #0003;background:#fffffff0;color:#1f1a16;cursor:pointer}
+.modos button[aria-pressed=true]{background:#1f1a16;color:#fff}
+.ctl{display:flex;flex-direction:column;gap:12px}
+.ctl label{display:grid;grid-template-columns:1fr auto;gap:2px 8px;font-size:14px;align-items:center}
+.ctl label input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--wood)}
+.ctl output{font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ctl .chk{display:flex;gap:8px;align-items:center;grid-template-columns:none}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{flex:1;font:600 14px "Nunito Sans",sans-serif;padding:8px 4px;border:0;background:transparent;color:var(--ink);cursor:pointer;min-height:40px}
+.seg button[aria-pressed=true]{background:var(--wood);color:#fff}
+.mail{white-space:pre-wrap;font:14px/1.55 "Nunito Sans",sans-serif;background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:14px;margin:0 0 8px;max-height:420px;overflow:auto}.mailbox{margin:0 0 28px}
+.barra{display:flex;align-items:center;gap:8px;margin:4px 0}.barra .bn{width:22px;text-align:right;font-size:13px;color:var(--mut)}.bt{display:flex;flex:1;height:26px;border:1px solid var(--ink);border-radius:3px;overflow:hidden}.bt i{font:700 12px/26px "Nunito Sans",sans-serif;font-style:normal;color:#fff;text-align:center;border-right:2px solid var(--bg);overflow:hidden;white-space:nowrap}.bt i.resto{background:repeating-linear-gradient(45deg,var(--bg2) 0 6px,var(--line) 6px 8px);color:var(--mut)}
+.btn{font:700 14px "Nunito Sans",sans-serif;padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:40px}
+.aviso{background:var(--warnbg);border-left:4px solid var(--warn);padding:10px 14px;border-radius:4px;font-size:15px;margin:12px 0}
+.aviso b{color:var(--warn)}
+.dos{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:start}
+.fig{position:relative;min-height:300px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font-family:"Nunito Sans",sans-serif;font-size:14px;paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:800;font-size:14px;color:var(--mut)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.tot td{font-weight:800;border-top:2px solid var(--ink)}
+.sec input{width:3.6em;font:15px "Nunito Sans",sans-serif;padding:3px 4px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink)}
+.precio{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end;margin:10px 0 14px}
+.precio label{display:flex;flex-direction:column;font-size:14px;color:var(--mut)}
+.precio input[type=checkbox]{width:auto}
+.precio input,.precio select{font:16px "Nunito Sans",sans-serif;padding:7px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);width:9em}
+.ref{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.ref figure{margin:0}
+.ref img{border-radius:6px;display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--line)}
+figcaption{font-size:14px;color:var(--mut);margin-top:4px}
+.galeria{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.galeria figure{flex:0 0 min(78vw,340px);scroll-snap-align:start;margin:0}
+.galeria img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;display:block;background:var(--line)}
+.galhead{display:flex;justify-content:space-between;align-items:end;gap:10px;margin-top:18px}
+.galhead div{display:flex;gap:6px}
+.preg{counter-reset:q;padding:0;list-style:none}
+.preg li{counter-increment:q;padding:10px 0 10px 40px;border-bottom:1px solid var(--line);position:relative}
+.preg li::before{content:counter(q);position:absolute;left:0;top:9px;width:28px;height:28px;border-radius:50%;background:var(--wood);color:#fff;font-weight:800;display:grid;place-items:center;font-size:14px}
+.leyenda{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mut);margin:6px 0}
+.leyenda i{display:inline-block;width:14px;height:10px;margin-right:5px;vertical-align:-1px;border-radius:2px}
+.capas{display:grid;gap:3px;font-size:14px;margin:10px 0}
+.capas div{padding:6px 10px;border-radius:4px;color:#1f1a16}
+@media(max-width:900px){.visor{grid-template-columns:1fr}.dos{grid-template-columns:1fr}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.ref{grid-template-columns:1fr 1fr}.fig3d{height:62vh}}
+</style>
+<script>if(/(^|[#&])embebida=1/.test(location.hash))document.documentElement.classList.add('embebida')</script>
+</head>
+<body>
+
+
+<header class="band">
+ <div class="in">
+  <h1>Yurta octogonal · hoja técnica</h1>
+  <p class="lead">Hoja técnica: 3D, perchas, módulos de muro, cerramiento, tornillería, domo, piso y madera. Las medidas salen del proyecto de Cálculos (o, sin proyecto, de la yurta de Ogaraití); lo que es lectura está marcado para confirmar.</p>
+  <div class="cifras" id="cifras"></div>
+ </div>
+</header>
+
+<section class="band" style="padding-top:0">
+ <div class="in">
+  <div class="visor">
+   <div class="fig3d" id="fig3d">
+    <div class="modos" role="group" aria-label="Vista">
+     <button data-m="afuera" aria-pressed="true">Afuera</button>
+     <button data-m="adentro" aria-pressed="false">Adentro 360°</button>
+     <button data-m="corte" aria-pressed="false">Corte</button>
+    </div>
+    <div class="estado" id="estado">Cargando el modelo 3D…</div>
+   </div>
+   <div class="ctl">
+    <p style="margin:0;font-size:15px"><b>24 perchas de 5 × 16</b>: una en cada vértice y dos por lado, en los tercios de la cuerda de vértice a vértice. Cada una lleva su cruz de dos palos y la cinta del borde.</p>
+    <div><div style="font-size:14px;color:var(--mut);margin-bottom:4px">Pendiente</div>
+     <div class="seg" id="segPend"><button data-p="30" aria-pressed="true">30° confirmado</button><button data-p="34.93" aria-pressed="false">34,9° (descartado)</button></div></div>
+    <label>Pendiente fina<output id="oPend"></output><input type="range" id="rTh" min="24" max="40" step="0.1" value="30"></label>
+    <label>Vuelo de la percha del lado (desde la pared)<output id="oAl"></output><input type="range" id="rAl" min="0.2" max="0.8" step="0.01" value="0.54"></label>
+    <label>Vuelo de la percha del vértice (desde el poste)<output id="oAlV"></output><input type="range" id="rAlV" min="0.05" max="0.5" step="0.01" value="0.12"></label>
+    <label>Alto del bastidor en el vértice (ahí apoya la percha del vértice)<output id="oHw"></output><input type="range" id="rHw" min="2.0" max="2.6" step="0.001" value="2.194"></label>
+    <label class="chk"><input type="checkbox" id="cLona" checked> Lona puesta (afuera)</label>
+    <label class="chk"><input type="checkbox" id="cDomo" checked> Cuarto de domo en el toono</label>
+    <button class="btn" id="bReset">Volver a las cotas del SketchUp</button>
+    <p style="font-size:14px;color:var(--mut);margin:0">Arrastrá para girar, pellizcá o usá la rueda para acercar. «Adentro» pone la cámara a 1,60 m en el centro: reconstrucción a partir del video y de las fotos del cielo.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="perchas">
+ <div class="in">
+  <h2 id="hPerchas">Las perchas</h2>
+  <div class="aviso"><b>Cómo está armado ahora.</b> Octógono de 2,91 de lado (pared a 3,54 del centro, vértice a 3,83). 24 perchas de 5 × 16: 8 en los vértices y 16 que apoyan en los tercios de la cuerda de vértice a vértice (a 3,57 del centro). Cada percha lleva una cruz de dos palos en el apoyo, con el vertical 5 cm afuera de la línea del muro (en el vértice, el poste a 3,88 de tu corte). Las puntas de los palos horizontales (0,68 en las del lado, 0,42 en las del vértice, medidos desde el vertical) llevan la cinta del borde; las dos medidas dan la cinta a la misma distancia del centro, 4,30, como en el corte. La percha del vértice vuela 0,12 desde su poste y termina a 4,00 del centro: mide 3,46 (el corte dice 3,48) y 3,27 hasta la pared (el corte dice 3,26). Su fondo, apoyado en los montantes de esquina a la altura del bastidor (2,194), fija la altura del techo. Encima de las perchas van los chapones de 5 mm, la aislación, el Tyvek y la lona, tensada en la cinta.<br><b>Confirmado:</b> pendiente de 30°; los palos de las cruces son de 4 × 2.</div>
+  <div class="dos">
+   <div><div class="fig" id="figPercha" style="min-height:340px"></div>
+    <div class="fig" id="figAgarre" style="min-height:300px;margin-top:10px"></div>
+    <figure style="margin:10px 0 0"><img loading="lazy" src="https://res.cloudinary.com/kbjqcnpa/image/upload/w_900,q_auto,f_auto/casayourte/obras/yurta-uruguay/06-toono/iwucxyjp7ctbhtfs8ock.jpg" alt="Sección del aro del toono con dos trabas de madera atornilladas y coladas, la cinta métrica entre ellas" style="width:100%;max-width:420px;border-radius:6px"><figcaption>Las dos trabas en el aro del toono: entre ellas entra la percha.</figcaption></figure>
+    <figure style="margin:10px 0 0"><img loading="lazy" src="https://res.cloudinary.com/kbjqcnpa/image/upload/w_900,q_auto,f_auto/casayourte/obras/yurta-uruguay/06-toono/vbccfhrqr3rxkifia1zi.jpg" alt="Cinta métrica sobre el aro del toono entre dos trabas, marcando 1,96 m" style="width:100%;max-width:420px;border-radius:6px"><figcaption>Diámetro exterior del aro, arriba (igual abajo), antes de la pendiente a 60°: <b>1,96 m</b> (r = 0,98).</figcaption></figure>
+    <div class="leyenda"><span><i style="background:var(--wood)"></i>percha</span><span><i style="background:var(--cota)"></i>cotas</span><span><i style="background:var(--euc)"></i>apoyo en el anillo</span></div></div>
+   <div class="scroll"><table id="tPerchas"></table>
+    <p style="font-size:14px;color:var(--mut)">El vuelo de la percha del lado (0,54) lo leí del detalle del alero; el del vértice (0,12) está en tu detalle del vértice. Como los paños son planos, en la línea del muro las perchas del lado quedan más altas que la del vértice. Por eso los montantes del medio son más largos que los de esquina (ver el módulo).</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="modulo">
+ <div class="in">
+  <h2 id="hMod">El módulo de cada lado, con tablas de 3,30</h2>
+  <p>Cada lado del octógono es un bastidor de 7,2 × 5,2. No lleva viga arriba: <b>cada montante sube a buscar su percha</b>. Los dos de esquina llegan al fondo de la percha del vértice; los dos del medio (a 0,961 y 1,905) quedan justo debajo de las perchas del lado y suben hasta ellas. Arriba se corta a 30°, con la punta larga adentro. Entre los montantes, un travesaño a la altura del bastidor recibe la junta del compensado. Entre percha y percha, un cierre sigue el plano del techo y queda a ras de los chapones. El compensado de la pared sigue hasta ahí, del mismo color.</p>
+  <div class="cifras" id="cifMod"></div>
+  <div class="seg" id="segMod" style="max-width:560px;margin:14px 0 8px"><button data-p="pleno" aria-pressed="false">Pleno (4)</button><button data-p="vent" aria-pressed="false">Ventanas (2)</button><button data-p="puerta" aria-pressed="true">Puerta (2)</button></div>
+  <div class="dos">
+   <div><div class="fig" id="figMod" style="min-height:360px"></div>
+    <div class="leyenda"><span><i style="background:#a4482a"></i>montante de esquina</span><span><i style="background:#c8693f"></i>montante del medio</span><span><i style="background:#c9a06a"></i>travesaño</span><span><i style="background:#4b6b58"></i>cierre de arriba</span><span><i style="background:var(--wood)"></i>percha cortada por el plano del muro</span></div>
+    <p style="font-size:14px;color:var(--mut)">Visto desde afuera. Lo gris claro es el compensado de pared (baja 0,10 por delante del piso).</p></div>
+   <div><div class="scroll"><table id="tMod"></table></div>
+    <h3 style="margin-top:18px">Cómo salen de las tablas de 3,30</h3>
+    <div id="planMod"></div>
+    <p style="font-size:14px;color:var(--mut)">Empaque buscado para usar la menor cantidad de tablas: cada montante deja un resto de alrededor de 1 m, y de ahí salen los travesaños, los cierres, los antepechos y los dinteles. Se cuentan 4 mm por corte. El rayado es lo que sobra. Es el mínimo posible: los cinco largos ocupan una tabla cada uno y en su resto entra una sola pieza corta, así que el resto de las piezas cortas va de a tres por tabla.</p>
+    <div class="scroll"><table id="tModRes"></table></div></div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="cerramiento">
+ <div class="in">
+  <h2 id="hCerr">Cerramiento del muro: PET, lona y tieback</h2>
+  <p>Capas del muro, de adentro hacia afuera: compensado, montantes de 7,2 con <b>lana de PET reciclado</b> llenando el hueco, y <b>lona</b> por fuera (por ahora se proyecta en lona; el cliente todavía no eligió ni la aislación ni la capa de afuera). El palo vertical de cada cruz queda afuera de la lona. El <b>tieback</b> cierra el alero por abajo: es un anillo horizontal de lona que va de la cinta al muro y se cierra en una línea por encima de la lona del muro, solapándola. El piso lleva PET de 15 cm entre tirantes.</p>
+  <div class="cifras" id="cifCerr"></div>
+  <div class="dos" style="margin-top:18px">
+   <div><div class="scroll"><table id="tLona"></table></div></div>
+   <div><p id="txLona" style="font-size:15px"></p>
+    <p style="font-size:14px;color:var(--mut)">PET: en el muro, el hueco entre montantes, travesaños y cierres, descontadas ventanas y puertas con su marco, por 7,2 cm de espesor. En el piso, el octógono menos los tirantes (5 cm cada 0,60), por 15 cm. Las lanas de PET que se venden acá vienen de 25 y 50 mm: el muro lleva 50 + 25 y el piso tres capas de 50.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="tornilleria">
+ <div class="in">
+  <h2 id="hTorn">Tornillería</h2>
+  <p>Así lo interpreto, para que corrijas las cantidades: los <b>chapones</b> (OSB del piso, compensado del muro y chapones del techo) van con tornillos <b>5 × 40 cada 0,60</b> sobre cada apoyo. La <b>estructura</b> (tirantería del piso y montantes de los muros) va con <b>Torx 6 × 200</b>. Con 5,2 cm de montante o de solera, el 6 × 200 entra unos 15 cm en la otra pieza. Las vigas sobre los pilares no van atornilladas: van con bulón o planchuela, a definir.</p>
+  <div class="dos">
+   <div><h3>Módulo de pared</h3><div class="fig" id="figFijMod" style="min-height:340px"></div>
+    <div class="leyenda"><span><i style="background:var(--cota);border-radius:50%"></i>5 × 40 del compensado</span><span><i style="background:var(--wood)"></i>✕ Torx 6 × 200</span></div>
+    <p style="font-size:14px;color:var(--mut)">Visto desde adentro, con el compensado sacado; el tipo de módulo se elige arriba, en «El módulo de cada lado». Las ✕ de abajo atornillan la solera al piso. Las de los costados, cada módulo con el de al lado. La de arriba de cada montante lo atornilla a su percha.</p></div>
+   <div><h3>Piso</h3><div class="fig" id="figFijPiso" style="min-height:340px"></div>
+    <div class="leyenda"><span><i style="background:var(--wood)"></i>✕ tirante sobre viga</span><span><i style="background:var(--bg);border:2px solid var(--wood);border-radius:50%"></i>borde a la punta del tirante</span><span><i style="background:var(--cota);border-radius:50%"></i>5 × 40 de una placa entera</span></div></div>
+  </div>
+  <div class="scroll" style="margin-top:14px"><table id="tTorn"></table></div>
+ </div>
+</section>
+
+<section class="band" id="domo">
+ <div class="in">
+  <div class="dos">
+   <div>
+    <h2 id="hDomo">Cuarto de domo sobre el toono</h2>
+    <p>Aproximación para presupuestar: casquete de un domo geodésico 3V (icosaedro con un vértice arriba) cortado donde la base mide Ø 2 m, el diámetro del toono. Es el tipo de pieza que se ve armada en el piso en las fotos de Ogaraití. Las medidas finas de los triángulos se precisan después con el domo actual.</p>
+    <div class="scroll"><table id="tDomo"></table></div>
+   </div>
+   <div><div class="fig" id="figDomo" style="min-height:320px"></div>
+    <p style="font-size:14px;color:var(--mut)">Planta del casquete: cada color es un largo de varilla.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="piso">
+ <div class="in">
+  <h2 id="hPiso">Piso de doble capa de chapones aislados</h2>
+  <p>Pensado para que el cliente lo haga solo: pilares entrados (ninguno en el perímetro: los muros apoyan en el vuelo de las vigas y de los tirantes), un tirante de borde bajo cada uno de los dos muros a los que llegan las vigas maestras (el último apoyo de esos chapones y módulos), cinco vigas maestras (la del centro, las que pasan por los vértices y dos más a la misma distancia, que no llegan a los lados), tirantes cada 0,60 m que vuelan hasta el borde (las juntas de los chapones de 1,20 × 2,40 caen siempre sobre un tirante), capa de abajo, PET de 15 cm entre tirantes y capa de arriba. Las dos capas usan la misma plantilla de cortes.</p>
+  <div class="dos">
+   <div>
+    <div class="seg" id="segPiso" style="max-width:420px;margin-bottom:8px"><button data-p="estructura" aria-pressed="true">Estructura</button><button data-p="chapones" aria-pressed="false">Cortes de chapones</button></div>
+    <div class="fig" id="figPiso" style="min-height:420px"></div>
+    <div class="leyenda" id="leyPiso"></div>
+   </div>
+   <div>
+    <div class="capas">
+     <div style="background:#e6c79c">Capa de arriba: fenólico 18 mm, juntas trabadas</div>
+     <div style="background:#f3e3a8">Aislante entre tirantes: lana de roca 2 × 5 cm (o paja, como en Ocean Park)</div>
+     <div style="background:#d8b98a">Tirantes 5 × 15 cada 0,60 m, con PET de 15 cm entre ellos</div>
+     <div style="background:#e6c79c">Capa de abajo: OSB o fenólico 12 mm, clavada por debajo o sobre listones de 2,5 × 2,5</div>
+     <div style="background:#b48a5e;color:#fff">Vigas maestras 7,5 × 15 sobre pilares de eucalipto</div>
+    </div>
+    <div class="scroll"><table id="tPisoEst"></table></div>
+   </div>
+  </div>
+  <h3>Lista de cortes de una capa de chapones</h3>
+  <p style="font-size:14px;color:var(--mut)">Placas de 1,20 × 2,40 (lo que se consigue acá; a confirmar con el proveedor). Filas de 1,20 desde la A (abajo en el plano), con las juntas trabadas una placa por medio; la última fila es más angosta. Medidas de la caja de cada pieza; el bisel a 45° se marca sobre el plano.</p>
+  <div class="scroll"><table id="tChap"></table></div>
+ </div>
+</section>
+
+<section class="band" id="madera">
+ <div class="in">
+  <h2 id="hMadera">Madera de eucalipto</h2>
+  <p>El volumen de madera. Las secciones son propuestas mías y se pueden cambiar en la tabla; las secciones quedan guardadas en este navegador.</p>
+  <div class="scroll"><table id="tMadera" class="sec"></table></div>
+  <p style="font-size:14px;color:var(--mut)">1 m³ = 423,8 pies tablares. No incluye desperdicio: sumarle 10 a 15 % al pedir.</p>
+  <h3>Lo que no es eucalipto (para el pedido aparte)</h3>
+  <div class="scroll"><table id="tOtros"></table></div>
+ </div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="octogono.js?v=1"></script>
+</body>
+</html>

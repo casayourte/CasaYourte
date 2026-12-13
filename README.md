@@ -43,6 +43,9 @@ menú ⋮ → *Agregar a la pantalla principal*.
 | `calculo-geo.js` | la geometría de Cálculos, sin navegador; su banco es `pruebas-calculo.mjs` |
 | `capas.js` | las capas del muro y del techo, de adentro hacia afuera, y los criterios que las deciden, con su fecha: la pestaña «Capas» de Cálculos los pinta tal cual. Sin precios ni proveedores |
 | `presupuestos.html` | presupuestos y proveedores: los materiales de una obra con su **costo de materiales** por sección (lo cotizado o, si no hay, su precio de referencia; lo que no tiene ninguno, resaltado; los opcionales aparte, con el total de cada opción y sin sumar), un pedido de precio por proveedor con su hilo y sus precios, y la comparación por moneda (UYU, USD, BRL, nunca sumadas). Privado (permiso `presupuestos`) |
+| `carpeta.js` | la **carpeta del cliente** de un proyecto, sin Firebase ni DOM: acuerdos, documentos compartidos y pagos (formas que validan lo escrito a mano, totales por moneda sin sumar monedas) y **el documento del acuerdo**, que se arma solo con eso; lo usan la pestaña «Carpeta» de Cálculos y `cliente.html`; su banco es `pruebas-carpeta.mjs` |
+| `cliente.html` | **privada, con clave** (`?c=<id del cálculo>`): la carpeta del cliente. Entra con SU mail y una clave que crea él (Firebase Authentication) y confirma el mail; la regla de `carpetas/` le deja leer ESA carpeta y nada más. Sólo lee. `noindex`, fuera del SHELL |
+| `octogono.html` · `octogono-cliente.html` · `octogono.js` | la **yurta octogonal** (8 lados, 24 perchas, toono Ø 2, cuarto de domo, piso de doble capa): la hoja técnica (3D, perchas, módulos, cerramiento, tornillería, domo, piso, madera) y lo que ve el cliente (3D, qué incluye, planos). Las medidas llegan por el hash (`#d={…}`); Cálculos y `propuesta.html` las muestran en un iframe. **Sin precios, proveedores ni nombres** (este repo es público: eso vive en Presupuestos). Fuera del SHELL |
 | `presupuestos.js` | la lógica de presupuestos, sin Firebase ni DOM: leer un precio, comparar, totales por moneda, el costo de materiales por sección (`costoDeMateriales`), el mail del pedido; su banco es `pruebas-presupuestos.mjs` |
 | `consultas-ia.js` | leer con IA (Gemini, por `claude-proxy`) la captura de una conversación y sumarla a la consulta sin repetir; su banco es `pruebas-consultas.mjs` |
 | `calculo-3d.js` | el modelo 3D de Cálculos, arriba de la pestaña «Medidas», con cada parte por separado y la que se mide resaltada: las piezas salen sin navegador (`piezas3d`) y three.js baja del CDN recién al abrir la pestaña |
@@ -902,6 +905,7 @@ misma tanda.**
   y el espesor; el triángulo y el perfil de cal con sus lados. Se descarga en blanco y negro (SVG), una por una o todas en un archivo (`svgLaminas`).
   Cada pieza con cotas lleva su ficha `lam` (calculo-3d.js). Sin lámina: el marco y el vidrio del sobrealto, el domo y los herrajes (las telas tienen su plano).
 - **La lona del techo lazada (`geo-20`, `3d-27`, `pieza3d-8`, `calculo-52`, `capas-3`, `propuesta-11`, 29-nov-2026, discutida con Mauro sobre el plano «Lona del techo lazada»)**: `lonaLazada(P, k)` en `calculo-geo.js`. El cono termina en la cinta del alero (sale `lona_baja`). Se laza con dos **bandas de ojales** hechas aparte (se cortan de 2 × doblez + 5 cm, se doblan, se remachan los ojales cada 35 cm y se termosueldan): A es el propio corte y B una paralela al radio de cierre, a 20 cm, que se traza desde la cuerda medida en la punta de A. La **banda de cierre** es otra pieza recta que se suelda con el cono cerrado 5 cm bajo el borde, baja el alto de la madera (la percha a plomo; en la simple, también el aislante comprimido), entra hacia el centro (10 cm; en la simple, hasta el muro + 5 cm) y lleva la soga en el dobladillo; da toda la vuelta y se pisa 40 cm en el lazado. La lona en m² suma las bandas; ojales, cordón y soga van a los herrajes. El plano 2D (Materiales → la lona → «Plano 2D») marca las bandas, los ojales, la cuerda, la línea de la banda de cierre y qué paño va encima en cada costura, y al costado dibuja las dos piezas con cuánto se corta. Campos nuevos: `lona_gap`, `lona_paso`, `lona_dob`, `lona_sol`, `lona_pas`, `lona_entra`, `lona_cierre_sol`, `lona_bob`.
+- **La yurta octogonal y la carpeta del cliente (`calculo-53`, `carpeta-1`, `cliente-1`, `propuesta-12`, `init-4`, `REGLAS.txt` v15, 13-dic-2026, Mauro: «igual que el presupuesto de Anita, con su sección de cálculos con el control de proveedores y pedidos» y «en la sección de cálculos… un acceso a las conversaciones con el cliente donde se sistematicen los acuerdos y avances… un documento donde se vaya estableciendo el proyecto… lo que se le transmitió… un control de pagos… visibles para el cliente en una sesión protegida bajo clave»)**: un proyecto con `forma: "octogono"` (botón «Octogonal» de la lista) tiene en «Medidas» seis medidas y la hoja técnica entera (`octogono.html` en un iframe); se ocultan Piezas, Corte, Croquis, Capas y las variantes, que son de la redonda, y su lista de materiales y sus pedidos son una obra de Presupuestos unida al cálculo. El link del cliente lleva `datos.forma: "octogono"` y `propuesta.html` muestra `octogono-cliente.html` (al constructor, la hoja técnica). La pestaña **«Carpeta»** guarda en `carpetas/{id del cálculo}` los acuerdos y avances (acordado, en discusión, por definir), lo que se compartió (un enlace https o el texto entero), los pagos (previstos y pagados, por moneda), la conversación de Consultas a la que corresponde y los mails que pueden abrirla; con eso arma **el documento del acuerdo** (se ve, se imprime). Todo lo de la carpeta lo ve el cliente en `cliente.html?c=<id>`. Reglas v15: `carpetas/` la escribe quien tiene `calculo` (y el agente, con copia previa) y la LEE el cliente de a una, con el mail CONFIRMADO y anotado; el agente puede **crear** (no leer ni cambiar) un proyecto de `calculos/`. **Hay que publicar `REGLAS.txt`.**
 - **La carga a mano y el aporte (`presupuestos-14`, `presupuestos-js-13`, 13-dic-2026, Mauro: «generame la interfaz para modificar y cargar estas informaciones en el caso de que yo lo quiera hacer manualmente»)**: en una obra de Presupuestos, «Agregar material» y «Editar este material» (nombre, cantidad, unidad, rubro, especificación, precio de referencia —el TOTAL, con su moneda y de dónde sale— y la clase: del costo, opcional con su opción, o **aporte de CasaYourte**); «Sacar de la lista» lo marca `fuera` (no se borra). «Editar la obra»: título, nota, la presentación del mail (`introMail`, que usa `mailDePedido`) y los **enlaces** (croquis, planos, la página del cliente; uno por renglón, `título | https://…`, sólo https: `leerEnlaces`), que se ven arriba de la obra. «Pedido nuevo»: se elige el proveedor (se marcan solos los materiales de sus rubros) y queda «por pedir» con el mail armado, que en el pedido se corrige y se guarda antes de mandarlo. El **aporte** (`aporte: true`: lo que pone CasaYourte de lo suyo, usado, y le cobra al cliente; su precio es la referencia) va en su propia tabla con su total y no suma al costo de materiales (`costoDeMateriales().aporte`). Entra el rubro «Aberturas». Sin reglas nuevas: el permiso `presupuestos` ya dejaba crear y cambiar.
 - **El desborde de la simple, 20 cm (`geo-19`, `calculo-51`, 29-nov-2026, Mauro: «sí, pasá el desborde de la simple a 20 cm»)**: `desb_s` arranca en 0,20. Un cálculo ya guardado conserva el suyo hasta que se cambie el campo.
 - **Las telas en plano 2D para el taller (`pieza3d-5`, `calculo-50`, `presupuestos-13`, 28-nov-2026, Mauro: «lo más importante en
@@ -938,17 +942,20 @@ sirviendo el archivo nuevo o una copia vieja de la caché.
 | Archivo | Constante | Valor de esta versión |
 |---|---|---|
 | `nucleo.js` | `CY.VERSION` | `nucleo-34` |
-| `firebase-init.js` | (en el comentario) | `init-3` |
-| `sw.js` | `VERSION` | `cy-shell-v124` |
+| `firebase-init.js` | (en el comentario) | `init-4` |
+| `sw.js` | `VERSION` | `cy-shell-v126` |
 | `admin.html` | `PANEL` | `admin-20` |
 | `editar.html` | `EDITOR` | `editar-23` |
 | `taller.html` | `SELLO` | `andamio-3` |
-| `calculo.html` | `CY.PANEL` | `calculo-52` |
+| `calculo.html` | `CY.PANEL` | `calculo-53` |
 | `capas.js` | `SELLO_CAPAS` | `capas-3` |
 | `calculo-geo.js` | `SELLO_GEO` | `geo-20` |
 | `calculo-3d.js` | `SELLO_3D` | `3d-27` |
 | `pieza3d.js` | `SELLO_PIEZA3D` | `pieza3d-8` |
-| `propuesta.html` | (en el comentario) | `propuesta-11` |
+| `propuesta.html` | (en el comentario) | `propuesta-12` |
+| `carpeta.js` | `VERSION` | `carpeta-1` |
+| `cliente.html` | `PAGINA` | `cliente-1` |
+| `octogono.js` | (en el comentario) | `octogono-1` |
 | `consultas.html` | `CY.PANEL` | `consultas-4` |
 | `consultas-ia.js` | `VERSION_CONSULTAS_IA` | `consultas-ia-2` |
 | `presupuestos.html` | `CY.PANEL` | `presupuestos-14` |
@@ -1019,6 +1026,7 @@ node pruebas-calculo.mjs
 node pruebas-consultas.mjs
 node pruebas-presupuestos.mjs
 node pruebas-ofertas.mjs
+node pruebas-carpeta.mjs
 ```
 
 Sin npm, sin navegador, sin dependencias: `node` a secas. Son 16 casos sobre el orden y el

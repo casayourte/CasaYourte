@@ -44,6 +44,20 @@
   .campos .apagado{opacity:.38}
   .campos .apagado input, .campos .apagado button{cursor:not-allowed}
   .ent{display:grid;gap:.55rem;max-width:44rem}
+  /* calculo-53: la yurta octogonal (octogono.html en un iframe) y la carpeta del cliente (carpeta.js) */
+  .oct-campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:.45rem .8rem;margin:.6rem 0}
+  .oct-campos label{display:grid;gap:.15rem}
+  #oct-ifr{width:100%;border:0;min-height:40rem;border-radius:var(--r);background:var(--ink2);display:block}
+  .car-item{background:var(--ink2);border:1px solid var(--line);border-radius:var(--r);padding:.55rem .65rem;margin:.4rem 0}
+  .car-item .cab{display:flex;gap:.5rem;align-items:baseline;flex-wrap:wrap}
+  .car-item .cab b{flex:1;min-width:10rem}
+  .car-item .f{font-family:var(--mono);font-size:.62rem;color:var(--dim)}
+  .car-item .est{font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:.1rem .4rem;border-radius:1rem;border:1px solid var(--line)}
+  .car-item .est.acordado,.car-item .est.pagado{color:var(--ok,#4b6b58);border-color:currentColor}
+  .car-item .txt{font-size:.88rem;margin-top:.25rem;white-space:pre-wrap}
+  .car-tot{font-size:.88rem;margin:.3rem 0 .6rem}
+  .car-form{margin:.5rem 0 1rem;padding:.7rem;border:1px dashed var(--line);border-radius:var(--r)}
+  .doc-caja{background:var(--ink2);border:1px solid var(--line);border-radius:var(--r);padding:.8rem 1rem;margin:.6rem 0}
   .link-acc{display:flex;flex-wrap:wrap;gap:.35rem}
   .link-acc .btn{flex:0 0 auto;width:auto;padding:.42rem .7rem;font-size:.82rem;text-decoration:none}
   .ent .dos{display:grid;grid-template-columns:1fr 1fr;gap:.55rem}
@@ -149,6 +163,7 @@
   <section id="v-lista">
     <div style="display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin-bottom:.3rem">
       <h1 style="margin-right:auto">Cálculos</h1>
+      <button class="btn" id="btnNuevoOct" title="Yurta octogonal con techo cónico de perchas"><span class="material-icons">hexagon</span> Octogonal</button>
       <button class="btn p" id="btnNuevo"><span class="material-icons">add</span> Nuevo</button>
     </div>
     <p class="gris">Un proyecto por cliente: su yurta (las medidas, el 3D y las piezas), su lista de materiales con los
@@ -201,6 +216,14 @@
         <button class="btn" data-caso="g6">6 m</button>
         <button class="btn" data-caso="simple">Simple con sobrealto</button>
         <button class="btn" data-caso="simple6">Simple 6 m · 1 puerta y 2 ventanas</button>
+      </div>
+      <div id="oct-medidas" class="hide">
+        <p class="gris">Yurta octogonal: ocho lados, 24 perchas, toono de Ø 2 m con su cuarto de domo y piso de doble capa.
+        Las medidas que se deciden; abajo, la hoja técnica entera (3D, perchas, módulos, cerramiento, tornillería, domo,
+        piso y madera), que se rehace sola al cambiarlas. Sin precios: eso está en Presupuestos.</p>
+        <div class="oct-campos" id="oct-campos"></div>
+        <p class="row" style="margin:.2rem 0 .6rem"><a class="btn" id="oct-abrir" target="_blank" rel="noopener">Abrir la hoja en otra pestaña</a></p>
+        <iframe id="oct-ifr" title="Hoja técnica de la yurta octogonal" loading="lazy"></iframe>
       </div>
     </div>
 
@@ -295,6 +318,49 @@
       </div>
     </div>
 
+    <div id="t-carpeta" class="hide">
+      <p class="gris">La carpeta del cliente: lo que se habló y se acordó, lo que se le mostró y los pagos. Con eso se
+      arma solo <b>el documento del acuerdo</b>. <b>Todo lo que está acá lo ve el cliente</b>, con su clave, en su página;
+      lo interno va en las notas de la Ficha y los costos en Presupuestos. UYU y USD no se suman.</p>
+      <div id="c-sin" class="empty hide">Primero guardá el cálculo.</div>
+      <div id="c-cuerpo" class="hide">
+        <h2 style="margin:1rem 0 .5rem">Acceso del cliente</h2>
+        <div class="ent">
+          <label><span class="k">Título de la carpeta</span><input id="c-titulo" maxlength="120"></label>
+          <div class="dos">
+            <label><span class="k">Para (el cliente)</span><input id="c-cliente" maxlength="80"></label>
+            <label><span class="k">Conversación (Consultas)</span><select id="c-consulta"><option value="">—</option></select></label>
+          </div>
+          <label><span class="k">Mails que pueden entrar · hasta cinco</span><textarea id="c-mails" rows="2" maxlength="600"
+            placeholder="el mail del cliente"></textarea></label>
+          <label><span class="k">El proyecto en pocas palabras (encabeza el documento; opcional)</span><textarea id="c-pres" rows="3" maxlength="1500"></textarea></label>
+          <div class="row"><button class="btn p" id="c-guardar" type="button">Guardar la carpeta</button></div>
+          <div id="c-acceso"></div>
+        </div>
+
+        <h2 style="margin:1.4rem 0 .3rem">Acuerdos y avances</h2>
+        <p class="ayuda" style="margin:0">Lo que se va hablando, con su fecha: acordado, en discusión o por definir.</p>
+        <div id="c-acuerdos"></div>
+        <div class="row"><button class="btn" type="button" data-c-nuevo="acuerdos">Agregar un acuerdo o avance</button></div>
+
+        <h2 style="margin:1.4rem 0 .3rem">Lo que se compartió</h2>
+        <p class="ayuda" style="margin:0">Presentaciones, planos, propuestas: un enlace (https) o el texto entero, que el cliente lee en su página.</p>
+        <div id="c-docs"></div>
+        <div class="row"><button class="btn" type="button" data-c-nuevo="documentos">Agregar un documento</button></div>
+
+        <h2 style="margin:1.4rem 0 .3rem">Pagos</h2>
+        <div id="c-pagos"></div>
+        <div class="row"><button class="btn" type="button" data-c-nuevo="pagos">Agregar un pago</button></div>
+
+        <h2 style="margin:1.4rem 0 .3rem">El documento del acuerdo</h2>
+        <p class="ayuda" style="margin:0">Se arma solo con lo de arriba; es lo mismo que ve el cliente.</p>
+        <div class="row" style="margin:.4rem 0"><button class="btn" id="c-ver-doc" type="button">Verlo</button>
+          <button class="btn" id="c-imprimir" type="button">Imprimir o guardar en PDF</button></div>
+        <div id="c-doc" class="doc doc-caja hide"></div>
+        <div id="c-form" class="car-form hide"></div>
+      </div>
+    </div>
+
     <div id="t-capas" class="hide"></div>
 
     <div id="t-ficha" class="hide">
@@ -326,10 +392,11 @@ import { CY } from "./nucleo.js";
 import { calc as calcGeo, corte, vanos, materiales, NOMBRES_MAT, renglonMat, despieceAnillo } from "./calculo-geo.js";
 import { montar as montar3d, PARTES as PARTES3D, CAMPO_PARTES, GRUPOS_MAT, piezas3d } from "./calculo-3d.js";
 import { CAPAS, CRITERIOS } from "./capas.js";
+import * as CAR from "./carpeta.js";
 import { costoDeMateriales, resumenObra, seguimientoDe, vigente, obraDeVariante, cambiosDeCalculo, cambioEnTexto, pedidoHecho,
          materialesDe, piezasDe, nombreCorto, RUBROS } from "./presupuestos.js";
 
-CY.PANEL = "calculo-52";
+CY.PANEL = "calculo-53";
 CY.alSalir = () => { CY.usuario = null; signOut(auth).then(() => location.replace("./admin.html")); };
 
 // ── El SDK se baja acá, y recién después arranca la pantalla ────────────────
@@ -579,6 +646,7 @@ function tarjetaCintas(C) {
 }
 
 function pintarPiezas() {
+  if (esOct()) { $("resumen").textContent = `Octógono · techo a ${String(P.th).replace(".", ",")}° · muro ${String(P.hw).replace(".", ",")} m`; return; }
   const C = calc();
   const simple = P.tipo === 2, sobre = P.tono_tipo === 2;
   let h = "";
@@ -1129,7 +1197,7 @@ let visorMat = null, volverMat = null;
 function pintarMateriales() {
   if (!proy) return;
   const o = proy.id ? obraDe(proy.id, vid) : null, RUBRO = Object.fromEntries(RUBROS);
-  const boton = (claves, id, nombre = "") => claves.some(k => GRUPOS_MAT[k]) ? `<button class="btn b3d" type="button" data-mat3d="${esc(claves.join(","))}" data-matid="${esc(id)}" data-matnombre="${esc(nombre)}" title="Ver en 3D, con sus medidas"><span class="material-icons">view_in_ar</span></button>` : "";
+  const boton = (claves, id, nombre = "") => !esOct() && claves.some(k => GRUPOS_MAT[k]) ? `<button class="btn b3d" type="button" data-mat3d="${esc(claves.join(","))}" data-matid="${esc(id)}" data-matnombre="${esc(nombre)}" title="Ver en 3D, con sus medidas"><span class="material-icons">view_in_ar</span></button>` : "";
   let h = `<p class="gris">${o ? `La lista de materiales de ${Object.keys(vars()).length ? `la variante «${esc(nombreVar(proy, vid))}»` : "este proyecto"}, la misma de
     Presupuestos (precios, proveedores y pedidos, <a href="./presupuestos.html?o=${encodeURIComponent(o.id)}">allá</a>).`
     : `${CY.puede("presupuestos") && obrasT.length ? "Este proyecto todavía no tiene lista de materiales en Presupuestos: éstas son" : "Éstas son"} las piezas del modelo, de las medidas que ves.`}
@@ -1138,6 +1206,8 @@ function pintarMateriales() {
     const ms = materialesDe(o), rubros = [...new Set(ms.map(m => m.rubro))];
     h += rubros.map(r => `<div class="tarj"><h3>${esc(RUBRO[r] || r || "Otros")}</h3>` + ms.filter(m => m.rubro === r).map(m =>
       `<div class="fil" data-matfila="${esc(m.id)}"><span class="n">${esc(nombreCorto(m.nombre))}<em>${esc(`${m.cantidad} ${m.unidad || ""}`)}</em></span>${boton(piezasDe(m), m.id, m.nombre)}</div>`).join("") + `</div>`).join("");
+  } else if (esOct()) {
+    h = `<p class="gris">Este proyecto todavía no tiene lista de materiales: se arma en <a href="./presupuestos.html">Presupuestos</a> y se une a este cálculo («Vincular»).</p>`;
   } else {
     const C = calc(), fmt = (v, d) => Number(v).toFixed(d).replace(".", ","), L = materiales(P, C);
     h += [...new Set(L.map(x => x.g))].map(g => `<div class="tarj"><h3>${esc(NOMBRES_MAT.grupos[g])}</h3>` + L.filter(x => x.g === g).map(x => { const r = renglonMat(x, NOMBRES_MAT, fmt);
@@ -1265,7 +1335,7 @@ function pintarProyectos() {
         <div class="grow"><h3>${esc(p.nombre || "(sin nombre)")}</h3>
           <div class="sub">${esc([p.cliente, p.lugar].filter(Boolean).join(" · ") || "sin cliente")}</div>
           ${obra}${chips ? `<div class="proy-chips">${chips}</div>` : ""}</div>
-        <span class="n">Ø ${esc(String((p.datos && p.datos.D) || "—"))} m</span>
+        <span class="n">${esOct(p) ? "Octógono" : `Ø ${esc(String((p.datos && p.datos.D) || "—"))} m`}</span>
         <span class="material-icons" style="color:var(--dim)">chevron_right</span>
       </div>`; }).join("")
     : '<div class="empty">Todavía no hay proyectos.<br>Creá el primero con «Nuevo».</div>';
@@ -1425,6 +1495,15 @@ function verSeccion(v) {
   restituir(v);
 }
 
+$("btnNuevoOct").addEventListener("click", () => {
+  const nombre = prompt("Nombre del cálculo\n\nPor ejemplo: Yurta octogonal para Ana");
+  if (!nombre) return;
+  const cliente = prompt("Cliente\n\nPara quién es este cálculo") || "";
+  abrir({ id: null, forma: "octogono", nombre: nombre.trim(), cliente: cliente.trim(),
+          lugar: "", contacto: "", notas: "", datos: { ...DEF_OCT } });
+  sucio = true;
+  pintarPiezas();
+});
 $("btnNuevo").addEventListener("click", () => {
   const nombre = prompt("Nombre del cálculo\n\nPor ejemplo: Yurta 7 m para Christine");
   if (!nombre) return;
@@ -1442,6 +1521,8 @@ function abrir(p) {
   // (datosDe: «if (p.id && d.an_tipo == null) Q.an_tipo = 1»). calculo-45: se abre en la variante principal.
   vid = null;
   P = datosDe(proy, null);
+  if (esOct()) P = { ...DEF_OCT, ...conClavesOct(proy.datos) };   // calculo-53: el octógono no usa PORDEF
+  carpeta = null; consultasT = null; $("c-form").classList.add("hide"); $("c-doc").classList.add("hide");
   $("p-nombre").textContent = proy.nombre || "(sin nombre)";
   $("p-sub").textContent = [proy.cliente, proy.lugar].filter(Boolean).join(" · ")
     || "sin cliente · completá la ficha";
@@ -1452,7 +1533,7 @@ function abrir(p) {
   $("f-borrar").classList.toggle("hide", !proy.id);
   $("f-archivar").classList.toggle("hide", !proy.id);
   $("f-archivar").textContent = proy.archivado ? "Sacar de los archivados" : "Archivar este proyecto";
-  refrescarCampos(); pintarVariantes();
+  refrescarCampos(); pintarVariantes(); formaEnPantalla();
   scrollDe["pest:datos"] = 0; scrollDe.proy = 0;
   verPestaña("datos");
   verSeccion("proy");
@@ -1534,6 +1615,7 @@ $("campos").addEventListener("focusout", () => setTimeout(() => {
   if (vista3d && !$("campos").contains(document.activeElement)) { vista3d.resaltar([]); $("nota3d").textContent = "a escala real · cuadrícula de 1 m"; }
 }, 0));
 async function abrir3d() {
+  if (esOct()) return;
   if ($("v3").classList.contains("v3-chico")) return;
   if (vista3d) { vista3d.actualizar(P, calc()); return; }
   if (cargando3d) return;
@@ -1549,7 +1631,7 @@ abrir3d();
 
 /* ═══ pestañas ═════════════════════════════════════════════ */
 // calculo-38 (25-nov-2026): en la lista, «Presupuestos de obra» (cargarObras). calculo-37 (25-nov-2026, Mauro): «Capas», el registro de las capas del muro y del techo y de los criterios que las deciden (capas.js).
-const PEST = [["datos","Medidas"],["piezas","Piezas"],["materiales","Materiales"],["corte","Corte"],["croquis","Croquis"],["capas","Capas"],["cliente","Links"],["ficha","Ficha"]];
+const PEST = [["datos","Medidas"],["piezas","Piezas"],["materiales","Materiales"],["corte","Corte"],["croquis","Croquis"],["capas","Capas"],["cliente","Links"],["carpeta","Carpeta"],["ficha","Ficha"]];
 $("pest").innerHTML = PEST.map(([k,t],i) =>
   `<button data-p="${k}" class="${i===0?"on":""}">${t}</button>`).join("");
 function verPestaña(k) {
@@ -1560,6 +1642,7 @@ function verPestaña(k) {
   if (k === "piezas" || k === "corte") pintarPiezas();
   if (k === "datos") abrir3d();
   if (k === "cliente") pintarEntrega();
+  if (k === "carpeta") abrirCarpeta();
   if (k === "materiales") pintarMateriales();
   restituir("pest:" + k);
 }
@@ -1624,7 +1707,7 @@ $("guardar").addEventListener("click", async () => {
   if (!proy) return;
   const b = $("guardar"); b.disabled = true; b.textContent = "…";
   try {
-    const datos = {}; CLAVES.forEach(k => { datos[k] = P[k]; });
+    const datos = {}; (esOct() ? CLAVES_OCT : CLAVES).forEach(k => { datos[k] = P[k]; });
     const antes = proy.id ? (vid ? (((proy.variantes || {})[vid] || {}).datos || null) : (proy.datos || null)) : null;   // calculo-47
     const cuerpo = {
       nombre: $("f-nombre").value.trim() || "(sin nombre)",
@@ -1645,6 +1728,7 @@ $("guardar").addEventListener("click", async () => {
       cuerpo.creado = serverTimestamp();
       cuerpo.creadoPor = yo.email;
       cuerpo.creadoISO = new Date().toISOString();
+      if (esOct()) cuerpo.forma = "octogono";
       const r = await addDoc(collection(db, "calculos"), cuerpo);
       proy.id = r.id;
       $("f-borrar").classList.remove("hide");
@@ -1660,6 +1744,7 @@ $("guardar").addEventListener("click", async () => {
     sucio = false;
     CY.aviso("Guardado");
     pintarPiezas();
+    if (esOct()) { pintarOct(); return; }   // la obra del octógono se lleva a mano en Presupuestos
     await sincronizarObra(antes, datos);
   } catch (e) { CY.aviso(CY.explicar(e), true); }
   finally { b.disabled = false; b.textContent = "Guardar"; }
@@ -1710,6 +1795,7 @@ const urlEntrega = (t) => new URL("./propuesta.html?p=" + encodeURIComponent(t),
 
 // La descripción de arranque, a partir del cálculo. Se edita a mano después.
 function descripcionDe() {
+  if (esOct()) return partesDe().map((x) => x.t + ": " + x.d).join("\n\n");
   const C = calc(), simple = P.tipo === 2, sobre = P.tono_tipo === 2;
   const n = (v, d = 2) => Number(v).toFixed(d).replace(".", ",");
   const L = [];
@@ -1733,6 +1819,11 @@ function descripcionDe() {
 // calculo-43 (Mauro, 28-nov: «el acceso simplificado para el cliente, donde se hace simplemente una descripción de las
 // partes y se establece un total»): las PARTES de la yurta, una por una, escritas a partir del cálculo. Se editan a mano.
 function partesDe() {
+  if (esOct()) {
+    const o = (() => { try { return $("oct-ifr").contentWindow.octogono; } catch { return null; } })();
+    if (!o) { CY.aviso("Abrí primero «Medidas» y esperá la hoja del octógono.", true); return []; }
+    return o.partes.slice(0, 12);
+  }
   const C = calc(), simple = P.tipo === 2, sobre = P.tono_tipo === 2, sinAnillo = simple && P.s_anillo !== 1 && P.an_tipo !== 2;
   const n = (v, d = 2) => Number(v).toFixed(d).replace(".", ",");
   return [
@@ -1841,7 +1932,7 @@ async function guardarEntrega(activo) {
   const partes = leerPartes();
   const ant = enVar().entrega || {};
   const token = ant.token || tokenNuevo();
-  const datos = {}; CLAVES.forEach(k => { if (isFinite(P[k])) datos[k] = P[k]; });
+  const datos = datosParaLink();
   const pub = {
     titulo: $("e-titulo").value.trim() || "Tu yurta",
     para: $("e-para").value.trim(),
@@ -1939,6 +2030,194 @@ $("s-link").addEventListener("click", async (ev) => {
 });
 
 /* ═══ copiar ═══════════════════════════════════════════════ */
+/* ═══ la yurta OCTOGONAL (calculo-53, 13-dic-2026) ═══════════════════════════
+   Mauro: «igual que el presupuesto de Anita, con su sección de cálculos con el control de proveedores y pedidos».
+   Un proyecto con `forma: "octogono"` no usa la geometría redonda (calculo-geo.js): sus medidas son las de la
+   hoja técnica `octogono.html` (octogono.js), que se muestra entera en un iframe del mismo sitio y recibe las
+   medidas por el hash. Las piezas, el corte, el croquis, las capas y las variantes son de la redonda: se ocultan.
+   La lista de materiales y los pedidos son una obra de Presupuestos, como cualquier otro proyecto. */
+const DEF_OCT = { ant: 0.85, vh: 1.20, th: 30, side: 2.916, hw: 2.194, dp: 0.051, tabla: 3.30, sol: 0.052, pa: 1.20, pl: 2.40, st: 0.60, N: 24, r0: 1,
+  vL: 0.54, vV: 0.12, hL: 0.68, hV: 0.42, iL: 0.38, iV: 0.50, pc: 0.16 };   // los mismos que DEF de octogono.js
+const CLAVES_OCT = Object.keys(DEF_OCT);
+const CAMPOS_OCT = [["th", "Pendiente del techo", "°"], ["hw", "Alto del muro en el vértice", "m"], ["vL", "Vuelo de la percha del lado", "m"],
+  ["vV", "Vuelo de la percha del vértice", "m"], ["ant", "Antepecho de las ventanas", "m"], ["vh", "Alto de las ventanas", "m"]];
+function esOct(p = proy) { return !!(p && p.forma === "octogono"); }
+function conClavesOct(d) { const o = {}; CLAVES_OCT.forEach(k => { if (d && typeof d[k] === "number" && isFinite(d[k])) o[k] = d[k]; }); return o; }
+function datosParaLink() {
+  if (esOct()) return { forma: "octogono", ...conClavesOct(P) };
+  const datos = {}; CLAVES.forEach(k => { if (isFinite(P[k])) datos[k] = P[k]; }); return datos;
+}
+const urlOct = (extra = "") => "./octogono.html?v=1" + extra + "#embebida=1&d=" + encodeURIComponent(JSON.stringify(conClavesOct(P)));
+function formaEnPantalla() {
+  const o = esOct();
+  ["v3", "campos"].forEach(id => $(id).classList.toggle("hide", o));
+  document.querySelectorAll("#t-datos > p.gris, #t-datos > .row").forEach(x => x.classList.toggle("hide", o));
+  $("oct-medidas").classList.toggle("hide", !o);
+  ["piezas", "corte", "croquis", "capas"].forEach(k => { const b = document.querySelector(`#pest button[data-p="${k}"]`); if (b) b.classList.toggle("hide", o); });
+  if (o) { $("vars").classList.add("hide"); pintarOct(); }
+}
+let relojOct = null;
+function pintarOct() {
+  $("oct-campos").innerHTML = CAMPOS_OCT.map(([k, t, u]) => `<label><span class="k">${esc(t)}</span>
+    <span class="row" style="gap:.3rem;align-items:center"><input type="number" step="any" inputmode="decimal" data-ko="${k}" value="${esc(String(P[k]))}" style="flex:1">
+    <span class="u">${u}</span></span></label>`).join("");
+  $("oct-abrir").href = urlOct().replace("embebida=1&", "");
+  $("oct-ifr").src = urlOct("&t=" + Date.now());
+}
+$("oct-campos").addEventListener("input", (e) => {
+  const k = e.target.dataset.ko, v = parseFloat(String(e.target.value).replace(",", "."));
+  if (!k || !(v > 0)) return;
+  P[k] = v; sucio = true; pintarPiezas();
+  clearTimeout(relojOct); relojOct = setTimeout(() => { $("oct-ifr").src = urlOct("&t=" + Date.now()); $("oct-abrir").href = urlOct().replace("embebida=1&", ""); }, 700);
+});
+addEventListener("message", (ev) => {
+  if (ev.origin !== location.origin || !ev.data || !(ev.data.octogono > 0)) return;
+  $("oct-ifr").style.height = Math.min(30000, ev.data.octogono + 20) + "px";
+});
+
+/* ═══ la CARPETA DEL CLIENTE (calculo-53, 13-dic-2026) ════════════════════════
+   Mauro: «un acceso a las conversaciones con el cliente donde se sistematicen los acuerdos y avances… que genere
+   automáticamente un documento donde se vaya estableciendo el proyecto… lo que se le transmitió y se compartió…
+   un control de pagos… visibles para el cliente en una sesión protegida bajo clave». Vive en `carpetas/{id del
+   cálculo}` (carpeta.js; REGLAS.txt v15). El cliente la abre en cliente.html?c=<id> con su cuenta: mail
+   confirmado y anotado acá. Todo lo de la carpeta lo ve el cliente. */
+let carpeta = null, consultasT = null;
+const urlCliente = () => new URL("./cliente.html?c=" + encodeURIComponent(proy.id), location.href).href;
+async function abrirCarpeta() {
+  const hay = !!(proy && proy.id);
+  $("c-sin").classList.toggle("hide", hay); $("c-cuerpo").classList.toggle("hide", !hay);
+  if (!hay) return;
+  if (!carpeta) {
+    $("c-acuerdos").innerHTML = '<div class="empty">Cargando…</div>';
+    try { const d = await getDoc(doc(db, "carpetas", proy.id)); carpeta = d.exists() ? CAR.normalizar(d.data()) : null; }
+    catch (e) { $("c-acuerdos").innerHTML = `<div class="empty">${esc(CY.explicar(e))}</div>`; return; }
+    if (!carpeta) carpeta = CAR.normalizar({ titulo: proy.nombre || "", cliente: proy.cliente || "" });
+    carpeta._nueva = !carpeta.acuerdos.length && !carpeta.mails.length && !carpeta.documentos.length && !carpeta.pagos.length;
+  }
+  if (consultasT === null && CY.puede("consultas")) {
+    consultasT = [];
+    try { consultasT = (await getDocs(collection(db, "consultas"))).docs.map(d => ({ id: d.id, n: ((d.data().cliente || {}).nombre || d.id) })).sort((a, b) => a.n.localeCompare(b.n)); }
+    catch { consultasT = []; }
+  }
+  pintarCarpeta();
+}
+function pintarCarpeta() {
+  const c = carpeta;
+  $("c-titulo").value = c.titulo; $("c-cliente").value = c.cliente; $("c-mails").value = c.mails.join("\n"); $("c-pres").value = c.presentacion;
+  const ops = (consultasT || []).map(x => `<option value="${esc(x.id)}">${esc(x.n)}</option>`).join("");
+  $("c-consulta").innerHTML = `<option value="">— ninguna —</option>${ops}${c.consulta && !(consultasT || []).some(x => x.id === c.consulta) ? `<option value="${esc(c.consulta)}">${esc(c.consulta)}</option>` : ""}`;
+  $("c-consulta").value = c.consulta || "";
+  $("c-acceso").innerHTML = `<p class="ayuda" style="margin:0">${c.mails.length
+      ? `La página del cliente: <b>${esc(urlCliente())}</b>. Entra con <b>su mail</b> y una clave que crea él la primera vez; tiene que
+        confirmar el mail (le llega un enlace). Nadie más la ve: ni sin cuenta, ni con otro mail.`
+      : "Sin mails todavía: nadie de afuera puede abrir la carpeta."}</p>
+    <div class="row">${c.mails.length ? `<button class="btn" id="c-copiar" type="button">Copiar el link del cliente</button>` : ""}
+    ${c.consulta ? `<a class="btn" href="./consultas.html?c=${encodeURIComponent(c.consulta)}">Abrir la conversación</a>` : ""}</div>`;
+  const est = (lista, v) => (lista.find(([k]) => k === v) || [, v])[1];
+  const orden = (xs) => [...xs].sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
+  $("c-acuerdos").innerHTML = orden(c.acuerdos).map(a => `<div class="car-item"><div class="cab"><span class="f">${esc(a.fecha)}</span><b>${esc(a.tema || "—")}</b>
+      <span class="est ${esc(a.estado)}">${esc(est(CAR.ESTADOS_ACUERDO, a.estado))}</span><button class="btn" type="button" data-c-editar="acuerdos:${esc(a.id)}">Editar</button></div>
+      ${a.texto ? `<div class="txt">${esc(a.texto)}</div>` : ""}</div>`).join("") || '<p class="ayuda">Todavía nada.</p>';
+  $("c-docs").innerHTML = orden(c.documentos).map(d => `<div class="car-item"><div class="cab"><span class="f">${esc(d.fecha)}</span><b>${esc(d.titulo)}</b>
+      ${d.tipo === "link" ? `<a class="btn" href="${esc(d.url)}" target="_blank" rel="noopener">Abrir</a>` : `<button class="btn" type="button" data-c-leer="${esc(d.id)}">Leer</button>`}
+      <button class="btn" type="button" data-c-editar="documentos:${esc(d.id)}">Editar</button></div>
+      ${d.nota ? `<div class="txt gris">${esc(d.nota)}</div>` : ""}<div class="doc hide" data-c-texto="${esc(d.id)}">${d.tipo === "texto" ? CAR.textoAHtml(d.texto) : ""}</div></div>`).join("") || '<p class="ayuda">Todavía nada.</p>';
+  const T = CAR.totalesPagos(c.pagos);
+  $("c-pagos").innerHTML = (c.pagos.length ? `<p class="car-tot"><b>Pagado:</b> ${esc(CAR.totalesEnTexto(T.pagado))} · <b>Previsto:</b> ${esc(CAR.totalesEnTexto(T.previsto))}</p>` : "")
+    + (orden(c.pagos).map(p => `<div class="car-item"><div class="cab"><span class="f">${esc(p.fecha)}</span><b>${esc(p.concepto)}</b>
+      <span>${esc(CAR.plata(p.importe, p.moneda))}</span><span class="est ${esc(p.estado)}">${esc(est(CAR.ESTADOS_PAGO, p.estado))}</span>
+      <button class="btn" type="button" data-c-editar="pagos:${esc(p.id)}">Editar</button></div>${p.nota ? `<div class="txt gris">${esc(p.nota)}</div>` : ""}</div>`).join("") || '<p class="ayuda">Todavía no hay pagos.</p>');
+  if (!$("c-doc").classList.contains("hide")) $("c-doc").innerHTML = docDelAcuerdo();
+}
+const docDelAcuerdo = () => CAR.documentoAcuerdo(carpeta, { propuestaUrl: (proy.entrega && proy.entrega.token && proy.entrega.activo !== false) ? urlEntrega(proy.entrega.token) : "" });
+async function guardarCarpeta(aviso = "Carpeta guardada") {
+  const cuerpo = { ...CAR.normalizar(carpeta), calculo: proy.id,
+    propuesta: (proy.entrega && proy.entrega.token) || "", actualizadoISO: new Date().toISOString(), actualizadoPor: yo.email };
+  await setDoc(doc(db, "carpetas", proy.id), cuerpo);
+  carpeta = CAR.normalizar(cuerpo); CY.aviso(aviso); pintarCarpeta();
+}
+$("c-guardar").addEventListener("click", async () => {
+  const mails = CAR.leerMails($("c-mails").value);
+  const escritos = $("c-mails").value.split(/[\s,;]+/).filter(Boolean).length;
+  if (escritos > mails.length && !confirm("Algún mail no parece válido (o hay más de cinco) y no se va a guardar. ¿Seguir?")) return;
+  Object.assign(carpeta, { titulo: $("c-titulo").value, cliente: $("c-cliente").value, mails, presentacion: $("c-pres").value, consulta: $("c-consulta").value });
+  const b = $("c-guardar"); b.disabled = true;
+  try { await guardarCarpeta(); } catch (e) { CY.aviso(CY.explicar(e), true); } finally { b.disabled = false; }
+});
+$("c-acceso").addEventListener("click", async (ev) => {
+  if (!ev.target.closest("#c-copiar")) return;
+  try { await navigator.clipboard.writeText(urlCliente()); CY.aviso("Link copiado"); } catch { CY.aviso("No pude copiar.", true); }
+});
+const FORMS = {
+  acuerdos: { tit: "Acuerdo o avance", campos: (x) => `
+      <div class="dos"><label><span class="k">Fecha</span><input type="date" name="fecha" value="${esc(x.fecha || new Date().toISOString().slice(0, 10))}"></label>
+      <label><span class="k">Estado</span><select name="estado">${CAR.ESTADOS_ACUERDO.map(([k, t]) => `<option value="${k}"${x.estado === k ? " selected" : ""}>${t}</option>`).join("")}</select></label></div>
+      <label><span class="k">Tema</span><input name="tema" maxlength="120" value="${esc(x.tema || "")}"></label>
+      <label><span class="k">Qué se habló o se decidió</span><textarea name="texto" rows="5" maxlength="3000">${esc(x.texto || "")}</textarea></label>`, de: CAR.acuerdoDeForm },
+  documentos: { tit: "Documento compartido", campos: (x) => `
+      <div class="dos"><label><span class="k">Fecha</span><input type="date" name="fecha" value="${esc(x.fecha || new Date().toISOString().slice(0, 10))}"></label>
+      <label><span class="k">Tipo</span><select name="tipo"><option value="link"${x.tipo !== "texto" ? " selected" : ""}>Enlace (https)</option><option value="texto"${x.tipo === "texto" ? " selected" : ""}>Texto</option></select></label></div>
+      <label><span class="k">Título</span><input name="titulo" maxlength="120" value="${esc(x.titulo || "")}"></label>
+      <label><span class="k">Enlace</span><input name="url" maxlength="600" inputmode="url" value="${esc(x.url || "")}" placeholder="https://…"></label>
+      <label><span class="k">Texto · «## » es un título, «- » una lista, un renglón en blanco separa párrafos</span><textarea name="texto" rows="8" maxlength="20000">${esc(x.texto || "")}</textarea></label>
+      <label><span class="k">Nota (opcional)</span><input name="nota" maxlength="400" value="${esc(x.nota || "")}"></label>`, de: CAR.documentoDeForm },
+  pagos: { tit: "Pago", campos: (x) => `
+      <div class="dos"><label><span class="k">Fecha</span><input type="date" name="fecha" value="${esc(x.fecha || new Date().toISOString().slice(0, 10))}"></label>
+      <label><span class="k">Estado</span><select name="estado">${CAR.ESTADOS_PAGO.map(([k, t]) => `<option value="${k}"${x.estado === k ? " selected" : ""}>${t}</option>`).join("")}</select></label></div>
+      <label><span class="k">Concepto</span><input name="concepto" maxlength="160" value="${esc(x.concepto || "")}" placeholder="Seña, segundo pago, saldo al terminar…"></label>
+      <div class="dos"><label><span class="k">Importe</span><input name="importe" inputmode="decimal" value="${x.importe != null ? esc(String(x.importe).replace(".", ",")) : ""}"></label>
+      <label><span class="k">Moneda</span><select name="moneda">${CAR.MONEDAS.map(m => `<option${(x.moneda || "USD") === m ? " selected" : ""}>${m}</option>`).join("")}</select></label></div>
+      <label><span class="k">Nota (opcional)</span><input name="nota" maxlength="300" value="${esc(x.nota || "")}"></label>`, de: CAR.pagoDeForm },
+};
+function abrirForm(lista, id) {
+  const x = id ? (carpeta[lista].find(y => y.id === id) || {}) : {};
+  const f = $("c-form"), F = FORMS[lista];
+  f.innerHTML = `<h3 style="margin:0 0 .5rem">${id ? "Editar" : "Nuevo"}: ${F.tit.toLowerCase()}</h3><form class="ent" data-lista="${lista}" data-id="${esc(id || "")}">${F.campos(x)}
+    <p class="ayuda" data-error style="color:var(--rojo,#c33)"></p>
+    <div class="row"><button class="btn p" type="submit">Guardar</button><button class="btn" type="button" data-c-cancelar>Cancelar</button>
+    ${id ? `<button class="btn d" type="button" data-c-quitar>Quitar</button>` : ""}</div></form>`;
+  f.classList.remove("hide");
+  const ancla = { acuerdos: "c-acuerdos", documentos: "c-docs", pagos: "c-pagos" }[lista];
+  $(ancla).after(f);
+  f.scrollIntoView({ block: "nearest" });
+}
+$("t-carpeta").addEventListener("click", (ev) => {
+  const n = ev.target.closest("[data-c-nuevo]"); if (n) { abrirForm(n.dataset.cNuevo, null); return; }
+  const e = ev.target.closest("[data-c-editar]"); if (e) { const [l, id] = e.dataset.cEditar.split(":"); abrirForm(l, id); return; }
+  const l = ev.target.closest("[data-c-leer]"); if (l) { const d = document.querySelector(`[data-c-texto="${CSS.escape(l.dataset.cLeer)}"]`); if (d) d.classList.toggle("hide"); return; }
+  if (ev.target.closest("[data-c-cancelar]")) { $("c-form").classList.add("hide"); return; }
+  if (ev.target.closest("[data-c-quitar]")) {
+    const fm = $("c-form").querySelector("form"), lista = fm.dataset.lista, id = fm.dataset.id;
+    if (!confirm("¿Quitarlo de la carpeta? El cliente deja de verlo.")) return;
+    carpeta[lista] = carpeta[lista].filter(y => y.id !== id);
+    guardarCarpeta("Quitado").then(() => $("c-form").classList.add("hide")).catch(err => CY.aviso(CY.explicar(err), true));
+  }
+});
+$("c-form").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const fm = ev.target, lista = fm.dataset.lista, id = fm.dataset.id || null;
+  const f = Object.fromEntries(new FormData(fm).entries());
+  const antes = id ? carpeta[lista].find(y => y.id === id) : {};
+  const r = FORMS[lista].de(f, antes || {});
+  if (!r.ok) { fm.querySelector("[data-error]").textContent = r.error; return; }
+  carpeta[lista] = id ? carpeta[lista].map(y => y.id === id ? r.valor : y) : [...carpeta[lista], r.valor];
+  try { await guardarCarpeta(id ? "Cambiado" : "Agregado"); $("c-form").classList.add("hide"); }
+  catch (e) { fm.querySelector("[data-error]").textContent = CY.explicar(e); }
+});
+$("c-ver-doc").addEventListener("click", () => {
+  const d = $("c-doc"); d.classList.toggle("hide");
+  if (!d.classList.contains("hide")) d.innerHTML = docDelAcuerdo();
+  $("c-ver-doc").textContent = d.classList.contains("hide") ? "Verlo" : "Ocultarlo";
+});
+$("c-imprimir").addEventListener("click", () => {
+  const w = open("", "_blank"); if (!w) { CY.aviso("El navegador no dejó abrir la ventana.", true); return; }
+  w.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(carpeta.titulo || "Acuerdo del proyecto")}</title>
+    <style>body{font:15px/1.5 system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;color:#111}${CAR.CSS_DOC}</style></head><body><div class="doc">${docDelAcuerdo()}</div>
+    <script>setTimeout(()=>print(),300)<\/script></body></html>`);
+  w.document.close();
+});
+{ const st = document.createElement("style"); st.textContent = CAR.CSS_DOC; document.head.append(st); }
+
 function texto() {
   const L = [];
   L.push("CASAYOURTE · CÁLCULO DE TALLER");
@@ -1948,7 +2227,8 @@ function texto() {
   L.push(new Date().toISOString().slice(0,16).replace("T"," "));
   L.push("");
   L.push("MEDIDAS");
-  CAMPOS.forEach(c => { if (c[0] !== "·") L.push(`  ${c[1].replace(/<[^>]+>/g,"")}: ${P[c[0]]}`); });
+  if (esOct()) CAMPOS_OCT.forEach(([k, t, u]) => L.push(`  ${t}: ${P[k]} ${u}`));
+  else CAMPOS.forEach(c => { if (c[0] !== "·") L.push(`  ${c[1].replace(/<[^>]+>/g,"")}: ${P[c[0]]}`); });
   L.push("");
   document.querySelectorAll("#salida .tarj").forEach(t => {
     L.push((t.querySelector("h3")?.textContent || "").toUpperCase());
@@ -1964,7 +2244,7 @@ function texto() {
   return L.join("\n");
 }
 $("copiar").addEventListener("click", async () => {
-  if (pest !== "piezas") verPestaña("piezas");
+  if (pest !== "piezas" && !esOct()) verPestaña("piezas");
   try { await navigator.clipboard.writeText(texto()); CY.aviso("Copiado al portapapeles"); }
   catch (e) { CY.aviso("No pude copiar al portapapeles.", true); }
 });

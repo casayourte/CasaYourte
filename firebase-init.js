@@ -1,6 +1,7 @@
 // ═══════════════════════════════════════════════════════════════
 //  CASAYOURTE — firebase-init.js
-//  Sello: init-3 (27-oct-2026: exporta `Bytes`, para las capturas y los
+//  Sello: init-4 (13-dic-2026: exporta `sendEmailVerification`, para que el
+//  cliente confirme su mail en cliente.html). init-3 (27-oct-2026: exporta `Bytes`, para las capturas y los
 //  audios privados de una consulta — consultas-2)
 //  Punto ÚNICO de contacto con el SDK de Firebase.
 //  Regla (Libro 1 §3.1): ninguna página importa de gstatic
@@ -61,7 +62,8 @@ export let app, db, auth;
 export let doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc,
            collection, serverTimestamp, writeBatch, Bytes;
 export let onAuthStateChanged, signInWithEmailAndPassword,
-           createUserWithEmailAndPassword, signOut, sendPasswordResetEmail;
+           createUserWithEmailAndPassword, signOut, sendPasswordResetEmail,
+           sendEmailVerification;
 
 /* `false` mientras no anduvo. Lo mira `diagnostico.html`. */
 export let cargado = false;
@@ -107,7 +109,7 @@ export function cargarFirebase() {
 
     ({ onAuthStateChanged, signInWithEmailAndPassword,
        createUserWithEmailAndPassword, signOut,
-       sendPasswordResetEmail } = modAuth);
+       sendPasswordResetEmail, sendEmailVerification } = modAuth);
     ({ doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc,
        collection, serverTimestamp, writeBatch, Bytes } = modFs);
 

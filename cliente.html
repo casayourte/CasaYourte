@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Tu proyecto · CasaYourte</title>
+<!-- cliente-1 (13-dic-2026). La CARPETA DEL CLIENTE, con clave. Mauro, 13-dic-2026: «… lo que se le transmitió y se
+     compartió al cliente … una especie de documento que se vaya escribiendo sobre el acuerdo del proyecto y un control
+     de pagos … visibles para el cliente en una sesión que está protegida bajo clave para que quede guardada en la base
+     de datos y no pública en Internet». cliente.html?c=<id del cálculo>. El cliente entra con SU mail y una clave que
+     crea él (Firebase Authentication; nadie maneja la clave de otro) y confirma el mail; la regla de `carpetas/`
+     (REGLAS.txt v15) le deja leer ESA carpeta, de a una, sólo si su mail confirmado está en `mails`. La página sólo
+     lee: no escribe nada en la base. El documento del acuerdo lo arma carpeta.js, el mismo que en Cálculos. -->
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..600&family=Instrument+Sans:wght@400..700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#181614;--ink-2:#242019;--line:#35302a;--wool:#EFE8DA;--dim:#A89E8C;--blond:#DCA96B;--rojo:#e08a7a;
+  --disp:"Fraunces",Georgia,serif;--body:"Instrument Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;--pad:max(16px,5vw)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--ink);color:var(--wool);font-family:var(--body);line-height:1.55;-webkit-text-size-adjust:100%;overflow-x:clip}
+h1,h2,h3{font-family:var(--disp);font-weight:500;margin:0;line-height:1.15}
+a{color:var(--blond)}
+header{border-bottom:1px solid var(--line);padding:.8rem var(--pad);display:flex;align-items:center;gap:.8rem}
+header .mark{font-family:var(--disp);font-size:.95rem;letter-spacing:.16em;font-weight:600;color:var(--wool);text-decoration:none;text-transform:uppercase;flex:1}
+header .mark span{color:var(--blond)}
+main{max-width:52rem;margin:0 auto;padding:clamp(1.4rem,5vw,3rem) var(--pad) 4rem}
+.eyebrow{font-family:var(--mono);font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--blond);display:block;margin-bottom:.7rem}
+h1{font-size:clamp(1.7rem,6vw,2.6rem)}
+h2{font-size:1.35rem;margin:2rem 0 .6rem}
+.gris{color:var(--dim)}
+.caja{background:var(--ink-2);border:1px solid var(--line);border-radius:8px;padding:1rem 1.1rem;margin:.8rem 0}
+form{display:grid;gap:.7rem;max-width:24rem}
+label{display:grid;gap:.25rem;font-size:.9rem;color:var(--dim)}
+input{font:16px var(--body);padding:.6rem .7rem;border-radius:6px;border:1px solid var(--line);background:var(--ink);color:var(--wool);width:100%}
+.btn{font:600 .92rem var(--body);padding:.6rem 1rem;border-radius:6px;border:1px solid var(--line);background:none;color:var(--wool);cursor:pointer;text-decoration:none;display:inline-block}
+.btn.p{background:var(--blond);color:var(--ink);border-color:var(--blond)}
+.btn:disabled{opacity:.5}
+.row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.msg{font-size:.9rem;min-height:1.2em}
+.msg.err{color:var(--rojo)}
+.hide{display:none!important}
+.docs{display:grid;gap:.6rem}
+.docs .d{background:var(--ink-2);border:1px solid var(--line);border-radius:8px;padding:.7rem .9rem}
+.docs .d .f{font-family:var(--mono);font-size:.66rem;color:var(--dim)}
+.docs .d .cuerpo{margin-top:.5rem;border-top:1px solid var(--line);padding-top:.4rem}
+.doc a{word-break:break-all}
+</style>
+</head>
+<body>
+<header><a class="mark" href="./">Casa<span>Yourte</span></a><button class="btn hide" id="salir" type="button">Salir</button></header>
+<main>
+  <span class="eyebrow">Tu proyecto</span>
+  <div id="cargando" class="gris">Cargando…</div>
+
+  <section id="v-entrar" class="hide">
+    <h1>Tu carpeta del proyecto</h1>
+    <p class="gris">Acá están los acuerdos, lo que te compartimos y los pagos. Entrás con tu mail y tu clave. La primera vez,
+    creá la clave: te llega un mail para confirmar que la dirección es tuya.</p>
+    <form id="f-entrar" class="caja" autocomplete="on">
+      <label>Tu mail<input id="mail" type="email" autocomplete="username" required></label>
+      <label>Tu clave<input id="clave" type="password" autocomplete="current-password" minlength="6" required></label>
+      <div class="row"><button class="btn p" type="submit">Entrar</button>
+        <button class="btn" type="button" id="crear">Es la primera vez: crear mi clave</button></div>
+      <div class="row"><button class="btn" type="button" id="olvide" style="padding:.35rem .6rem;font-size:.82rem">Me olvidé la clave</button></div>
+      <p class="msg" id="msg-entrar" role="status"></p>
+    </form>
+  </section>
+
+  <section id="v-confirmar" class="hide">
+    <h1>Confirmá tu mail</h1>
+    <p>Te mandamos un mail a <b id="conf-mail"></b> con un enlace. Tocalo, y después volvé acá y apretá «Ya lo confirmé».
+    Si no llega, mirá en el correo no deseado.</p>
+    <div class="row"><button class="btn p" id="ya" type="button">Ya lo confirmé</button>
+      <button class="btn" id="reenviar" type="button">Mandarlo de nuevo</button></div>
+    <p class="msg" id="msg-conf" role="status"></p>
+  </section>
+
+  <section id="v-sin" class="hide">
+    <h1>No encontramos tu carpeta</h1>
+    <p id="sin-txt"></p>
+  </section>
+
+  <section id="v-carpeta" class="hide">
+    <div id="doc" class="doc"></div>
+    <h2>Lo que te compartimos</h2>
+    <div id="docs" class="docs"></div>
+    <p class="gris" style="margin-top:2.5rem;font-size:.85rem">Esta página es privada: sólo la abrís vos, con tu mail y tu clave.
+    Si algo no coincide con lo que hablamos, escribinos.</p>
+  </section>
+</main>
+
+<script type="module">
+import { cargarFirebase, db, auth, doc, getDoc, onAuthStateChanged, signInWithEmailAndPassword,
+         createUserWithEmailAndPassword, signOut, sendPasswordResetEmail, sendEmailVerification } from "./firebase-init.js";
+import { documentoAcuerdo, textoAHtml, esc, fechaLarga, CSS_DOC } from "./carpeta.js";
+
+const PAGINA = "cliente-1";
+const $ = (id) => document.getElementById(id);
+const id = new URLSearchParams(location.search).get("c") || "";
+// El ojo de las contraseñas y el registro de errores: los del panel, diferidos (si no bajan, la página anda igual).
+import("https://maurogasta-crypto.github.io/datos/ojos.js").catch(() => {});
+import("https://maurogasta-crypto.github.io/datos/errores.js").catch(() => {});
+{ const st = document.createElement("style"); st.textContent = CSS_DOC; document.head.append(st); }
+
+const ver = (v) => ["cargando", "v-entrar", "v-confirmar", "v-sin", "v-carpeta"].forEach((x) => $(x).classList.toggle("hide", x !== v));
+const msg = (el, t, err = false) => { $(el).textContent = t; $(el).classList.toggle("err", err); };
+const EXPLICA = {
+  "auth/invalid-credential": "El mail o la clave no coinciden. Si es la primera vez, creá tu clave.",
+  "auth/wrong-password": "La clave no coincide.", "auth/user-not-found": "No hay una cuenta con ese mail: creá tu clave.",
+  "auth/email-already-in-use": "Ya hay una cuenta con ese mail: entrá con tu clave (o pedí una nueva con «Me olvidé la clave»).",
+  "auth/weak-password": "La clave tiene que tener al menos 6 caracteres.", "auth/invalid-email": "El mail no parece válido.",
+  "auth/too-many-requests": "Demasiados intentos: esperá unos minutos.", "auth/network-request-failed": "Sin conexión: probá de nuevo.",
+};
+const explicar = (e) => EXPLICA[e && e.code] || (e && e.message) || String(e);
+
+if (!id) { ver("v-sin"); $("sin-txt").textContent = "El enlace está incompleto: pedinos el link de nuevo."; }
+else {
+  try { await cargarFirebase(); }
+  catch (e) { ver("v-sin"); $("sin-txt").textContent = "No se pudo conectar (" + explicar(e) + "). Probá de nuevo en un rato."; throw e; }
+  onAuthStateChanged(auth, (u) => mostrar(u));
+}
+
+async function mostrar(u) {
+  $("salir").classList.toggle("hide", !u);
+  if (!u) { ver("v-entrar"); return; }
+  if (!u.emailVerified) { $("conf-mail").textContent = u.email; ver("v-confirmar"); return; }
+  ver("cargando");
+  try {
+    const d = await getDoc(doc(db, "carpetas", id));
+    if (!d.exists()) throw Object.assign(new Error("no"), { code: "permission-denied" });
+    pintar(d.data());
+  } catch (e) {
+    ver("v-sin");
+    $("sin-txt").innerHTML = /permission|insufficient/i.test(String(e.code || e.message))
+      ? `Esta carpeta no está a nombre de <b>${esc(u.email)}</b>. Si te escribimos a otro mail, entrá con ése; si no, avisanos.`
+      : esc("No se pudo leer: " + explicar(e));
+  }
+}
+
+function pintar(c) {
+  document.title = (c.titulo || "Tu proyecto") + " · CasaYourte";
+  const url = c.propuesta ? new URL("./propuesta.html?p=" + encodeURIComponent(c.propuesta), location.href).href : "";
+  $("doc").innerHTML = documentoAcuerdo(c, { propuestaUrl: url })
+    + `<p class="row no-imprimir" style="margin-top:1rem"><button class="btn" type="button" onclick="print()">Imprimir o guardar en PDF</button></p>`;
+  const ds = [...(c.documentos || [])].sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
+  $("docs").innerHTML = ds.map((d, i) => `<div class="d"><div class="f">${esc(fechaLarga(d.fecha))}</div><b>${esc(d.titulo)}</b>
+      ${d.nota ? `<div class="gris" style="font-size:.88rem">${esc(d.nota)}</div>` : ""}
+      <div class="row" style="margin-top:.4rem">${d.tipo === "link" && /^https:\/\//.test(d.url || "")
+        ? `<a class="btn" href="${esc(d.url)}" target="_blank" rel="noopener">Abrir</a>`
+        : `<button class="btn" type="button" data-leer="${i}">Leer</button>`}</div>
+      ${d.tipo === "texto" ? `<div class="cuerpo doc hide" id="dt-${i}">${textoAHtml(d.texto)}</div>` : ""}</div>`).join("")
+    || '<p class="gris">Todavía nada.</p>';
+  ver("v-carpeta");
+}
+$("docs").addEventListener("click", (ev) => {
+  const b = ev.target.closest("[data-leer]"); if (!b) return;
+  const el = $("dt-" + b.dataset.leer); el.classList.toggle("hide"); b.textContent = el.classList.contains("hide") ? "Leer" : "Cerrar";
+});
+
+$("f-entrar").addEventListener("submit", async (ev) => {
+  ev.preventDefault(); msg("msg-entrar", "Entrando…");
+  try { await signInWithEmailAndPassword(auth, $("mail").value.trim(), $("clave").value); msg("msg-entrar", ""); }
+  catch (e) { msg("msg-entrar", explicar(e), true); }
+});
+$("crear").addEventListener("click", async () => {
+  const m = $("mail").value.trim(), k = $("clave").value;
+  if (!m || k.length < 6) { msg("msg-entrar", "Escribí tu mail y una clave nueva de al menos 6 caracteres; después tocá «crear».", true); return; }
+  msg("msg-entrar", "Creando…");
+  try { const r = await createUserWithEmailAndPassword(auth, m, k); await sendEmailVerification(r.user); msg("msg-entrar", ""); }
+  catch (e) { msg("msg-entrar", explicar(e), true); }
+});
+$("olvide").addEventListener("click", async () => {
+  const m = $("mail").value.trim();
+  if (!m) { msg("msg-entrar", "Escribí tu mail arriba y tocá de nuevo.", true); return; }
+  try { await sendPasswordResetEmail(auth, m); msg("msg-entrar", "Si hay una cuenta con ese mail, te llegó un enlace para poner una clave nueva."); }
+  catch (e) { msg("msg-entrar", explicar(e), true); }
+});
+$("ya").addEventListener("click", async () => {
+  const u = auth.currentUser; if (!u) return;
+  msg("msg-conf", "Mirando…");
+  try { await u.reload(); if (auth.currentUser.emailVerified) { await auth.currentUser.getIdToken(true); msg("msg-conf", ""); mostrar(auth.currentUser); }
+        else msg("msg-conf", "Todavía figura sin confirmar. Tocá el enlace del mail y probá de nuevo.", true); }
+  catch (e) { msg("msg-conf", explicar(e), true); }
+});
+$("reenviar").addEventListener("click", async () => {
+  try { await sendEmailVerification(auth.currentUser); msg("msg-conf", "Listo: te llegó otro mail."); } catch (e) { msg("msg-conf", explicar(e), true); }
+});
+$("salir").addEventListener("click", () => signOut(auth));
+console.debug(PAGINA);
+</script>
+</body>
+</html>
