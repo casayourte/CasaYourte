@@ -1,6 +1,11 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // presupuestos.js — Pedir precio de materiales a proveedores y compararlos.
-// Sello: presupuestos-js-5 (25-nov-2026: los OPCIONALES —un material con `opcional: "<la opción>"`— se muestran
+// Sello: presupuestos-js-13 (13-dic-2026: el APORTE —un material con `aporte: true`, lo que pone CasaYourte de lo suyo,
+//   usado, y le cobra al cliente— va aparte con su total; la carga A MANO de un material (`materialDeForm`) y de los
+//   enlaces de la obra (`leerEnlaces`); el mail del pedido con la presentación de la obra (`introMail`). Mauro: «el costo
+//   de los materiales que yo aportaría… mi venta de materiales usados» y «la interfaz para modificar y cargar estas
+//   informaciones en el caso de que yo lo quiera hacer manualmente»)
+// presupuestos-js-5 (25-nov-2026: los OPCIONALES —un material con `opcional: "<la opción>"`— se muestran
 //   aparte, con su subtotal por opción, y NO suman al costo de materiales; Mauro: «parquet flotante o de madera, como opcionales»)
 // presupuestos-js-4 (25-nov-2026: entra el REAL (BRL) y el COSTO DE MATERIALES por sección:
 //   lo cotizado por un proveedor, y si no hay, un precio de referencia; lo que no tiene ninguno, a la vista)
@@ -28,7 +33,7 @@
 // Sin Firebase y sin DOM: lo prueba `node pruebas-presupuestos.mjs`.
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const VERSION_PRESUPUESTOS = "presupuestos-js-12";
+export const VERSION_PRESUPUESTOS = "presupuestos-js-13";
 
 export const ESTADOS = [
   ["por_pedir", "Por pedir: el mail está listo y sin mandar"],
@@ -52,6 +57,7 @@ export const RUBROS = [
   ["telas", "Telas interiores"],
   ["policarbonato", "Policarbonato y domo"],
   ["vidrios", "Vidrios (vidriería)"],
+  ["aberturas", "Aberturas (puertas y ventanas)"],   // presupuestos-js-13
   ["fijaciones", "Bulones, tornillos y herrajes"],
   ["otros", "Otros"],
 ];
@@ -152,7 +158,8 @@ export function mailDePedido(pres, proveedor, ids, { firma = "Mauro Gastaldello 
   const cuerpo = [
     `Hola${proveedor && proveedor.nombre ? `, ${proveedor.nombre}` : ""}:`,
     "",
-    "Les escribo de CasaYourte: construimos yurtas (casas circulares de madera y lona) y estamos armando el presupuesto de una de 5 m de diámetro en Uruguay.",
+    // presupuestos-js-13: la obra dice de qué se trata (`introMail`); sin eso, el texto de siempre
+    txt(pres && pres.introMail, 600) || "Les escribo de CasaYourte: construimos yurtas (casas circulares de madera y lona) y estamos armando el presupuesto de una de 5 m de diámetro en Uruguay.",
     "",
     "¿Nos podrían pasar precio y disponibilidad de lo siguiente?",
     "",
@@ -239,11 +246,18 @@ function costoAuto(fila, ref) {
 }
 
 export function costoDeMateriales(pres, pedidos, proveedores) {
-  const secciones = [], opcionales = [];
+  const secciones = [], opcionales = [], aporte = { filas: [], total: {}, faltan: 0 };
   const total = {}, cuenta = { cotizado: 0, referencia: 0, falta: 0 };
   for (const fila of comparativa(pres, pedidos, proveedores)) {
     const costo = costoDe(fila);
     // Un OPCIONAL va a su opción, con su subtotal, y no toca el total ni la cuenta de lo que falta.
+    // presupuestos-js-13: el APORTE (lo que pone CasaYourte, usado) va aparte; su precio es la referencia (lo que se cobra).
+    if (fila.material.aporte === true) {
+      aporte.filas.push({ material: fila.material, costo });
+      if (costo.tipo === "falta") aporte.faltan++;
+      else aporte.total[costo.moneda] = (aporte.total[costo.moneda] || 0) + costo.total;
+      continue;
+    }
     const op = txt(fila.material.opcional, 80);
     if (op) {
       let o = opcionales.find((x) => x.opcion === op);
@@ -265,7 +279,7 @@ export function costoDeMateriales(pres, pedidos, proveedores) {
     total[costo.moneda] = (total[costo.moneda] || 0) + costo.total;
   }
   opcionales.sort((a, b) => a.opcion.localeCompare(b.opcion));
-  return { secciones, opcionales, total, cuenta, faltan: secciones.flatMap((x) => x.filas.filter((f) => f.costo.tipo === "falta").map((f) => f.material)) };
+  return { secciones, opcionales, aporte, total, cuenta, faltan: secciones.flatMap((x) => x.filas.filter((f) => f.costo.tipo === "falta").map((f) => f.material)) };
 }
 
 
@@ -514,3 +528,49 @@ export function cambioEnTexto(c) {
     : c.tipo === "vuelve" ? `${c.nombre}: vuelve (${c.nuevo.cantidad} ${u})` : `${c.nombre}: ${c.antes} → ${c.nuevo.cantidad} ${u}`;
 }
 
+
+/* ── la carga A MANO (presupuestos-js-13, 13-dic-2026) ───────────────────────
+   Mauro: «generame la interfaz para modificar y cargar estas informaciones en
+   el caso de que yo lo quiera hacer manualmente». Lo que escribe una persona
+   en el formulario de un material se lee con la misma desconfianza que un
+   precio: sin nombre no hay material; la cantidad es un número ≥ 0; el rubro,
+   uno de los conocidos; la referencia, sólo si tiene total y moneda. Un
+   material es de UNA clase: del costo (lo normal), OPCIONAL (con el nombre de
+   su opción) o APORTE de CasaYourte. Lo que el formulario no toca (pieza,
+   proveedor elegido, comentarios) se conserva de `antes`. */
+export const CLASES = [["costo", "Del costo de la obra"], ["opcional", "Opcional (aparte)"], ["aporte", "Aporte de CasaYourte (usado, se cobra)"]];
+const num = (x) => typeof x === "number" ? x : Number(String(x ?? "").trim().replace(/\./g, "").replace(",", "."));
+export function materialDeForm(f, antes = {}) {
+  const nombre = txt(f && f.nombre, 200);
+  if (!nombre) return { error: "Falta el nombre del material." };
+  const cantidad = String((f && f.cantidad) ?? "").trim() === "" ? 0 : num(f.cantidad);
+  if (!isFinite(cantidad) || cantidad < 0) return { error: "La cantidad tiene que ser un número (0 o más)." };
+  const rubro = RUBRO_IDS.includes(f.rubro) ? f.rubro : "otros";
+  const m = { ...antes, nombre, cantidad, unidad: txt(f.unidad, 30), rubro, especificacion: txt(f.especificacion, 600) };
+  const ref = leerRef({ total: f.refTotal, moneda: f.refMoneda, fuente: f.refFuente });
+  if (ref) m.ref = ref; else delete m.ref;
+  delete m.opcional; delete m.aporte;
+  if (f.clase === "opcional") {
+    const op = txt(f.opcion, 80);
+    if (!op) return { error: "Un opcional lleva el nombre de su opción (p. ej. «policarbonato»)." };
+    m.opcional = op;
+  } else if (f.clase === "aporte") m.aporte = true;
+  return { material: m };
+}
+/** La clase de un material ya guardado (para llenar el formulario). */
+export const claseDe = (m) => (m && m.aporte === true) ? "aporte" : (m && txt(m.opcional, 80)) ? "opcional" : "costo";
+/** Un id nuevo para un material: corto, sin acentos, que no pise a otro. */
+export function idDeMaterial(nombre, existentes = []) {
+  const base = "m-" + (String(nombre || "material").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 24) || "material");
+  let id = base, i = 2;
+  while (existentes.includes(id)) id = base + "-" + i++;
+  return id;
+}
+/** Los enlaces de una obra (croquis, planos, la página del cliente): uno por renglón, «título | dirección». Sólo https. */
+export function leerEnlaces(texto) {
+  return String(texto || "").split("\n").map((l) => l.trim()).filter(Boolean).map((l) => {
+    const i = l.lastIndexOf("|"), titulo = (i >= 0 ? l.slice(0, i) : "").trim(), url = (i >= 0 ? l.slice(i + 1) : l).trim();
+    return /^https:\/\/[^\s]+$/.test(url) ? { titulo: txt(titulo, 120) || url.replace(/^https:\/\//, "").slice(0, 60), url: url.slice(0, 500) } : null;
+  }).filter(Boolean).slice(0, 20);
+}
+export const enlacesEnTexto = (lista) => (Array.isArray(lista) ? lista : []).filter((e) => e && e.url).map((e) => `${e.titulo || ""} | ${e.url}`).join("\n");

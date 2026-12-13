@@ -13,7 +13,15 @@
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" href="./icono-192.png">
 <!--
-  presupuestos.html — Presupuestos y proveedores. Sello: presupuestos-13 (ver CY.PANEL)
+  presupuestos.html — Presupuestos y proveedores. Sello: presupuestos-14 (ver CY.PANEL)
+
+  presupuestos-14 (13-dic-2026, Mauro: «generame la interfaz para modificar y cargar estas informaciones en el caso de
+  que yo lo quiera hacer manualmente»): todo lo que carga Claude se puede cargar y corregir A MANO. Un material se
+  agrega o se edita (nombre, cantidad, unidad, rubro, especificación, precio de referencia y su clase: del costo,
+  opcional o APORTE de CasaYourte) y se saca de la lista sin borrarse (`fuera`); la obra se edita (título, nota, la
+  presentación del mail y sus ENLACES: croquis, planos, la página del cliente); un pedido nuevo se arma eligiendo el
+  proveedor y los materiales, y su mail se corrige antes de mandarlo. El APORTE (lo que pone CasaYourte de lo suyo,
+  usado, y le cobra al cliente) va en su propia tabla, con su total, y no suma al costo de materiales.
 
   3-nov-2026, Mauro: «una lista que sea presupuestos y proveedores contando el
   estado del pedido, lo que fue solicitado y esperando, seguir ahí la línea de
@@ -123,6 +131,16 @@
   .costo .t{font-family:var(--mono);font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:var(--dim2)}
   .costo .n{font-family:var(--mono);font-size:1.15rem;margin:.2rem 0}
   .costo table td{padding:.15rem .3rem;font-size:.82rem}
+  .enlaces{display:flex;gap:.4rem;flex-wrap:wrap;margin:.2rem 0 .6rem}
+  .enlaces a{display:inline-flex;gap:.3rem;align-items:center;font-size:.8rem;border:1px solid var(--line);border-radius:999px;padding:.25rem .65rem;color:inherit;text-decoration:none}
+  .enlaces a .material-icons{font-size:1rem;color:var(--blond)}
+  .form{display:grid;grid-template-columns:1fr 1fr;gap:.45rem .6rem}
+  .form .todo{grid-column:1/-1}
+  .form select,.form input,.form textarea{width:100%}
+  .aporte-caja{border:1px dashed var(--blond);border-radius:var(--r);padding:.6rem .75rem;margin:.6rem 0}
+  .elige-mats{max-height:50vh;overflow:auto;border:1px solid var(--line);border-radius:var(--r);padding:.4rem .6rem}
+  .elige-mats label{display:flex;gap:.45rem;align-items:flex-start;font-size:.84rem;padding:.2rem 0}
+  .elige-mats .rubro{padding-top:.5rem}
 </style>
 </head>
 <body>
@@ -165,6 +183,12 @@
     <h1 id="o-titulo">—</h1>
     <p class="gris" id="o-sub"></p>
     <a href="#" id="o-mas" class="hide">Ver la nota entera</a>
+    <div class="enlaces" id="o-enlaces"></div>
+    <div class="row" style="flex-wrap:wrap;gap:.5rem;margin-bottom:.4rem">
+      <button class="btn" type="button" data-editar-obra><span class="material-icons">edit</span> Editar la obra</button>
+      <button class="btn" type="button" data-editar-mat=""><span class="material-icons">add</span> Agregar material</button>
+      <button class="btn" type="button" data-nuevo-ped><span class="material-icons">outgoing_mail</span> Pedido nuevo</button>
+    </div>
     <div class="tabs" id="tabsObra">
       <button data-tab="materiales" class="on">Materiales</button>
       <button data-tab="pedidos">Pedidos</button>
@@ -180,6 +204,52 @@
     <div id="pz-cuerpo"></div>
   </section>
 
+  <!-- presupuestos-14: la carga a mano -->
+  <section id="v-mat" class="hide">
+    <button class="btn" type="button" data-a-obra style="margin-bottom:.8rem"><span class="material-icons">arrow_back</span> Materiales</button>
+    <h1 id="m-titulo">Material</h1>
+    <div class="form">
+      <label class="todo"><span class="k">Nombre</span><input id="m-nombre" maxlength="200"></label>
+      <label><span class="k">Cantidad</span><input id="m-cantidad" inputmode="decimal"></label>
+      <label><span class="k">Unidad</span><input id="m-unidad" maxlength="30" placeholder="u, m², placas, m lineales…"></label>
+      <label><span class="k">Rubro</span><select id="m-rubro"></select></label>
+      <label><span class="k">Clase</span><select id="m-clase"></select></label>
+      <label class="todo hide" id="m-opcion-l"><span class="k">Nombre de la opción</span><input id="m-opcion" maxlength="80" placeholder="p. ej. policarbonato"></label>
+      <label class="todo"><span class="k">Especificación (va en el mail al proveedor)</span><textarea id="m-espec" rows="3" maxlength="600"></textarea></label>
+      <label><span class="k">Precio de referencia (total)</span><input id="m-ref" inputmode="decimal" placeholder="vacío: sin referencia"></label>
+      <label><span class="k">Moneda</span><select id="m-refmon"></select></label>
+      <label class="todo"><span class="k">De dónde sale ese precio</span><input id="m-reffuente" maxlength="300" placeholder="lista de precios, web, presupuesto anterior…"></label>
+    </div>
+    <p class="gris" style="font-size:.8rem">El precio de referencia es el TOTAL de este material (no por unidad). Cuenta mientras ningún proveedor lo cotice. En un aporte de CasaYourte, es lo que se le cobra al cliente.</p>
+    <div class="row" style="flex-wrap:wrap;gap:.5rem;margin-top:.6rem">
+      <button class="btn p" type="button" id="m-guardar">Guardar</button>
+      <button class="btn hide" type="button" id="m-sacar"><span class="material-icons">remove_circle_outline</span> Sacar de la lista</button>
+      <span class="gris" id="m-dice"></span>
+    </div>
+  </section>
+
+  <section id="v-editobra" class="hide">
+    <button class="btn" type="button" data-a-obra style="margin-bottom:.8rem"><span class="material-icons">arrow_back</span> La obra</button>
+    <h1>Editar la obra</h1>
+    <div class="form">
+      <label class="todo"><span class="k">Título</span><input id="eo-titulo" maxlength="160"></label>
+      <label class="todo"><span class="k">Nota (cómo se armó, qué falta)</span><textarea id="eo-nota" rows="5" maxlength="4000"></textarea></label>
+      <label class="todo"><span class="k">Presentación del mail a los proveedores</span><textarea id="eo-intro" rows="3" maxlength="600" placeholder="Les escribo de CasaYourte: …"></textarea></label>
+      <label class="todo"><span class="k">Enlaces · uno por renglón: título | https://…</span><textarea id="eo-enlaces" rows="4" maxlength="4000" placeholder="Croquis del piso | https://claude.ai/artifact/…"></textarea></label>
+    </div>
+    <div class="row" style="margin-top:.6rem"><button class="btn p" type="button" id="eo-guardar">Guardar</button><span class="gris" id="eo-dice"></span></div>
+  </section>
+
+  <section id="v-nuevoped" class="hide">
+    <button class="btn" type="button" data-a-obra style="margin-bottom:.8rem"><span class="material-icons">arrow_back</span> La obra</button>
+    <h1>Pedido nuevo</h1>
+    <p class="gris">Elegí el proveedor y lo que se le pide. Queda «por pedir», con el mail armado: lo corregís adentro y lo mandás vos.</p>
+    <label><span class="k">Proveedor</span><select id="np-prov"></select></label>
+    <p class="gris" style="font-size:.8rem;margin:.3rem 0">¿No está? Cargalo en <a href="#" data-prov="">Proveedor nuevo</a> y volvé.</p>
+    <div class="elige-mats" id="np-mats"></div>
+    <div class="row" style="margin-top:.6rem"><button class="btn p" type="button" id="np-crear">Crear el pedido</button><span class="gris" id="np-dice"></span></div>
+  </section>
+
   <section id="v-pedido" class="hide">
     <button class="btn" id="pd-volver" style="margin-bottom:.8rem"><span class="material-icons">arrow_back</span> Los pedidos de la obra</button>
     <h1 id="pd-titulo">—</h1>
@@ -190,6 +260,12 @@
       <a class="btn hide" id="pd-mailto"><span class="material-icons">mail</span> Abrir en el correo</a>
       <span class="gris" id="pd-dice"></span>
     </div>
+
+    <details id="pd-mail" style="margin-top:.8rem"><summary>El mail (se puede corregir antes de mandarlo)</summary>
+      <label><span class="k">Asunto</span><input id="pd-asunto" maxlength="200"></label>
+      <label><span class="k">Texto</span><textarea id="pd-cuerpo" rows="12" maxlength="8000"></textarea></label>
+      <button class="btn" type="button" id="pd-guardar-mail" style="margin-top:.4rem">Guardar el mail</button>
+    </details>
 
     <h2 style="margin-top:1.2rem">Lo que se le pidió</h2>
     <div id="pd-items"></div>
@@ -243,6 +319,7 @@ import { cargarFirebase,
          db, auth, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc,
          collection, Bytes, onAuthStateChanged, signOut } from "./firebase-init.js";
 import { CY } from "./nucleo.js";
+import { CLASES, materialDeForm, claseDe, idDeMaterial, leerEnlaces, enlacesEnTexto } from "./presupuestos.js";
 import { ESTADOS, RUBROS, MONEDAS, piezasDe, proveedoresDeMaterial, nuevoComentario, comentariosDe, vigente, nombreCorto, materialesDe, comparativa, totalesPorProveedor, sinCotizar, costoDeMateriales,
          estadoTrasHilo, estadoTrasPrecios, leerPrecio, mailDePedido,
          ultimaRespuesta, esNueva, respuestasRecientes } from "./presupuestos.js";
@@ -250,7 +327,7 @@ import { ESTADOS, RUBROS, MONEDAS, piezasDe, proveedoresDeMaterial, nuevoComenta
 import { NOMBRES_MAT } from "./calculo-geo.js";
 import { GRUPOS_MAT } from "./calculo-3d.js";
 
-CY.PANEL = "presupuestos-13";
+CY.PANEL = "presupuestos-14";
 CY.alSalir = () => { CY.usuario = null; signOut(auth).then(() => location.replace("./admin.html")); };
 
 if (!await CY.conFirebase(cargarFirebase)) throw new Error("sin SDK");
@@ -288,7 +365,7 @@ const htmlComentarios = (lista, clave, titulo = "Comentarios") => `<div class="c
 const corto = nombreCorto;   // presupuestos-js-9: vive en presupuestos.js (lo usa también el link del constructor)
 const NOMBRE_PIEZA = { ...Object.fromEntries(Object.keys(GRUPOS_MAT).map((k) => [k, typeof NOMBRES_MAT[k] === "string" ? NOMBRES_MAT[k] : k])),
   osb_inf: "OSB de abajo", osb_sup: "OSB de arriba" };
-const VISTAS = ["v-lista", "v-prov", "v-obra", "v-pieza", "v-pedido"];
+const VISTAS = ["v-lista", "v-prov", "v-obra", "v-pieza", "v-pedido", "v-mat", "v-editobra", "v-nuevoped"];
 const mostrar = (v) => { VISTAS.forEach((x) => $(x).classList.toggle("hide", x !== v)); window.scrollTo(0, 0); };
 
 async function cargar() {
@@ -392,6 +469,9 @@ function abrirObra(o) {
   $("o-sub").textContent = o.nota || "";
   const larga = String(o.nota || "").length > 220;
   $("o-sub").classList.toggle("plegada", larga); $("o-mas").classList.toggle("hide", !larga); $("o-mas").textContent = "Ver la nota entera";
+  // presupuestos-14: los enlaces de la obra (croquis, planos, la página del cliente)
+  $("o-enlaces").innerHTML = (Array.isArray(o.enlaces) ? o.enlaces : []).filter((e) => e && /^https:\/\//.test(e.url)).map((e) =>
+    `<a href="${esc(e.url)}" target="_blank" rel="noopener"><span class="material-icons">open_in_new</span>${esc(e.titulo || e.url)}</a>`).join("");
   pintarObra();
   mostrar("v-obra");
 }
@@ -467,7 +547,9 @@ function pintarObra() {
       <tr class="mat-d ${abierta ? "" : "hide"}" data-det="${esc(m.id)}"><td colspan="3">
         ${cortos[m.id] !== m.nombre ? `<div class="largo">${esc(m.nombre)}</div>` : ""}
         ${m.especificacion ? `<div class="gris" style="font-size:.8rem;margin:.2rem 0">${esc(m.especificacion)}</div>` : ""}
-        ${ofertasDe(m, costo)}${selPieza(m)}${htmlComentarios(comentariosDe(m), "m:" + m.id)}</td></tr>`;
+        ${ofertasDe(m, costo)}${selPieza(m)}
+        <button class="btn" type="button" data-editar-mat="${esc(m.id)}" style="margin:.4rem 0"><span class="material-icons">edit</span> Editar este material</button>
+        ${htmlComentarios(comentariosDe(m), "m:" + m.id)}</td></tr>`;
   };
   // presupuestos-8 (Mauro, 28-nov: «por qué en un proyecto se puede elegir otro cálculo, para mí no tiene sentido»):
   // la obra ES de un cálculo. Vinculada, el vínculo se muestra y no se cambia desde acá; sin vincular (las obras de
@@ -519,6 +601,8 @@ function pintarObra() {
       <table>${cm.secciones.map((x) => `<tr><td>${esc(RUBRO[x.rubro] || x.rubro)}</td><td class="n" style="text-align:right">${porMoneda(x.total)}</td><td class="gris">${
         x.faltan ? `<span class="chip falta">faltan ${x.faltan}</span>` : ""}</td></tr>`).join("")}</table>
     </div>
+    ${cm.aporte && cm.aporte.filas.length ? `<div class="aporte-caja"><div class="k">Aporte de CasaYourte · materiales usados que se cobran aparte (abajo)</div>
+      <div style="font-family:var(--mono)">${porMoneda(cm.aporte.total)}${cm.aporte.faltan ? ` · <b style="color:var(--wip, #d6a33c)">${cm.aporte.faltan} sin precio</b>` : ""}</div></div>` : ""}
     ${cm.opcionales.length ? `<p class="gris" style="font-size:.82rem">Opcionales, aparte (abajo): ${cm.opcionales.map((o) => `${esc(o.opcion)} ${porMoneda(o.total)}`).join(" · ")}</p>` : ""}
     ${cm.faltan.length ? `<p style="color:var(--wip, #d6a33c);font-size:.86rem"><b>Falta conseguir precio:</b> ${cm.faltan.map((m) => esc(m.nombre)).join(" · ")}</p>` : ""}
     ${vinculo}
@@ -534,7 +618,12 @@ function pintarObra() {
       <div class="desliza"><table class="t mats"><tr><th>Material</th><th>Costo</th><th></th></tr>` +
       cm.opcionales.filter((o) => o.filas.some((f) => pasa(f.material))).map((o) => `<tr><td colspan="3" class="rubro">Opción ${esc(o.opcion)}</td></tr>` +
         o.filas.map(filaMat).join("") +
-        `<tr class="subtotal"><td>Total de la opción ${esc(o.opcion)}</td><td class="n">${porMoneda(o.total)}</td><td></td></tr>`).join("") + "</table></div>" : "");
+        `<tr class="subtotal"><td>Total de la opción ${esc(o.opcion)}</td><td class="n">${porMoneda(o.total)}</td><td></td></tr>`).join("") + "</table></div>" : "") +
+    // presupuestos-14: el APORTE de CasaYourte, aparte y sin sumar al costo de materiales.
+    (cm.aporte && cm.aporte.filas.some((f) => pasa(f.material)) ? `<h2 style="margin-top:1.2rem">Aporte de CasaYourte · usado, se cobra aparte</h2>
+      <p class="gris" style="font-size:.8rem">Lo que pone CasaYourte de lo suyo. El precio es lo que se le cobra al cliente (su referencia); no suma al costo de materiales.</p>
+      <div class="desliza"><table class="t mats"><tr><th>Material</th><th>Precio</th><th></th></tr>` + cm.aporte.filas.map(filaMat).join("") +
+      `<tr class="subtotal"><td><b>Total del aporte</b></td><td class="n"><b>${porMoneda(cm.aporte.total)}</b></td><td></td></tr></table></div>` : "");
 
   // Primero lo que contestó y no se leyó; después por la respuesta más nueva; después por estado.
   const ultima = (p) => (ultimaRespuesta(p) || {}).en || "";
@@ -639,6 +728,7 @@ function abrirPedido(p) {
   $("pd-estado").innerHTML = ESTADOS.map(([v, t]) => `<option value="${v}" ${v === (p.estado || "por_pedir") ? "selected" : ""}>${esc(t)}</option>`).join("");
   const m = p.asunto ? { asunto: p.asunto, cuerpo: p.cuerpo || "" } : mailDePedido(obra, pv, p.items || []);
   pedido._mail = m;
+  $("pd-asunto").value = m.asunto; $("pd-cuerpo").value = m.cuerpo;
   const a = $("pd-mailto");
   if (pv.mail) { a.href = `mailto:${encodeURIComponent(pv.mail)}?subject=${encodeURIComponent(m.asunto)}&body=${encodeURIComponent(m.cuerpo)}`; a.classList.remove("hide"); }
   else a.classList.add("hide");
@@ -756,7 +846,108 @@ for (const input of ["a-camara", "a-archivo"]) {
   });
 }
 
+/* ── la carga a mano (presupuestos-14) ── */
+let matId = null;
+$("m-rubro").innerHTML = RUBROS.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join("");
+$("m-clase").innerHTML = CLASES.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join("");
+$("m-refmon").innerHTML = MONEDAS.map((mo) => `<option>${mo}</option>`).join("");
+$("m-clase").onchange = () => $("m-opcion-l").classList.toggle("hide", $("m-clase").value !== "opcional");
+function abrirMat(id) {
+  matId = id || null;
+  const m = (id && obra.materiales[id]) || { rubro: "madera" };
+  $("m-titulo").textContent = id ? "Editar material" : "Material nuevo";
+  $("m-nombre").value = m.nombre || ""; $("m-cantidad").value = id ? String(m.cantidad ?? "").replace(".", ",") : "";
+  $("m-unidad").value = m.unidad || ""; $("m-rubro").value = RUBROS.some(([v]) => v === m.rubro) ? m.rubro : "otros";
+  $("m-clase").value = claseDe(m); $("m-opcion").value = m.opcional || ""; $("m-clase").onchange();
+  $("m-espec").value = m.especificacion || "";
+  $("m-ref").value = m.ref && m.ref.total ? String(m.ref.total).replace(".", ",") : ""; $("m-refmon").value = (m.ref && m.ref.moneda) || "UYU";
+  $("m-reffuente").value = (m.ref && m.ref.fuente) || "";
+  $("m-sacar").classList.toggle("hide", !id); $("m-dice").textContent = "";
+  mostrar("v-mat");
+}
+$("m-guardar").onclick = async () => {
+  const antes = (matId && obra.materiales[matId]) || {};
+  const r = materialDeForm({ nombre: $("m-nombre").value, cantidad: $("m-cantidad").value, unidad: $("m-unidad").value, rubro: $("m-rubro").value,
+    especificacion: $("m-espec").value, refTotal: $("m-ref").value, refMoneda: $("m-refmon").value, refFuente: $("m-reffuente").value,
+    clase: $("m-clase").value, opcion: $("m-opcion").value }, antes);
+  if (r.error) { $("m-dice").textContent = r.error; return; }
+  const id = matId || idDeMaterial(r.material.nombre, Object.keys(obra.materiales || {}));
+  if (!matId) r.material.orden = Object.keys(obra.materiales || {}).length + 1;
+  const ahora = new Date().toISOString();
+  try {
+    await updateDoc(doc(db, "presupuestos", obra.id), { [`materiales.${id}`]: r.material, actualizadoISO: ahora, actualizadoPor: quien() });
+    obra.materiales = { ...(obra.materiales || {}), [id]: r.material };
+    abiertos.add(id); tab = "materiales"; pintarObra(); mostrar("v-obra");
+  } catch (e) { $("m-dice").textContent = CY.explicar(e); }
+};
+$("m-sacar").onclick = async () => {
+  if (!matId || !confirm("¿Sacar este material de la lista? No se borra: queda guardado, fuera de las cuentas.")) return;
+  const fuera = `Sacado a mano por ${quien()} el ${new Date().toLocaleDateString("es-UY")}.`;
+  try {
+    await updateDoc(doc(db, "presupuestos", obra.id), { [`materiales.${matId}.fuera`]: fuera, actualizadoISO: new Date().toISOString(), actualizadoPor: quien() });
+    obra.materiales[matId].fuera = fuera; pintarObra(); mostrar("v-obra");
+  } catch (e) { $("m-dice").textContent = CY.explicar(e); }
+};
+function abrirEditObra() {
+  $("eo-titulo").value = obra.titulo || ""; $("eo-nota").value = obra.nota || ""; $("eo-intro").value = obra.introMail || "";
+  $("eo-enlaces").value = enlacesEnTexto(obra.enlaces); $("eo-dice").textContent = "";
+  mostrar("v-editobra");
+}
+$("eo-guardar").onclick = async () => {
+  const titulo = $("eo-titulo").value.trim(); if (!titulo) { $("eo-dice").textContent = "Falta el título."; return; }
+  const txt = $("eo-enlaces").value, enlaces = leerEnlaces(txt);
+  const malos = txt.split("\n").filter((l) => l.trim()).length - enlaces.length;
+  const c = { titulo, nota: $("eo-nota").value.trim(), introMail: $("eo-intro").value.trim(), enlaces, actualizadoISO: new Date().toISOString(), actualizadoPor: quien() };
+  try {
+    await updateDoc(doc(db, "presupuestos", obra.id), c); Object.assign(obra, c);
+    if (malos) { $("eo-dice").textContent = `Guardado. ${malos} renglón(es) sin una dirección https:// no se guardaron.`; return; }
+    abrirObra(obra);
+  } catch (e) { $("eo-dice").textContent = CY.explicar(e); }
+};
+function abrirNuevoPed() {
+  $("np-prov").innerHTML = `<option value="">Elegir…</option>` + proveedores.map((p) => `<option value="${esc(p.id)}">${esc(p.nombre || p.id)}${(p.rubros || []).length ? " · " + esc(p.rubros.map((r) => RUBRO[r] || r).join(", ")) : ""}</option>`).join("");
+  let rub = "";
+  $("np-mats").innerHTML = materialesDe(obra).filter((m) => m.aporte !== true).map((m) => {
+    const t = m.rubro !== rub ? `<div class="rubro">${esc(RUBRO[m.rubro] || m.rubro)}</div>` : ""; rub = m.rubro;
+    return t + `<label><input type="checkbox" value="${esc(m.id)}" data-rubro="${esc(m.rubro)}"> <span>${esc(m.nombre)} · ${esc(String(m.cantidad))} ${esc(m.unidad || "")}${m.opcional ? ` <span class="chip">opcional</span>` : ""}</span></label>`;
+  }).join("") || '<div class="empty">La obra no tiene materiales todavía.</div>';
+  $("np-dice").textContent = "";
+  mostrar("v-nuevoped");
+}
+// Al elegir el proveedor, se marcan solos los materiales de sus rubros (se pueden cambiar).
+$("np-prov").onchange = () => {
+  const p = proveedores.find((x) => x.id === $("np-prov").value); if (!p) return;
+  $("np-mats").querySelectorAll("input").forEach((i) => { i.checked = (p.rubros || []).includes(i.dataset.rubro); });
+};
+$("np-crear").onclick = async () => {
+  const pv = proveedores.find((x) => x.id === $("np-prov").value);
+  const items = [...$("np-mats").querySelectorAll("input:checked")].map((i) => i.value);
+  if (!pv) { $("np-dice").textContent = "Elegí el proveedor."; return; }
+  if (!items.length) { $("np-dice").textContent = "Marcá al menos un material."; return; }
+  let id = `ped-${obra.id}-${pv.id}`.slice(0, 120), n = 2;
+  while (pedidos.some((q) => q.id === id)) id = `ped-${obra.id}-${pv.id}-${n++}`.slice(0, 120);
+  const ahora = new Date().toISOString(), m = mailDePedido(obra, pv, items);
+  const nuevo = { presupuesto: obra.id, proveedor: pv.id, items, estado: "por_pedir", asunto: m.asunto, cuerpo: m.cuerpo, hilo: [], precios: {},
+    creadoISO: ahora, actualizadoISO: ahora, actualizadoPor: quien() };
+  try { await setDoc(doc(db, "presupuesto_pedidos", id), nuevo); pedidos.push({ id, ...nuevo }); abrirPedido(pedidos[pedidos.length - 1]); $("pd-mail").open = true; }
+  catch (e) { $("np-dice").textContent = CY.explicar(e); }
+};
+$("pd-guardar-mail").onclick = async () => {
+  const asunto = $("pd-asunto").value.trim(), cuerpo = $("pd-cuerpo").value;
+  if (!asunto || !cuerpo.trim()) { $("pd-dice").textContent = "El mail necesita asunto y texto."; return; }
+  if (await guardarPedido({ asunto, cuerpo })) {
+    pedido._mail = { asunto, cuerpo };
+    const pv = proveedores.find((x) => x.id === pedido.proveedor) || {};
+    if (pv.mail) $("pd-mailto").href = `mailto:${encodeURIComponent(pv.mail)}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
+  }
+};
+
 document.addEventListener("click", async (ev) => {
+  // presupuestos-14: la carga a mano
+  const em = ev.target.closest("[data-editar-mat]"); if (em && obra) { ev.preventDefault(); return abrirMat(em.dataset.editarMat); }
+  if (ev.target.closest("[data-editar-obra]") && obra) return abrirEditObra();
+  if (ev.target.closest("[data-nuevo-ped]") && obra) return abrirNuevoPed();
+  if (ev.target.closest("[data-a-obra]") && obra) { pintarObra(); return mostrar("v-obra"); }
   // presupuestos-9: el proveedor con el que va al presupuesto cada material («mid|pv»; vacío = el más barato)
   const up = ev.target.closest("[data-usar-prov]");
   if (up) {

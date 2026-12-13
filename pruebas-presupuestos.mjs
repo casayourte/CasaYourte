@@ -3,7 +3,7 @@
 import fs from "node:fs";
 import { leerPrecio, materialesDe, comparativa, totalesPorProveedor, sinCotizar,
          estadoTrasHilo, estadoTrasPrecios, mailDePedido, ESTADO_IDS, RUBRO_IDS,
-         ultimaRespuesta, esNueva, piezaDe, piezasDe, proveedoresDeMaterial, nuevoComentario, comentariosDe, vigente, nombreCorto, resumenObra, seguimientoDe, GRUPO_PEDIDO, obraDeVariante, cambiosDeCalculo, cambioEnTexto, pedidoHecho, respuestasRecientes, leerRef, costoDeMateriales, MONEDAS } from "./presupuestos.js";
+         ultimaRespuesta, esNueva, piezaDe, piezasDe, proveedoresDeMaterial, nuevoComentario, comentariosDe, vigente, nombreCorto, resumenObra, seguimientoDe, GRUPO_PEDIDO, obraDeVariante, cambiosDeCalculo, cambioEnTexto, pedidoHecho, respuestasRecientes, leerRef, costoDeMateriales, MONEDAS, materialDeForm, claseDe, idDeMaterial, leerEnlaces, enlacesEnTexto, CLASES } from "./presupuestos.js";
 
 let bien = 0, mal = 0;
 const ok = (n, c) => { if (c) bien++; else { mal++; console.log("  ✗ " + n); } };
@@ -263,6 +263,37 @@ console.log("12 · la lista sigue al cálculo (presupuestos-js-12)");
   ok("sin cambio de medidas, sin cambios", cambiosDeCalculo(pres, La, La, N, "x").length === 0);
   ok("un material cuya pieza no estaba ni antes ni ahora no se toca (no lo sacó el cambio)", !cambiosDeCalculo({ id: "o", materiales: { sob: { nombre: "Sobrealto: limatesas del techito", cantidad: 8, unidad: "u" } } }, La, Lb, N, "x").some((c) => c.id === "sob"));
   ok("un pedido «por pedir» o descartado no traba; uno mandado sí", !pedidoHecho({ estado: "por_pedir" }) && !pedidoHecho({}) && !pedidoHecho({ estado: "descartado" }) && pedidoHecho({ estado: "pedido" }) && pedidoHecho({ estado: "cotizado" }));
+}
+
+console.log("13 · el aporte y la carga a mano (presupuestos-js-13)");
+{
+  const pres = { id: "o", introMail: "Les escribo de CasaYourte por una yurta octogonal en Rocha.", materiales: {
+    a: { nombre: "Tirante", cantidad: 2, unidad: "u", rubro: "madera", ref: { total: 100, moneda: "UYU" } },
+    b: { nombre: "Perchas usadas", cantidad: 24, unidad: "u", rubro: "madera", aporte: true, ref: { total: 300, moneda: "USD" } },
+    c: { nombre: "Policarbonato", cantidad: 10, unidad: "m²", rubro: "policarbonato", opcional: "policarbonato" },
+    d: { nombre: "Toono usado", cantidad: 1, unidad: "u", rubro: "madera", aporte: true } } };
+  const cm = costoDeMateriales(pres, [], []);
+  ok("el aporte va aparte, con su total, y no suma al costo", cm.aporte.filas.length === 2 && cm.aporte.total.USD === 300 && !cm.total.USD && cm.total.UYU === 100);
+  ok("un aporte sin precio se cuenta como que falta, en el aporte", cm.aporte.faltan === 1 && !cm.faltan.some((m) => m.id === "d"));
+  ok("el opcional sigue aparte", cm.opcionales.length === 1);
+  ok("el mail usa la presentación de la obra", mailDePedido(pres, { nombre: "X" }, ["a"]).cuerpo.includes("octogonal en Rocha") && !mailDePedido(pres, {}, ["a"]).cuerpo.includes("5 m de diámetro"));
+  ok("sin presentación, el texto de siempre", mailDePedido({ id: "z", materiales: pres.materiales }, {}, ["a"]).cuerpo.includes("5 m de diámetro"));
+  const f = materialDeForm({ nombre: " OSB 18 mm ", cantidad: "12,5", unidad: "placas", rubro: "tableros", especificacion: "1,20 × 2,40", refTotal: "17.340", refMoneda: "uyu", refFuente: "ML", clase: "costo" },
+    { pieza: "osb", comentarios: [{ texto: "x" }], aporte: true, opcional: "q" });
+  ok("el formulario se lee: número con coma y miles con punto, moneda en mayúscula", f.material.cantidad === 12.5 && f.material.ref.total === 17340 && f.material.ref.moneda === "UYU" && f.material.nombre === "OSB 18 mm");
+  ok("conserva lo que no toca y saca la clase de antes", f.material.pieza === "osb" && f.material.comentarios.length === 1 && !("aporte" in f.material) && !("opcional" in f.material));
+  ok("sin nombre o con cantidad rara, error", materialDeForm({ nombre: "" }).error && materialDeForm({ nombre: "a", cantidad: "-1" }).error && materialDeForm({ nombre: "a", cantidad: "x" }).error);
+  ok("opcional sin opción, error; con opción, va", materialDeForm({ nombre: "a", clase: "opcional" }).error && materialDeForm({ nombre: "a", clase: "opcional", opcion: "poli" }).material.opcional === "poli");
+  ok("aporte", materialDeForm({ nombre: "a", clase: "aporte" }).material.aporte === true && claseDe({ aporte: true }) === "aporte" && claseDe({ opcional: "x" }) === "opcional" && claseDe({}) === "costo");
+  ok("rubro desconocido → otros; referencia sin total no queda", materialDeForm({ nombre: "a", rubro: "zz", refMoneda: "UYU" }).material.rubro === "otros" && !("ref" in materialDeForm({ nombre: "a", ref: 1, refMoneda: "UYU" }, { ref: { total: 5, moneda: "UYU" } }).material));
+  ok("las clases son tres", CLASES.length === 3);
+  ok("id nuevo sin acentos y sin pisar", idDeMaterial("Vidrio 4 mm común") === "m-vidrio-4-mm-comun" && idDeMaterial("Vidrio 4 mm común", ["m-vidrio-4-mm-comun"]) === "m-vidrio-4-mm-comun-2");
+  const en = leerEnlaces("Croquis del piso | https://claude.ai/artifact/abc\nhttp://inseguro.com\nhttps://solo.com/x\n  \njavascript:alert(1)");
+  ok("enlaces: título | https, sin http ni javascript", en.length === 2 && en[0].titulo === "Croquis del piso" && en[1].url === "https://solo.com/x" && en[1].titulo === "solo.com/x");
+  ok("enlaces de ida y vuelta", leerEnlaces(enlacesEnTexto(en)).length === 2 && enlacesEnTexto(null) === "");
+  const h = leer("presupuestos.html");
+  ok("la página edita materiales, la obra y crea pedidos", /id="v-mat"/.test(h) && /data-editar-mat/.test(h) && /id="v-editobra"/.test(h) && /id="v-nuevoped"/.test(h) && /pd-asunto/.test(h));
+  ok("la página muestra el aporte y los enlaces", /cm\.aporte/.test(h) && /o-enlaces/.test(h));
 }
 
 console.log(`\n${bien} pasadas, ${mal} fallidas`);
