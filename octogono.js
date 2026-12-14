@@ -4,7 +4,8 @@
 // dentro de propuesta.html). Script clásico: three r128 + OrbitControls globales.
 // Sin precios ni proveedores (este repo es público): eso vive en Presupuestos.
 // Las medidas llegan por el hash (#d={...}); sin hash, las de la yurta de Ogaraití.
-// VERSION: octogono-2 (14-dic-2026: sin el anillo «tieback» —era el Tyvek, del dictado—; la tela del muro sube hasta arriba del muro y el Tyvek se cierra encima; la cinta del borde, dos vueltas de eucalipto de 40 × 10)
+// VERSION: octogono-3 (14-dic-2026: el tornillo de la percha al toono va perpendicular a la percha, por la punta, hacia el centro del toono; la lona del techo pasa por fuera de la cinta, abrazándola)
+// octogono-2 (14-dic-2026: sin el anillo «tieback» —era el Tyvek, del dictado—; la tela del muro sube hasta arriba del muro y el Tyvek se cierra encima; la cinta del borde, dos vueltas de eucalipto de 40 × 10)
 // octogono-1 (13-dic-2026)
 {
 const $=s=>document.querySelector(s)||document.createElement('div'); // cada página trae sólo lo suyo
@@ -190,7 +191,7 @@ function tornillos(g){
  add(c6,'Antepechos y dinteles a los montantes',nVanoT,'dos por punta');
  add(c6,'Montante a su percha',8*4*2,'dos en diagonal por montante');
  add(c6,'Un módulo con el de al lado (esquina)',8*3,'tres por esquina, entre los dos montantes de esquina');
- add(c6,'Percha al toono',g.perchas.length,'uno solo por percha, de arriba hacia el toono, por el agarre, cuando ya está en su lugar');
+ add(c6,'Percha al toono',g.perchas.length,'uno solo por percha, perpendicular a la percha, por la punta y hacia el centro del toono, cuando ya está en su lugar');
  add(c57,'Trabas del toono: atornilladas (y coladas) al aro',2*g.perchas.length*2,'dos por traba, como en la foto; el largo depende del espesor de la traba');
  add(c57,'Palos de la cruz a la percha y entre sí',g.perchas.length*5,'cinco por cruz (aparte: 5 × 70)');
  const tot=arr=>arr.reduce((s,x)=>s+x.q,0);
@@ -207,7 +208,7 @@ function tablaCerr(){
  h+=`<tr><td colspan="4" style="font-size:14px;color:var(--mut)">De preferencia acrílico náutico, como la lona del techo, en el color de las fotos; si no, PVC. Se cotizan los anchos que haya.</td></tr>`;
  // (el anillo «tieback» se sacó: era el Tyvek, que se cierra encima del muro)
  $('#tLona').innerHTML=h+'</tbody>';
- $('#txLona').innerHTML=`Perímetro afuera del muro: <b>${fm(C.per)}</b> (+0,30 de solape). La lona va de 0,20 por debajo del piso (tapa el canto) hasta arriba del muro, que queda entre <b>${fm(C.hTopMin)}</b> y <b>${fm(C.hTopMax)}</b> del piso según el punto del lado: se compra con el alto mayor, <b>${fm(C.hL)}</b>, y se recorta siguiendo el techo. Arriba la tapa el <b>Tyvek</b> del techo, que sigue a los chapones, sella la aislación y baja ${fm(C.bajaT)} sobre el muro (${f2(C.tyvBaja,1)} m²). Bruto ${f2(C.bruta,1)} m²; menos las aberturas (${f2(C.areaAb,1)} m²) quedan ${f2(C.neta,1)} m² netos, pero se compra por metro lineal. El alero no lleva otro cierre: lo protege sólo la lona del techo, que pasa la cinta y entra por debajo con su banda de cierre.`;
+ $('#txLona').innerHTML=`Perímetro afuera del muro: <b>${fm(C.per)}</b> (+0,30 de solape). La lona va de 0,20 por debajo del piso (tapa el canto) hasta arriba del muro, que queda entre <b>${fm(C.hTopMin)}</b> y <b>${fm(C.hTopMax)}</b> del piso según el punto del lado: se compra con el alto mayor, <b>${fm(C.hL)}</b>, y se recorta siguiendo el techo. Arriba la tapa el <b>Tyvek</b> del techo, que sigue a los chapones, sella la aislación y baja ${fm(C.bajaT)} sobre el muro (${f2(C.tyvBaja,1)} m²). Bruto ${f2(C.bruta,1)} m²; menos las aberturas (${f2(C.areaAb,1)} m²) quedan ${f2(C.neta,1)} m² netos, pero se compra por metro lineal. El alero no lleva otro cierre: lo protege sólo la lona del techo, que pasa por fuera de la cinta, abrazándola, y entra por debajo con su banda de cierre.`;
  const TO=TO_;const fila=(x,t)=>`<tr><td>${x.n}<div style="font-size:13px;color:var(--mut)">${x.nota}</div></td><td class="n">${x.q}</td><td>${t}</td></tr>`;
  let t=`<thead><tr><th>Dónde</th><th class="n">Cant.</th><th>Tornillo</th></tr></thead><tbody>`;
  t+=`<tr><th colspan="3" style="background:var(--bg2)">Chapones: 5 × 40, cada 0,60</th></tr>`+TO.c5.map(x=>fila(x,'5 × 40')).join('')+`<tr class="tot"><td>Total 5 × 40</td><td class="n">${TO.t5}</td><td>+10 %: ${Math.ceil(TO.t5*1.1/100)*100}</td></tr>`;
@@ -334,7 +335,7 @@ function tablaPerchas(){
  for(const t of G.tipos)h+=`<tr><td>${t.nombre}</td><td class="n">${t.cant}</td><td class="n"><b>${fm(t.L)}</b></td><td class="n">${fm(t.seat)}</td><td class="n">${fm(t.L-t.seat)}</td><td class="n">${fm(t.rw)}</td></tr>`;
  h+=`<tr><th>Cruz de cada percha</th><th class="n"></th><th class="n">Horizontal</th><th class="n">afuera + adentro</th><th class="n">Vertical</th><th class="n">Cinta a</th></tr>`;
  for(const t of G.tipos)h+=`<tr><td>${t.nombre}</td><td class="n">${t.cant}</td><td class="n"><b>${fm(t.hOut+t.hIn)}</b></td><td class="n">${f2(t.hOut,2)} + ${f2(t.hIn,2)}</td><td class="n"><b>${fm(t.vArriba+t.vAbajo)}</b></td><td class="n">${fm(t.rc)}</td></tr>`;
- h+=`<tr><td colspan="6" style="font-size:14px;color:var(--mut)">Punta de afuera a plomo: <b>${f2(plom,1)}°</b> entre el corte y el canto. Punta del toono, el <b>agarre</b>: el toono es un aro de madera colada en capas cruzadas de 4 cm (la sección de arriba igual a la de abajo). Para cada percha lleva dos trabas atornilladas y coladas a los costados, con la punta a +60° y −60°. La percha se mete entre las dos trabas y tiene el corte que calza en esa punta: hace tope en la cara perpendicular a la pendiente y se apoya en la inclinada. La percha se apoya en el toono y, ya en su lugar, lleva <b>un solo tornillo</b> de arriba hacia el toono. El largo se mide por abajo, desde r = 1,00; el pico del agarre suma unos ${f2((P.pc/2)/Math.tan(G.th)*100,0)} cm por arriba (lo dibujé con la cara perpendicular hasta la mitad de la percha). El fondo de la percha del vértice apoya en los montantes de esquina (${fm(P.hw)} del piso, cara de afuera del bastidor) y fija la altura de todo: toono a ${fm(G.Ht)}. El palo vertical del lado: ${f2(G.tipos[0].vArriba,2)} sobre el horizontal + 0,26 contra la pared (el dibujo dice 0,65 en total); el del vértice ${f2(G.tipos[1].vArriba,2)} (dibujo 0,24). Las dos cruces dejan la cinta a la misma distancia del centro: ${fm(G.tipos[0].rc)} y ${fm(G.tipos[1].rc)}.</td></tr></tbody>`;
+ h+=`<tr><td colspan="6" style="font-size:14px;color:var(--mut)">Punta de afuera a plomo: <b>${f2(plom,1)}°</b> entre el corte y el canto. Punta del toono, el <b>agarre</b>: el toono es un aro de madera colada en capas cruzadas de 4 cm (la sección de arriba igual a la de abajo). Para cada percha lleva dos trabas atornilladas y coladas a los costados, con la punta a +60° y −60°. La percha se mete entre las dos trabas y tiene el corte que calza en esa punta: hace tope en la cara perpendicular a la pendiente y se apoya en la inclinada. La percha se apoya en el toono y, ya en su lugar, lleva <b>un solo tornillo</b>, perpendicular a la percha, que entra por la punta hacia el centro del toono. El largo se mide por abajo, desde r = 1,00; el pico del agarre suma unos ${f2((P.pc/2)/Math.tan(G.th)*100,0)} cm por arriba (lo dibujé con la cara perpendicular hasta la mitad de la percha). El fondo de la percha del vértice apoya en los montantes de esquina (${fm(P.hw)} del piso, cara de afuera del bastidor) y fija la altura de todo: toono a ${fm(G.Ht)}. El palo vertical del lado: ${f2(G.tipos[0].vArriba,2)} sobre el horizontal + 0,26 contra la pared (el dibujo dice 0,65 en total); el del vértice ${f2(G.tipos[1].vArriba,2)} (dibujo 0,24). Las dos cruces dejan la cinta a la misma distancia del centro: ${fm(G.tipos[0].rc)} y ${fm(G.tipos[1].rc)}.</td></tr></tbody>`;
  $('#tPerchas').innerHTML=h;
 }
 
@@ -381,8 +382,8 @@ function dibAgarre(){
   const L=0.62;o+=`<polygon points="${pt(tip)} ${pt(Q(L,pc))} ${pt(Q(L,0))} ${pt(foot)} ${pt(apex)}" fill="var(--wood)" opacity=".9" stroke="var(--ink)"/>`;
   o+=`<path d="M${pt(Q(L,pc))}L${pt(Q(L+0.03,pc*0.5))}L${pt(Q(L,0))}" fill="none" stroke="var(--ink)"/>`;
   // tornillo de arriba
-  const sx=(tip[0]+apex[0])/2,sTop=tip[1]+0.14;o+=`<line x1="${X(sx)}" y1="${Y(sTop)}" x2="${X(sx)}" y2="${Y(sTop-0.30)}" stroke="var(--ink)" stroke-width="3"/><path d="M${X(sx)-6},${Y(sTop)}h12" stroke="var(--ink)" stroke-width="3"/>`;
-  o+=`<text x="${X(sx)+10}" y="${Y(sTop)+4}" style="font-size:13px;font-weight:700;fill:var(--ink)">1 tornillo, de arriba, ya en su lugar</text>`;
+  const uS=0.45*(tip[0]*e[0]+tip[1]*e[1]),hT=Q(uS,pc),pT=Q(uS,pc-0.20),cab1=Q(uS-0.03,pc),cab2=Q(uS+0.03,pc);o+=`<line x1="${X(hT[0])}" y1="${Y(hT[1])}" x2="${X(pT[0])}" y2="${Y(pT[1])}" stroke="var(--ink)" stroke-width="3"/><path d="M${pt(cab1)}L${pt(cab2)}" stroke="var(--ink)" stroke-width="3"/>`;const sx=hT[0],sTop=hT[1]; // tornillo perpendicular a la percha, por la punta, hacia el centro del toono
+  o+=`<text x="${X(sx)+14}" y="${Y(sTop)-30}" style="font-size:13px;font-weight:700;fill:var(--ink)">1 tornillo ⟂ a la percha, hacia el centro del toono</text>`;
   // cotas
   o+=`<line x1="${X(0)}" y1="${Y(zmax)}" x2="${X(0)}" y2="${Y(zmin)}" stroke="var(--cota)" stroke-dasharray="3 4"/><text x="${X(0)+5}" y="${Y(zmin)-6}" style="font-size:13px;fill:var(--cota);font-weight:700">r = 1,00</text>`;
   o+=`<text x="${X(foot[0])+8}" y="${Y(foot[1])+16}" style="font-size:13px;fill:var(--cota);font-weight:700">cara ⟂ al techo</text>`;
@@ -490,7 +491,7 @@ function tablaMadera(){
  <tr><td>Ventanas</td><td class="n">10</td><td>una a cada lado de cada puerta (4) y los tres chapones de los dos lados a 90° (6), del ancho del vano entre montantes (${VENT.map(v=>fm(v.w)).join(', ')}); alto ${fm(P.vh)}, antepecho ${fm(P.ant)}, sin travesaño. Los otros 12 chapones van plenos</td></tr>
  <tr><td>Chapones del techo, 5 mm</td><td class="n">${Math.ceil(areaT*1.3/2.977)} placas</td><td>Encima de las perchas, del toono hasta donde los corta el plano del muro (afuera del muro no van): ${f2(areaT,1)} m². ${panoTxt}. Cada paño sale en dos piezas; +30 % de recorte</td></tr>
  <tr><td>Aislación del techo</td><td class="n">${f2(areaT*1.1,0)} m²</td><td>sobre los chapones, con un 10 % de solape</td></tr><tr><td>Tyvek</td><td class="n">${f2(areaT*1.1+CE_.tyvBaja,0)} m²</td><td>sigue a los chapones, sella la aislación y baja ${fm(CE_.bajaT)} sobre el muro, encima de la tela del muro</td></tr>
- <tr><td>Cinta del borde</td><td class="n">${f2(2*2*Math.PI*rc,1)} m</td><td>dos vueltas de listón de eucalipto de 40 × 10 (1 cm de espesor), curvadas, en las puntas de los palos horizontales a ${fm(rc)} del centro: marcan el límite de tensión de la lona, que entra por debajo con su banda de cierre</td></tr>
+ <tr><td>Cinta del borde</td><td class="n">${f2(2*2*Math.PI*rc,1)} m</td><td>dos vueltas de listón de eucalipto de 40 × 10 (1 cm de espesor), curvadas, en las puntas de los palos horizontales a ${fm(rc)} del centro: marcan el límite de tensión de la lona, que pasa por fuera abrazándolas y entra por debajo con su banda de cierre</td></tr>
  
  <tr><td>Chapones del piso</td><td class="n">${PI_.placas.length*2} placas</td><td>${PI_.placas.length} por capa, ver el plano de cortes</td></tr></tbody>`;
 }
@@ -578,7 +579,7 @@ function iniciar3D(){
    const pos=[],uvs=[],ind=[],q=6,add=(x,y,z)=>{pos.push(x,z,-y);uvs.push((x*pm[0]+y*pm[1])/1.22+0.5,(x*dm[0]+y*dm[1])/2.44)};
    for(let i=0;i<=q;i++){const u=i/q;const xi=P.r0*(d1[0]*(1-u)+d2[0]*u),yi=P.r0*(d1[1]*(1-u)+d2[1]*u),xo=E1[0]*(1-u)+E2[0]*u,yo=E1[1]*(1-u)+E2[1]*u;add(xi,yi,alto(xi,yi));add(xo,yo,alto(xo,yo))}
    let filas=2;
-   if(falda){for(let i=0;i<=q;i++){const u=i/q,fo=f1+df*u;add(rc*Math.cos(fo),rc*Math.sin(fo),yC)}filas=3}
+   if(falda){for(let i=0;i<=q;i++){const u=i/q,fo=f1+df*u;add((rc+0.035)*Math.cos(fo),(rc+0.035)*Math.sin(fo),yC-0.05)}filas=3} // la lona pasa por fuera de la cinta, abrazándola
    for(let i=0;i<q;i++){const k0=i*2,k1=(i+1)*2;ind.push(k0,k0+1,k1,k0+1,k1+1,k1);
     if(falda){const b=(q+1)*2;ind.push(k0+1,b+i,k1+1,b+i,b+i+1,k1+1)}}
    const geo=new THREE.BufferGeometry();geo.setIndex(ind);geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));geo.computeVertexNormals();grupo.add(new THREE.Mesh(geo,m))};
