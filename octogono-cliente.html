@@ -137,8 +137,32 @@ figcaption{font-size:14px;color:var(--mut);margin-top:4px}
   </div>
  </div>
 </section>
+
+<section class="band alt" id="anillo">
+ <div class="in">
+  <h2>Cómo se cierran los muros arriba</h2>
+  <p>Arriba, por dentro, los ocho muros se amarran con un <b>anillo de madera</b>: un palo por módulo que, en cada esquina, se cruza con el del vecino y se aprieta con un bulón. Así quedan los muros unidos en altura antes de poner el techo. Mirá cómo se arma.</p>
+  <div class="dos" style="margin-top:14px">
+   <div><div class="fig3d" id="figAnillo" style="height:min(60vh,520px);min-height:340px"><div class="estado" id="anPaso"></div></div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:10px">
+     <button class="btn" id="anPlay" type="button">▶ Ver el montaje</button>
+     <label style="display:flex;align-items:center;gap:8px;font-size:15px">Montaje <input type="range" id="anMon" min="0" max="1" step="0.01" value="1" style="width:min(220px,50vw)"></label>
+     <div class="seg" id="anVista" style="min-width:240px"><button type="button" data-v="todo" aria-pressed="true">Todo</button><button type="button" data-v="cruce" aria-pressed="false">Un cruce de cerca</button></div>
+     <label style="display:flex;align-items:center;gap:8px;font-size:15px"><input type="checkbox" id="anMuros" checked> Módulos</label>
+    </div></div>
+    <div><ol style="margin:0;padding-left:1.2em;font-size:15px">
+     <li>El piso queda terminado y a nivel.</li>
+     <li>Cada módulo de muro se arma en el piso y se levanta. Primero los <b>pares</b>: los de las dos puertas y los que quedan uno por medio entre ellos.</li>
+     <li>Los <b>impares</b> se levantan afuera y se traen hacia su lugar unos centímetros más altos: la mitad de arriba de su palo pasa por encima de las puntas de los pares.</li>
+     <li>Se bajan y encastran: las dos mitades quedan una sobre la otra, cortadas al ángulo justo del vértice.</li>
+     <li>Un <b>bulón</b> atraviesa cada cruce y lo aprieta, y cada punta se atornilla al módulo vecino: el anillo queda cerrado y los ocho muros, amarrados arriba. Recién ahí se montan las perchas y el toono.</li>
+    </ol>
+    <p style="font-size:15px">El anillo es de <b>eucalipto sin tratar</b>, porque queda a la vista adentro, con una terminación linda. Más adelante sirve para apoyar <b>repisas o un entrepiso</b>. Los módulos se pueden <b>fabricar en el taller y llegar armados</b>, o <b>armarse en el lugar</b>: las dos formas usan este mismo encastre.</p></div>
+  </div>
+ </div>
+</section>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="octogono.js?v=4"></script>
+<script src="octogono.js?v=5"></script>
 </body>
 </html>

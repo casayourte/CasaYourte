@@ -4,7 +4,8 @@
 // dentro de propuesta.html). Script clásico: three r128 + OrbitControls globales.
 // Sin precios ni proveedores (este repo es público): eso vive en Presupuestos.
 // Las medidas llegan por el hash (#d={...}); sin hash, las de la yurta de Ogaraití.
-// VERSION: octogono-4 (14-dic-2026: una casilla por componente en el 3D; la lona del techo tapa la cinta por fuera; las ventanas suben hasta el travesaño de arriba, sin dintel propio; puerta económica de chapón que abre hacia afuera, con su alto máximo; aro en la base del cuarto de domo y policarbonato macizo de 3 mm hasta el aro, con apertura por bisagra sobre el toono)
+// VERSION: octogono-5 (14-dic-2026: el anillo de eucalipto sin tratar que amarra arriba los ocho muros —un palo por módulo, de plano y por dentro, a ras del montante de esquina; cruces a media madera, impares arriba y pares abajo, con un bulón vertical—, su casilla en el 3D, su tabla y el visor del montaje: los pares se levantan primero y cada impar entra desde afuera, más alto, y baja hasta encastrar)
+// octogono-4 (14-dic-2026: una casilla por componente en el 3D; la lona del techo tapa la cinta por fuera; las ventanas suben hasta el travesaño de arriba, sin dintel propio; puerta económica de chapón que abre hacia afuera, con su alto máximo; aro en la base del cuarto de domo y policarbonato macizo de 3 mm hasta el aro, con apertura por bisagra sobre el toono)
 // octogono-3 (14-dic-2026: el tornillo de la percha al toono va perpendicular a la percha, por la punta, hacia el centro del toono; la lona del techo pasa por fuera de la cinta, abrazándola)
 // octogono-2 (14-dic-2026: sin el anillo «tieback» —era el Tyvek, del dictado—; la tela del muro sube hasta arriba del muro y el Tyvek se cierra encima; la cinta del borde, dos vueltas de eucalipto de 40 × 10)
 // octogono-1 (13-dic-2026)
@@ -557,7 +558,7 @@ function iniciar3D(){
  const viga=(A,B,b,h,m)=>{const a=new THREE.Vector3(...A),c=new THREE.Vector3(...B);const L=a.distanceTo(c);const g=new THREE.BoxGeometry(b,h,L);const me=new THREE.Mesh(g,m);me.position.copy(a.clone().add(c).multiplyScalar(.5));me.lookAt(c);return me};
  const mPet=new THREE.MeshLambertMaterial({color:0xefe2a2,side:THREE.DoubleSide}),mTyv=new THREE.MeshLambertMaterial({color:0xf3f3f0,side:THREE.DoubleSide}),mPoli=new THREE.MeshLambertMaterial({color:0xd4ecf6,transparent:true,opacity:.38,side:THREE.DoubleSide});
  // octogono-4 (14-dic: «la posibilidad de destildar cada uno de los componentes para elegir qué visualizar», como en Cálculos)
- const CAPAS=[['piso','Piso: dos capas de chapón'],['estrPiso','Vigas, tirantes y pilares'],['bastidor','Bastidores del muro'],['paneles','Compensado de adentro'],['pet','Aislante de PET'],['tela','Tela del muro'],['aberturas','Puertas y ventanas'],['perchas','Perchas y cruces'],['cinta','Cinta del borde'],['toono','Toono'],['chapones','Chapones del techo'],['tyvek','Tyvek del techo'],['lona','Lona del techo'],['domo','Cuarto de domo y su aro'],['poli','Policarbonato del domo']];
+ const CAPAS=[['piso','Piso: dos capas de chapón'],['estrPiso','Vigas, tirantes y pilares'],['bastidor','Bastidores del muro'],['anillo','Anillo de eucalipto'],['paneles','Compensado de adentro'],['pet','Aislante de PET'],['tela','Tela del muro'],['aberturas','Puertas y ventanas'],['perchas','Perchas y cruces'],['cinta','Cinta del borde'],['toono','Toono'],['chapones','Chapones del techo'],['tyvek','Tyvek del techo'],['lona','Lona del techo'],['domo','Cuarto de domo y su aro'],['poli','Policarbonato del domo']];
  const VIS={};CAPAS.forEach(([k])=>VIS[k]=true);
  {const caja=$('#capas3d');if(caja){caja.innerHTML=CAPAS.map(([k,t])=>`<label class="chk"><input type="checkbox" data-capa="${k}" checked> ${t}</label>`).join('');
   caja.addEventListener('change',e=>{const k=e.target&&e.target.dataset&&e.target.dataset.capa;if(k){VIS[k]=e.target.checked;armar()}})}}
@@ -603,6 +604,8 @@ function iniciar3D(){
     for(const c of M.cier)pz(c.x1,c.z1-P.sol/2,c.x2,c.z2-P.sol/2);
     tl.forEach((t,j)=>{if(!t)return;const tr=M.trav[j];if(t==='v')pz(tr.x1,P.ant-P.sol/2,tr.x2,P.ant-P.sol/2);else pz(tr.x1,HP()+P.sol/2,tr.x2,HP()+P.sol/2)})}
   }
+  // anillo de eucalipto: a ras del montante de esquina, del lado de adentro (octogono-5)
+  if(VIS.anillo){const AG=anilloGeo();for(const p of AG.piezas){const cx=p.n[0]*AG.ai;if(corte&&cx>0.2)continue;for(const m of anPiezas(AG,yP,p))grupo.add(m)}}
   // cierre del muro: el mismo compensado sigue de la pared hasta los paños, sin cambio de color
   for(let i=0;i<8;i++){const t1=(22.5+45*i)*RAD,t2=(67.5+45*i)*RAD;const A=[R*Math.cos(t1),R*Math.sin(t1)],B=[R*Math.cos(t2),R*Math.sin(t2)];if(corte&&(A[0]+B[0])/2>0.2)continue;
    const pp=[],ii=[],uu=[],n=16,L_=Math.hypot(B[0]-A[0],B[1]-A[1]),nx=Math.cos((45+45*i)*RAD)*0.09,ny=Math.sin((45+45*i)*RAD)*0.09;for(let j=0;j<=n;j++){const u=j/n,x=A[0]+(B[0]-A[0])*u,y=A[1]+(B[1]-A[1])*u;pp.push(x-nx,yA-0.01,-(y-ny),x-nx,yT+g.dz(x,y)+P.pc,-(y-ny));uu.push(u*L_/1.007,0,u*L_/1.007,(yT+g.dz(x,y)+P.pc-yA)/2.44)}
@@ -676,7 +679,78 @@ $('#bReset').addEventListener('click',()=>{P={...P0};$('#rTh').value=P.th;$('#rA
 $('#rTh').value=P.th;$('#rAl').value=P.vL;$('#rAlV').value=P.vV;$('#rHw').value=P.hw;$('#segPend').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.p===String(P.th)));
 calc();todo(false);dibPercha();tablaDomo();dibPiso();dibModulo();dibFij();dibAgarre();
 $('#segMod').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;modoMod=b.dataset.p;$('#segMod').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));tablaModulo();window.__dibMod();window.__dibFij()});
+/* ---------- anillo de eucalipto (octogono-5, 14-dic-2026): amarra en altura el final de los ocho muros ----------
+   Un palo por módulo, de plano, del lado de adentro, con el canto de arriba a ras del montante de esquina.
+   Desde la puerta (módulo 0, par) se numera hacia la derecha mirando desde afuera: los impares se prolongan
+   con su mitad de arriba sobre los pares, que entran por debajo; un bulón vertical en cada cruce. */
+function anilloGeo(){
+ const g=G,M=MO_,w=0.072,h=P.sol,ai=g.a-0.099,top=M.mont[0].largo+P.sol;
+ const nor=i=>{const a=(45+45*i)*RAD;return [Math.cos(a),Math.sin(a)]};
+ const clip=(pol,n,c)=>{const o=[];for(let k=0;k<pol.length;k++){const p=pol[k],q=pol[(k+1)%pol.length],dp=n[0]*p[0]+n[1]*p[1]-c,dq=n[0]*q[0]+n[1]*q[1]-c;if(dp<=0)o.push(p);if(dp*dq<0){const t=dp/(dp-dq);o.push([p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t])}}return o};
+ const caja=[[-20,-20],[20,-20],[20,20],[-20,20]];
+ const franja=i=>{const n=nor(i);return clip(clip(caja,n,ai),[-n[0],-n[1]],-(ai-w))};
+ const cuerpo=i=>{let p=franja(i);for(const j of[i-1,i+1])p=clip(p,nor(j),ai-w);return p};
+ const rombo=i=>{const n=nor(i+1);return clip(clip(franja(i),n,ai),[-n[0],-n[1]],-(ai-w))};
+ const centro=p=>p.reduce((s,q)=>[s[0]+q[0]/p.length,s[1]+q[1]/p.length],[0,0]);
+ let d=0;for(let i=0;i<8;i++)if(LADOS(i).includes('p')){d=i;break}
+ const piezas=[];for(let i=0;i<8;i++){const k=((i-d)%8+8)%8,n=nor(i),t=[-n[1],n[0]],r0=rombo(i-1),r1=rombo(i);
+  const xs=[...cuerpo(i),...r0,...r1].map(p=>p[0]*t[0]+p[1]*t[1]);piezas.push({i,k,impar:k%2===1,n,cuerpo:cuerpo(i),rombos:[r0,r1],largo:Math.max(...xs)-Math.min(...xs)})}
+ const bulones=[...Array(8)].map((_,i)=>centro(rombo(i)));
+ return {w,h,ai,top,piezas,bulones,largo:Math.max(...piezas.map(p=>p.largo)),nor,puerta:d};
+}
+// una pieza en planta, extruida en alto (planta: x, y → mundo: x, -z)
+function anLosa(pol,y0,h,m){const s=new THREE.Shape(pol.map(p=>new THREE.Vector2(p[0],p[1])));const gg=new THREE.ExtrudeGeometry(s,{depth:h,bevelEnabled:false});gg.rotateX(-Math.PI/2);gg.translate(0,y0,0);return new THREE.Mesh(gg,m)}
+const AN_MAT={};function anMat(k){if(!AN_MAT[k])AN_MAT[k]=new THREE.MeshLambertMaterial({color:{imp:0xc8662e,par:0x7a3a1b,pino:0xe0c690,bul:0x4a4a4a,comp:0xd9c8a6,puerta:0x8a4b2a,piso:0xcdb98f}[k],transparent:k==='comp',opacity:k==='comp'?0.35:1});return AN_MAT[k]}
+function anPiezas(AG,y,quien){const out=[];for(const p of AG.piezas){if(quien&&quien!==p)continue;const m=anMat(p.impar?'imp':'par');out.push(anLosa(p.cuerpo,y+AG.top-AG.h,AG.h,m));for(const r of p.rombos)out.push(anLosa(r,y+AG.top-(p.impar?AG.h/2:AG.h),AG.h/2,m))}return out}
+function anilloVisor(){
+ const box=document.getElementById('figAnillo');if(!box||!window.THREE||box.dataset.listo)return;box.dataset.listo='1';
+ const AG=anilloGeo(),g=G,M=MO_,ro=g.a-0.018;
+ const ren=new THREE.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(2,window.devicePixelRatio||1));box.prepend(ren.domElement);
+ const esc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,1,0.05,100),ctl=new THREE.OrbitControls(cam,ren.domElement);
+ esc.background=new THREE.Color(0xe9e1d3);esc.add(new THREE.HemisphereLight(0xffffff,0x8a7a66,0.75));const sl=new THREE.DirectionalLight(0xffffff,0.75);sl.position.set(6,10,8);esc.add(sl);
+ {const pl=anLosa(PI_.oct,-0.04,0.04,anMat('piso'));esc.add(pl)}
+ const B=(i,x,r,y0,w,d,h,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m),n=AG.nor(i),t=[-n[1],n[0]];o.position.set(n[0]*r+t[0]*x,y0+h/2,-(n[1]*r+t[1]*x));o.rotation.y=Math.atan2(t[1],t[0]);return o};
+ const mods=[],muros=[];
+ for(const p of AG.piezas){const i=p.i,n=p.n,piv=new THREE.Group(),inn=new THREE.Group(),w=new THREE.Group();piv.position.set(n[0]*ro,0,-n[1]*ro);inn.position.set(-n[0]*ro,0,n[1]*ro);piv.add(inn);
+  const rM=ro-0.036,x0=-M.Ls/2,pino=anMat('pino');
+  w.add(B(i,0,rM,0,M.Ls,0.072,P.sol,pino));
+  for(const m of M.mont)w.add(B(i,x0+m.x+P.sol/2,rM,P.sol,P.sol,0.072,(m.esquina?m.largo:Math.min(m.largo,AG.top+0.12-P.sol)),pino));
+  for(const t of M.trav)w.add(B(i,x0+(t.x1+t.x2)/2,rM,P.hw-P.sol,t.x2-t.x1,0.072,P.sol,pino));
+  w.add(B(i,0,g.a-0.094,P.sol,M.Ls-0.04,0.009,P.hw-P.sol,anMat('comp')));
+  LADOS(i).forEach((t,j)=>{if(t==='p'){const v=VENT[j];w.add(B(i,x0+v.c,g.a-0.09,0,v.w,0.02,HP(),anMat('puerta')))}});
+  inn.add(w);muros.push(w);for(const m of anPiezas(AG,0,p))inn.add(m);esc.add(piv);
+  const k=[-n[1],0,-n[0]];mods.push({p,piv,eje:new THREE.Vector3(k[0],0,k[2]).normalize(),sal:new THREE.Vector3(n[0],0,-n[1])})}
+ const buls=AG.bulones.map(c=>{const b=new THREE.Group(),v=new THREE.Mesh(new THREE.CylinderGeometry(0.006,0.006,AG.h+0.06,12),anMat('bul'));v.position.set(c[0],AG.top-AG.h/2,-c[1]);b.add(v);for(const y of[AG.top+0.004,AG.top-AG.h-0.004]){const a=new THREE.Mesh(new THREE.CylinderGeometry(0.02,0.02,0.006,16),anMat('bul'));a.position.set(c[0],y,-c[1]);b.add(a)}esc.add(b);return b});
+ const cl=x=>Math.max(0,Math.min(1,x));
+ const PASOS=[[0.3,'1. Se paran los módulos pares, los de las puertas: cada uno se arma en el piso y se levanta.'],[0.55,'2. Los impares se levantan afuera, unos centímetros más altos.'],[0.85,'3. Cada impar entra desde afuera: la mitad de arriba de su palo pasa por encima de las puntas de los pares.'],[0.97,'4. Baja y encastra: las dos mitades quedan una sobre la otra.'],[1.01,'5. Un bulón en cada cruce y un tornillo en ángulo en cada punta: el anillo se cierra y amarra los ocho muros.']];
+ const paso=document.getElementById('anPaso'),mon=document.getElementById('anMon');
+ const montar=t=>{for(const o of mods){let ang,des=0,sube=0;
+   if(!o.p.impar)ang=(Math.PI/2)*(1-cl(t/0.3));
+   else{ang=(Math.PI/2)*(1-cl((t-0.3)/0.25));des=1.2*(1-cl((t-0.55)/0.3));sube=0.08*(1-cl((t-0.85)/0.12))}
+   o.piv.quaternion.setFromAxisAngle(o.eje,ang);const p0=new THREE.Vector3(o.p.n[0]*ro,0,-o.p.n[1]*ro);o.piv.position.copy(p0.addScaledVector(o.sal,des)).add(new THREE.Vector3(0,sube,0))}
+  buls.forEach(b=>b.visible=t>=0.97);if(paso)paso.textContent=PASOS.find(x=>t<x[0])[1];sucio=true};
+ let sucio=true,anim=null;ctl.addEventListener('change',()=>sucio=true);
+ const vista=v=>{document.querySelectorAll('#anVista button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
+  if(v==='todo'){cam.position.set(5.5,7.5,9.5);ctl.target.set(0,1.2,0)}else{const c=AG.bulones[AG.puerta];cam.position.set(c[0]*0.8,AG.top+0.45,-c[1]*0.8+0.15);ctl.target.set(c[0],AG.top-AG.h/2,-c[1])}ctl.update();sucio=true};
+ const tam=()=>{const w=box.clientWidth,h=box.clientHeight;if(w<20||h<20)return;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();sucio=true};
+ try{new ResizeObserver(tam).observe(box)}catch(e){}tam();
+ if(mon)mon.addEventListener('input',()=>{anim=null;montar(+mon.value)});
+ const bp=document.getElementById('anPlay');if(bp)bp.addEventListener('click',()=>{const t0=performance.now();anim=t=>{const k=Math.min(1,(t-t0)/9000);if(mon)mon.value=k;montar(k);if(k>=1)anim=null}});
+ const bv=document.getElementById('anVista');if(bv)bv.addEventListener('click',e=>{const b=e.target.closest('button');if(b)vista(b.dataset.v)});
+ const cm=document.getElementById('anMuros');if(cm)cm.addEventListener('change',()=>{muros.forEach(w=>w.visible=cm.checked);sucio=true});
+ vista('todo');montar(1);
+ const loop=t=>{if(anim)anim(t);if(sucio){ren.render(esc,cam);sucio=false}requestAnimationFrame(loop)};requestAnimationFrame(loop);
+}
+function tablaAnillo(){
+ const t=document.getElementById('tAnillo');if(!t)return;const AG=anilloGeo();
+ t.innerHTML=`<thead><tr><th>Pieza</th><th class="n">Cant.</th><th>Detalle</th></tr></thead><tbody>
+ <tr><td>Palo del anillo, eucalipto sin tratar, ${f2(AG.w*100,1)} × ${f2(AG.h*100,1)} de plano</td><td class="n">8</td><td>${fm(AG.largo)} de punta a punta, de una tabla de 3,30 (o 3,05); las dos puntas a 22,5°, a media madera de ${f2(AG.h*50,1)} cm: arriba en los 4 impares, abajo en los 4 pares</td></tr>
+ <tr><td>Bulón Ø 12 con dos arandelas y tuerca</td><td class="n">8</td><td>vertical, en el centro de cada cruce; largo ≈ ${Math.ceil((AG.h+0.03)*100)} cm</td></tr>
+ <tr><td>Tornillo 6 × 120, en ángulo</td><td class="n">16</td><td>uno en cada punta, contra el montante de esquina del módulo vecino</td></tr></tbody>`;
+ const x=document.getElementById('txAnillo');if(x)x.innerHTML=`Canto de arriba a ${fm(AG.top)} del piso, a ras del montante de esquina: tapa la junta del travesaño (a ${fm(P.hw)}). La cara de afuera del palo va contra el compensado, a ${fm(AG.ai)} del centro. Es madera a la vista: sin CCA ni otro químico, cepillada y con la terminación que se elija.`;
+}
 try{iniciar3D()}catch(e){$('#estado').textContent='El 3D no arrancó en este navegador: '+e.message}
+try{tablaAnillo();anilloVisor()}catch(e){const x=document.getElementById('anPaso');if(x)x.textContent='El montaje no arrancó en este navegador: '+e.message}
 // redibujar la percha cuando cambian los datos
 const _t=todo;window.__redib=()=>{dibPercha()};
 document.querySelectorAll('#rTh,#rAl,#rAlV,#rHw').forEach(i=>i.addEventListener('input',()=>dibPercha()));
