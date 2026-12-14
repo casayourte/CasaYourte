@@ -4,7 +4,8 @@
 // dentro de propuesta.html). Script clásico: three r128 + OrbitControls globales.
 // Sin precios ni proveedores (este repo es público): eso vive en Presupuestos.
 // Las medidas llegan por el hash (#d={...}); sin hash, las de la yurta de Ogaraití.
-// VERSION: octogono-6 (14-dic-2026: los muros se numeran desde adentro, mirando la puerta principal: ésa es el 1, a su derecha el 2, hasta el 8; las puertas quedan impares; el visor del montaje muestra el número de cada módulo)
+// VERSION: octogono-7 (14-dic-2026: el montaje empieza por los impares —puertas y ventanas, los más pesados por los vidrios y las aberturas—; su palo pone la mitad de abajo en cada cruce; después los pares, plenos, se levantan afuera y llegan unos centímetros más altos, con la mitad de arriba de su palo por encima de las puntas de los impares, y bajan hasta encastrar)
+// octogono-6 (14-dic-2026: los muros se numeran desde adentro, mirando la puerta principal: ésa es el 1, a su derecha el 2, hasta el 8; las puertas quedan impares; el visor del montaje muestra el número de cada módulo)
 // octogono-5 (14-dic-2026: el anillo de eucalipto sin tratar que amarra arriba los ocho muros —un palo por módulo, de plano y por dentro, a ras del montante de esquina; cruces a media madera, impares arriba y pares abajo, con un bulón vertical—, su casilla en el 3D, su tabla y el visor del montaje: los pares se levantan primero y cada impar entra desde afuera, más alto, y baja hasta encastrar)
 // octogono-4 (14-dic-2026: una casilla por componente en el 3D; la lona del techo tapa la cinta por fuera; las ventanas suben hasta el travesaño de arriba, sin dintel propio; puerta económica de chapón que abre hacia afuera, con su alto máximo; aro en la base del cuarto de domo y policarbonato macizo de 3 mm hasta el aro, con apertura por bisagra sobre el toono)
 // octogono-3 (14-dic-2026: el tornillo de la percha al toono va perpendicular a la percha, por la punta, hacia el centro del toono; la lona del techo pasa por fuera de la cinta, abrazándola)
@@ -683,7 +684,8 @@ $('#segMod').addEventListener('click',e=>{const b=e.target.closest('button');if(
 /* ---------- anillo de eucalipto (octogono-5, 14-dic-2026): amarra en altura el final de los ocho muros ----------
    Un palo por módulo, de plano, del lado de adentro, con el canto de arriba a ras del montante de esquina.
    Se numera desde adentro, mirando la puerta principal: ésa es el 1, a su derecha el 2, y así hasta el 8.
-   Los impares (las dos puertas entre ellos) se prolongan con su mitad de arriba sobre los pares, que entran por debajo;
+   Los impares (puertas y ventanas, los más pesados) se paran primero y su palo pone la mitad de abajo en cada cruce;
+   los pares (plenos) llegan después, desde afuera y más altos, con la mitad de arriba por encima, y bajan hasta encastrar;
    un bulón vertical en cada cruce. */
 function anilloGeo(){
  const g=G,M=MO_,w=0.072,h=P.sol,ai=g.a-0.099,top=M.mont[0].largo+P.sol;
@@ -703,7 +705,7 @@ function anilloGeo(){
 // una pieza en planta, extruida en alto (planta: x, y → mundo: x, -z)
 function anLosa(pol,y0,h,m){const s=new THREE.Shape(pol.map(p=>new THREE.Vector2(p[0],p[1])));const gg=new THREE.ExtrudeGeometry(s,{depth:h,bevelEnabled:false});gg.rotateX(-Math.PI/2);gg.translate(0,y0,0);return new THREE.Mesh(gg,m)}
 const AN_MAT={};function anMat(k){if(!AN_MAT[k])AN_MAT[k]=new THREE.MeshLambertMaterial({color:{imp:0xc8662e,par:0x7a3a1b,pino:0xe0c690,bul:0x4a4a4a,comp:0xd9c8a6,puerta:0x8a4b2a,piso:0xcdb98f}[k],transparent:k==='comp',opacity:k==='comp'?0.35:1});return AN_MAT[k]}
-function anPiezas(AG,y,quien){const out=[];for(const p of AG.piezas){if(quien&&quien!==p)continue;const m=anMat(p.impar?'imp':'par');out.push(anLosa(p.cuerpo,y+AG.top-AG.h,AG.h,m));for(const r of p.rombos)out.push(anLosa(r,y+AG.top-(p.impar?AG.h/2:AG.h),AG.h/2,m))}return out}
+function anPiezas(AG,y,quien){const out=[];for(const p of AG.piezas){if(quien&&quien!==p)continue;const m=anMat(p.impar?'imp':'par');out.push(anLosa(p.cuerpo,y+AG.top-AG.h,AG.h,m));for(const r of p.rombos)out.push(anLosa(r,y+AG.top-(p.impar?AG.h:AG.h/2),AG.h/2,m))}return out}
 function anilloVisor(){
  const box=document.getElementById('figAnillo');if(!box||!window.THREE||box.dataset.listo)return;box.dataset.listo='1';
  const AG=anilloGeo(),g=G,M=MO_,ro=g.a-0.018;
@@ -727,10 +729,11 @@ function anilloVisor(){
   const k=[-n[1],0,-n[0]];mods.push({p,piv,eje:new THREE.Vector3(k[0],0,k[2]).normalize(),sal:new THREE.Vector3(n[0],0,-n[1])})}
  const buls=AG.bulones.map(c=>{const b=new THREE.Group(),v=new THREE.Mesh(new THREE.CylinderGeometry(0.006,0.006,AG.h+0.06,12),anMat('bul'));v.position.set(c[0],AG.top-AG.h/2,-c[1]);b.add(v);for(const y of[AG.top+0.004,AG.top-AG.h-0.004]){const a=new THREE.Mesh(new THREE.CylinderGeometry(0.02,0.02,0.006,16),anMat('bul'));a.position.set(c[0],y,-c[1]);b.add(a)}esc.add(b);return b});
  const cl=x=>Math.max(0,Math.min(1,x));
- const PASOS=[[0.3,'1. Se paran los módulos pares (2, 4, 6 y 8): cada uno se arma en el piso y se levanta.'],[0.55,'2. Los impares (1, 3, 5 y 7, entre ellos las dos puertas) se levantan afuera, unos centímetros más altos.'],[0.85,'3. Cada impar entra desde afuera: la mitad de arriba de su palo pasa por encima de las puntas de los pares.'],[0.97,'4. Baja y encastra: las dos mitades quedan una sobre la otra.'],[1.01,'5. Un bulón en cada cruce y un tornillo en ángulo en cada punta: el anillo se cierra y amarra los ocho muros.']];
+ const PASOS=[[0.3,'1. Primero se paran los impares (1, 3, 5 y 7): los de las puertas y las ventanas, los más pesados por los vidrios y las aberturas.'],[0.55,'2. Los pares (2, 4, 6 y 8), plenos y más livianos, se levantan afuera, unos centímetros más altos.'],[0.85,'3. Cada par entra desde afuera, unos centímetros más alto: la mitad de arriba de su palo pasa por encima de las puntas de los impares.'],[0.97,'4. Baja y encastra: las dos mitades quedan una sobre la otra, con los agujeros alineados.'],[1.01,'5. Un bulón en cada cruce y un tornillo en ángulo en cada punta: el anillo se cierra y amarra los ocho muros.']];
  const paso=document.getElementById('anPaso'),mon=document.getElementById('anMon');
  const montar=t=>{for(const o of mods){let ang,des=0,sube=0;
-   if(!o.p.impar)ang=(Math.PI/2)*(1-cl(t/0.3));
+   // primero los impares (puertas y ventanas, los más pesados); después los pares, plenos, que llegan desde afuera más altos y bajan
+   if(o.p.impar)ang=(Math.PI/2)*(1-cl(t/0.3));
    else{ang=(Math.PI/2)*(1-cl((t-0.3)/0.25));des=1.2*(1-cl((t-0.55)/0.3));sube=0.08*(1-cl((t-0.85)/0.12))}
    o.piv.quaternion.setFromAxisAngle(o.eje,ang);const p0=new THREE.Vector3(o.p.n[0]*ro,0,-o.p.n[1]*ro);o.piv.position.copy(p0.addScaledVector(o.sal,des)).add(new THREE.Vector3(0,sube,0))}
   buls.forEach(b=>b.visible=t>=0.97);if(paso)paso.textContent=PASOS.find(x=>t<x[0])[1];sucio=true};
@@ -749,7 +752,7 @@ function anilloVisor(){
 function tablaAnillo(){
  const t=document.getElementById('tAnillo');if(!t)return;const AG=anilloGeo();
  t.innerHTML=`<thead><tr><th>Pieza</th><th class="n">Cant.</th><th>Detalle</th></tr></thead><tbody>
- <tr><td>Palo del anillo, eucalipto sin tratar, ${f2(AG.w*100,1)} × ${f2(AG.h*100,1)} de plano</td><td class="n">8</td><td>${fm(AG.largo)} de punta a punta, de una tabla de 3,30 (o 3,05); las dos puntas a 22,5°, a media madera de ${f2(AG.h*50,1)} cm: arriba en los 4 impares, abajo en los 4 pares</td></tr>
+ <tr><td>Palo del anillo, eucalipto sin tratar, ${f2(AG.w*100,1)} × ${f2(AG.h*100,1)} de plano</td><td class="n">8</td><td>${fm(AG.largo)} de punta a punta, de una tabla de 3,30 (o 3,05); las dos puntas a 22,5°, a media madera de ${f2(AG.h*50,1)} cm: abajo en los 4 impares (se paran primero), arriba en los 4 pares</td></tr>
  <tr><td>Bulón Ø 12 con dos arandelas y tuerca</td><td class="n">8</td><td>vertical, en el centro de cada cruce; largo ≈ ${Math.ceil((AG.h+0.03)*100)} cm</td></tr>
  <tr><td>Tornillo 6 × 120, en ángulo</td><td class="n">16</td><td>uno en cada punta, contra el montante de esquina del módulo vecino</td></tr></tbody>`;
  const x=document.getElementById('txAnillo');if(x)x.innerHTML=`Canto de arriba a ${fm(AG.top)} del piso, a ras del montante de esquina: tapa la junta del travesaño (a ${fm(P.hw)}). La cara de afuera del palo va contra el compensado, a ${fm(AG.ai)} del centro. Es madera a la vista: sin CCA ni otro químico, cepillada y con la terminación que se elija.`;
