@@ -4,7 +4,8 @@
 // dentro de propuesta.html). Script clásico: three r128 + OrbitControls globales.
 // Sin precios ni proveedores (este repo es público): eso vive en Presupuestos.
 // Las medidas llegan por el hash (#d={...}); sin hash, las de la yurta de Ogaraití.
-// VERSION: octogono-7 (14-dic-2026: el montaje empieza por los impares —puertas y ventanas, los más pesados por los vidrios y las aberturas—; su palo pone la mitad de abajo en cada cruce; después los pares, plenos, se levantan afuera y llegan unos centímetros más altos, con la mitad de arriba de su palo por encima de las puntas de los impares, y bajan hasta encastrar)
+// VERSION: octogono-8 (14-dic-2026: la página del cliente vuelve a mostrar la yurta de Ogaraití: el muro por partes —bocetos del lado, el módulo, la placa, la sección y el vértice— y la galería de la estructura del octógono mientras se armaba y terminada)
+// octogono-7 (14-dic-2026: el montaje empieza por los impares —puertas y ventanas, los más pesados por los vidrios y las aberturas—; su palo pone la mitad de abajo en cada cruce; después los pares, plenos, se levantan afuera y llegan unos centímetros más altos, con la mitad de arriba de su palo por encima de las puntas de los impares, y bajan hasta encastrar)
 // octogono-6 (14-dic-2026: los muros se numeran desde adentro, mirando la puerta principal: ésa es el 1, a su derecha el 2, hasta el 8; las puertas quedan impares; el visor del montaje muestra el número de cada módulo)
 // octogono-5 (14-dic-2026: el anillo de eucalipto sin tratar que amarra arriba los ocho muros —un palo por módulo, de plano y por dentro, a ras del montante de esquina; cruces a media madera, impares arriba y pares abajo, con un bulón vertical—, su casilla en el 3D, su tabla y el visor del montaje: los pares se levantan primero y cada impar entra desde afuera, más alto, y baja hasta encastrar)
 // octogono-4 (14-dic-2026: una casilla por componente en el 3D; la lona del techo tapa la cinta por fuera; las ventanas suben hasta el travesaño de arriba, sin dintel propio; puerta económica de chapón que abre hacia afuera, con su alto máximo; aro en la base del cuarto de domo y policarbonato macizo de 3 mm hasta el aro, con apertura por bisagra sobre el toono)
@@ -758,6 +759,7 @@ function tablaAnillo(){
  const x=document.getElementById('txAnillo');if(x)x.innerHTML=`Canto de arriba a ${fm(AG.top)} del piso, a ras del montante de esquina: tapa la junta del travesaño (a ${fm(P.hw)}). La cara de afuera del palo va contra el compensado, a ${fm(AG.ai)} del centro. Es madera a la vista: sin CCA ni otro químico, cepillada y con la terminación que se elija.`;
 }
 try{iniciar3D()}catch(e){$('#estado').textContent='El 3D no arrancó en este navegador: '+e.message}
+try{document.querySelectorAll('#ogaraiti [data-g]').forEach(b=>b.addEventListener('click',()=>{const g=document.getElementById(b.dataset.g);if(g)g.scrollBy({left:(+b.dataset.d)*g.clientWidth*0.8,behavior:'smooth'})}))}catch(e){}
 try{tablaAnillo();anilloVisor()}catch(e){const x=document.getElementById('anPaso');if(x)x.textContent='El montaje no arrancó en este navegador: '+e.message}
 // redibujar la percha cuando cambian los datos
 const _t=todo;window.__redib=()=>{dibPercha()};
