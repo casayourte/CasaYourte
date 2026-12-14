@@ -38,6 +38,7 @@ p{margin:.4em 0 .8em;max-width:70ch}
 .ctl label input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--wood)}
 .ctl output{font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
 .ctl .chk{display:flex;gap:8px;align-items:center;grid-template-columns:none}
+.capas3d{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:2px 10px;font-size:15px}
 .seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .seg button{flex:1;font:600 14px "Nunito Sans",sans-serif;padding:8px 4px;border:0;background:transparent;color:var(--ink);cursor:pointer;min-height:40px}
 .seg button[aria-pressed=true]{background:var(--wood);color:#fff}
@@ -109,8 +110,7 @@ figcaption{font-size:14px;color:var(--mut);margin-top:4px}
    </div>
    <div class="ctl">
     <p style="margin:0;font-size:15px">Girala con el dedo o el mouse. <b>Adentro</b> te pone en el centro, a la altura de los ojos; <b>Corte</b> la muestra abierta por la mitad.</p>
-    <label class="chk"><input type="checkbox" id="cLona" checked> Con la lona del techo (sacala para ver la estructura)</label>
-    <label class="chk"><input type="checkbox" id="cDomo" checked> Con el domo de luz</label>
+    <div id="capas3d" class="capas3d"><!-- una casilla por componente (iniciar3D) --></div>
     <p style="font-size:14px;color:var(--mut);margin:0">Es un modelo para entender las formas y las proporciones; las terminaciones finales (colores, lona, aislación) se eligen juntos.</p>
    </div>
   </div>
@@ -139,6 +139,6 @@ figcaption{font-size:14px;color:var(--mut);margin-top:4px}
 </section>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="octogono.js?v=3"></script>
+<script src="octogono.js?v=4"></script>
 </body>
 </html>

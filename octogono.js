@@ -4,7 +4,8 @@
 // dentro de propuesta.html). Script clásico: three r128 + OrbitControls globales.
 // Sin precios ni proveedores (este repo es público): eso vive en Presupuestos.
 // Las medidas llegan por el hash (#d={...}); sin hash, las de la yurta de Ogaraití.
-// VERSION: octogono-3 (14-dic-2026: el tornillo de la percha al toono va perpendicular a la percha, por la punta, hacia el centro del toono; la lona del techo pasa por fuera de la cinta, abrazándola)
+// VERSION: octogono-4 (14-dic-2026: una casilla por componente en el 3D; la lona del techo tapa la cinta por fuera; las ventanas suben hasta el travesaño de arriba, sin dintel propio; puerta económica de chapón que abre hacia afuera, con su alto máximo; aro en la base del cuarto de domo y policarbonato macizo de 3 mm hasta el aro, con apertura por bisagra sobre el toono)
+// octogono-3 (14-dic-2026: el tornillo de la percha al toono va perpendicular a la percha, por la punta, hacia el centro del toono; la lona del techo pasa por fuera de la cinta, abrazándola)
 // octogono-2 (14-dic-2026: sin el anillo «tieback» —era el Tyvek, del dictado—; la tela del muro sube hasta arriba del muro y el Tyvek se cierra encima; la cinta del borde, dos vueltas de eucalipto de 40 × 10)
 // octogono-1 (13-dic-2026)
 {
@@ -21,6 +22,8 @@ const P0={...P};
 /* ---------- geometría ---------- */
 // ventanas: una por chapón de pared, centrada en el vano entre montantes (bastidor 2,916: montantes a 0 · 0,961 · 1,905 · 2,916, cara de 5,2 cm)
 const VENT=[[0,0.961],[0.961,1.905],[1.905,2.916]].map(([x1,x2])=>({c:(x1+x2)/2,w:x2-x1-0.052}));
+// octogono-4 (14-dic): la ventana sube hasta el travesaño de arriba, sin dintel propio; la puerta sí lleva el suyo
+const HP=()=>P.ant+P.vh,VHV=()=>P.hw-P.sol-P.ant;
 // aberturas por lado: dos puertas opuestas en el chapón del medio, con una ventana a cada lado; ventanas completas en los dos lados a 90°; el resto pleno
 const LADOS=i=>(i===2||i===6)?['v','p','v']:(i===0||i===4)?['v','v','v']:['','',''];
 function geo(){
@@ -66,7 +69,7 @@ function modulo(g){
  const cier=[];for(let j=0;j<pl.length-1;j++){const x1=Math.max(0,pl[j].x+0.025),x2=Math.min(Ls,pl[j+1].x-0.025),z1=Z(x1,false)+P.pc,z2=Z(x2,false)+P.pc;cier.push({x1,x2,z1,z2});
   pz('Cierre de arriba',Math.hypot(x2-x1,z2-z1),Math.abs(z2-z1)>0.01?'inclinado, entre las perchas, a ras de los chapones':'recto, entre las dos perchas del lado')}
  const tipos=TIPOS_LADO.map(([id,nombre,cant,ab])=>{const extra=[];ab.forEach((t,j)=>{if(!t)return;const w=trav[j].x2-trav[j].x1;
-   if(t==='v'){extra.push({n:'Antepecho de ventana',l:w,nota:'a '+fm(P.ant)},{n:'Dintel de ventana',l:w,nota:'a '+fm(P.ant+P.vh)})}
+   if(t==='v'){extra.push({n:'Antepecho de ventana',l:w,nota:'a '+fm(P.ant)+'; la ventana sube hasta el travesaño, sin dintel'})}
    else extra.push({n:'Dintel de puerta',l:w,nota:'a '+fm(P.ant+P.vh)})});
   const todas=[...piezas,...extra].map(p=>({...p}));
   // primer ajuste decreciente en tablas de 3,30, con 4 mm de corte
@@ -82,7 +85,7 @@ function modulo(g){
   const usado=todas.reduce((s,p)=>s+p.l,0);
   return {id,nombre,cant,ab,piezas:todas,tablas,usado,aprov:usado/(tablas.length*P.tabla)}});
  const nTablas=tipos.reduce((s,t)=>s+t.cant*t.tablas.length,0);
- return {Ls,mont,pl,trav,cier,Z,tipos,nTablas,maxMont:Math.max(...mont.map(m=>m.largo))};
+ return {Ls,mont,pl,trav,cier,Z,tipos,nTablas,maxMont:Math.max(...mont.map(m=>m.largo)),Ao,u};
 }
 let modoMod='puerta';
 function tablaModulo(){
@@ -122,10 +125,10 @@ function dibModulo(){
   for(const m of M.mont){const za=M.Z(m.x,false),zb=M.Z(m.x+P.sol,false);o+=poly([[m.x,P.sol],[m.x+P.sol,P.sol],[m.x+P.sol,zb],[m.x,za]],m.esquina?'#a4482a':'#c8693f')}
   for(const t of M.trav)o+=poly([[t.x1,P.hw-P.sol],[t.x2,P.hw-P.sol],[t.x2,P.hw],[t.x1,P.hw]],'#c9a06a');
   for(const c of M.cier)o+=poly([[c.x1,c.z1-P.sol],[c.x2,c.z2-P.sol],[c.x2,c.z2],[c.x1,c.z1]],'#4b6b58');
-  T.ab.forEach((t,j)=>{if(!t)return;const tr=M.trav[j];const y1=t==='p'?0:P.ant,y2=P.ant+P.vh;
+  T.ab.forEach((t,j)=>{if(!t)return;const tr=M.trav[j];const y1=t==='p'?0:P.ant,y2=t==='p'?HP():P.ant+VHV();
    o+=poly([[tr.x1,y1],[tr.x2,y1],[tr.x2,y2],[tr.x1,y2]],t==='p'?'#a0522d55':'#bcd7ee88','var(--line)');
    if(t==='v')o+=poly([[tr.x1,P.ant-P.sol],[tr.x2,P.ant-P.sol],[tr.x2,P.ant],[tr.x1,P.ant]],mad);
-   o+=poly([[tr.x1,y2],[tr.x2,y2],[tr.x2,y2+P.sol],[tr.x1,y2+P.sol]],mad)});
+   if(t==='p')o+=poly([[tr.x1,y2],[tr.x2,y2],[tr.x2,y2+P.sol],[tr.x1,y2+P.sol]],mad)});
   // cotas de los montantes
   const ct=(x,z1,z2,txt,lado)=>{const xx=X(x)+(lado<0?-10:10);return `<path d="M${xx-4},${Y(z1)}h8M${xx-4},${Y(z2)}h8M${xx},${Y(z1)}V${Y(z2)}" stroke="var(--cota)" fill="none"/><text transform="translate(${xx+(lado<0?-5:14)},${(Y(z1)+Y(z2))/2}) rotate(-90)" text-anchor="middle" style="fill:var(--cota);font-weight:700;font-size:13px">${txt}</text>`};
   o+=ct(0,P.sol,M.mont[0].corto+P.sol,fm(M.mont[0].largo),-1);
@@ -141,7 +144,7 @@ function cerramiento(g){
  const M=MO_,yC=g.Ht+g.dzC;            // altura de la cinta (palos horizontales) sobre el piso
  const aO=g.a+0.005,ladoO=2*aO*T22,per=8*ladoO;
  const abajo=0.20,bajaT=0.30,topes=[];for(let j=0;j<=24;j++){const u=j/24,t1=22.5*RAD,t2=67.5*RAD,x=g.R*(Math.cos(t1)+(Math.cos(t2)-Math.cos(t1))*u),y=g.R*(Math.sin(t1)+(Math.sin(t2)-Math.sin(t1))*u);topes.push(g.Ht+g.dz(x,y)+P.pc)}const hTopMax=Math.max(...topes),hTopMin=Math.min(...topes),hMed=topes.reduce((s,x)=>s+x,0)/topes.length,hL=hTopMax+abajo; // la lona baja 0,20 (tapa el canto del piso) y sube hasta arriba del muro; ahí el Tyvek del techo baja 0,30 y se cierra encima
- let areaAb=0;for(let i=0;i<8;i++)LADOS(i).forEach((t,j)=>{if(t)areaAb+=VENT[j].w*(t==='p'?P.ant+P.vh:P.vh)});
+ let areaAb=0;for(let i=0;i<8;i++)LADOS(i).forEach((t,j)=>{if(t)areaAb+=VENT[j].w*(t==='p'?HP():VHV())});
  const franjas=ROLLOS.map(w=>{const n=Math.ceil(hL/(w-0.05));return {w,n,ml:n*(per+0.30),sobra:n*(w-0.05)-hL}});
  const rc=(g.tipos[0].rc+g.tipos[1].rc)/2;
  const cintaML=2*2*Math.PI*rc,tyvBaja=per*bajaT; // la cinta: dos vueltas de listón de eucalipto de 40 × 10, como en las otras yurtas
@@ -150,7 +153,7 @@ function cerramiento(g){
  for(const T of M.tipos){let a=0;M.trav.forEach((tr,j)=>{const w=tr.x2-tr.x1;
    const zc=(M.Z(tr.x1,false)+M.Z(tr.x2,false))/2+P.pc-P.sol; // fondo del cierre a mitad del vano
    a+=w*(P.hw-2*P.sol)+w*Math.max(0,zc-P.hw);
-   const t=T.ab[j];if(t==='v')a-=w*(P.vh+2*P.sol);else if(t==='p')a-=w*(P.ant+P.vh+P.sol)});
+   const t=T.ab[j];if(t==='v')a-=w*(VHV()+P.sol);else if(t==='p')a-=w*(P.ant+P.vh+P.sol)});
   vMuro[T.id]=a;aMuro+=a*T.cant}
  const tirAncho=0.05,aPiso=PI_.areaOct*(1-tirAncho/P.st);
  return {yC,per,hL,hTopMax,hTopMin,areaAb,bruta:per*(hMed+abajo),neta:per*(hMed+abajo)-areaAb,franjas,rc,cintaML,tyvBaja,bajaT,aMuro,vMuro,volMuro:aMuro*0.072,aPiso,volPiso:aPiso*0.15};
@@ -169,7 +172,7 @@ function tornillos(g){
  add(c5,'Chapones del piso, capa de arriba',nPiso,'la misma grilla, encima del PET');
  // compensado de adentro del muro: bordes sobre montantes, solera y travesaños cada 0,60; cierre de arriba
  const porPlaca=2*(Math.ceil(2.142/0.60)+1)+2*(Math.ceil(0.95/0.60)+1-2);let nMuro=0,nCierre=0,nVano=0;
- for(const T of M.tipos){nMuro+=T.cant*3*porPlaca;M.trav.forEach((tr,j)=>{const w=tr.x2-tr.x1;nCierre+=T.cant*(2+2*(Math.ceil(w/0.6)+1));const t=T.ab[j];if(t==='v')nVano+=T.cant*2*(Math.ceil(w/0.6)+1);else if(t==='p')nVano+=T.cant*(Math.ceil(w/0.6)+1)})}
+ for(const T of M.tipos){nMuro+=T.cant*3*porPlaca;M.trav.forEach((tr,j)=>{const w=tr.x2-tr.x1;nCierre+=T.cant*(2+2*(Math.ceil(w/0.6)+1));const t=T.ab[j];if(t==='v')nVano+=T.cant*(Math.ceil(w/0.6)+1);else if(t==='p')nVano+=T.cant*(Math.ceil(w/0.6)+1)})}
  add(c5,'Compensado de adentro del muro (24 placas)',nMuro,`${porPlaca} por placa: los dos cantos sobre montantes y los de arriba y abajo`);
  add(c5,'Compensado del cierre de arriba',nCierre,'sobre el travesaño y el cierre, y los cantos contra los montantes');
  add(c5,'Compensado alrededor de ventanas y puertas',nVano,'sobre antepechos y dinteles');
@@ -187,7 +190,7 @@ function tornillos(g){
  add(c6,'Montante a la solera',8*4*2,'dos por montante, de abajo hacia arriba, antes de parar el módulo');
  add(c6,'Travesaños a los montantes',8*3*2*2,'dos por punta, a través del montante');
  add(c6,'Cierres de arriba a perchas y montantes',8*M.cier.length*2*2,'dos por punta');
- let nVanoT=0;for(const T of M.tipos)T.ab.forEach(t=>{if(t==='v')nVanoT+=T.cant*2*2*2;else if(t==='p')nVanoT+=T.cant*2*2});
+ let nVanoT=0;for(const T of M.tipos)T.ab.forEach(t=>{if(t==='v')nVanoT+=T.cant*2*2;else if(t==='p')nVanoT+=T.cant*2*2});
  add(c6,'Antepechos y dinteles a los montantes',nVanoT,'dos por punta');
  add(c6,'Montante a su percha',8*4*2,'dos en diagonal por montante');
  add(c6,'Un módulo con el de al lado (esquina)',8*3,'tres por esquina, entre los dos montantes de esquina');
@@ -197,7 +200,6 @@ function tornillos(g){
  const tot=arr=>arr.reduce((s,x)=>s+x.q,0);
  return {c5,c6,c57,t5:tot(c5),t6:tot(c6),t57:tot(c57),cruces,nPiso};
 }
-
 
 /* ---------- cerramiento y tornillería: tablas ---------- */
 function tablaCerr(){
@@ -225,7 +227,7 @@ function dibFij(){
    for(const m of M.mont)o+=poly([[m.x,P.sol],[m.x+P.sol,P.sol],[m.x+P.sol,M.Z(m.x+P.sol,false)],[m.x,M.Z(m.x,false)]],'#e6d3b5');
    for(const t of M.trav)o+=poly([[t.x1,P.hw-P.sol],[t.x2,P.hw-P.sol],[t.x2,P.hw],[t.x1,P.hw]],'#e6d3b5');
    for(const c of M.cier)o+=poly([[c.x1,c.z1-P.sol],[c.x2,c.z2-P.sol],[c.x2,c.z2],[c.x1,c.z1]],'#e6d3b5');
-   T.ab.forEach((t,j)=>{if(!t)return;const tr=M.trav[j];for(const z of (t==='v'?[P.ant-P.sol,P.ant+P.vh]:[P.ant+P.vh]))o+=poly([[tr.x1,z],[tr.x2,z],[tr.x2,z+P.sol],[tr.x1,z+P.sol]],'#e6d3b5')});
+   T.ab.forEach((t,j)=>{if(!t)return;const tr=M.trav[j];for(const z of (t==='v'?[P.ant-P.sol]:[HP()]))o+=poly([[tr.x1,z],[tr.x2,z],[tr.x2,z+P.sol],[tr.x1,z+P.sol]],'#e6d3b5')});
    const pto=(x,z)=>`<circle cx="${X(x).toFixed(1)}" cy="${Y(z).toFixed(1)}" r="3" fill="var(--cota)"/>`,cruz=(x,z)=>{const a=X(x),b=Y(z);return `<path d="M${a-5},${b-5}l10,10M${a+5},${b-5}l-10,10" stroke="var(--wood)" stroke-width="2.5"/>`};
    // 5 × 40 del compensado: sobre montantes cada 0,60 y sobre solera y travesaños
    for(const m of M.mont){for(let z=0.08;z<P.hw-0.04;z+=0.60)o+=pto(m.x+P.sol/2,z);o+=pto(m.x+P.sol/2,P.hw-0.04)}
@@ -235,7 +237,7 @@ function dibFij(){
    for(const m of M.mont){o+=cruz(m.x+P.sol/2,M.Z(m.x+P.sol/2,false)-0.06)}
    M.trav.forEach(tr=>{o+=cruz(tr.x1-P.sol/2,P.hw-P.sol/2+0.012);o+=cruz(tr.x2+P.sol/2,P.hw-P.sol/2+0.012)});
    M.cier.forEach(c=>{o+=cruz(c.x1+0.03,c.z1-P.sol/2);o+=cruz(c.x2-0.03,c.z2-P.sol/2)});
-   T.ab.forEach((t,j)=>{if(!t)return;const tr=M.trav[j];for(const z of (t==='v'?[P.ant-P.sol/2,P.ant+P.vh+P.sol/2]:[P.ant+P.vh+P.sol/2])){o+=cruz(tr.x1-P.sol/2,z);o+=cruz(tr.x2+P.sol/2,z)}});
+   T.ab.forEach((t,j)=>{if(!t)return;const tr=M.trav[j];for(const z of (t==='v'?[P.ant-P.sol/2]:[HP()+P.sol/2])){o+=cruz(tr.x1-P.sol/2,z);o+=cruz(tr.x2+P.sol/2,z)}});
    for(const z of [0.4,1.1,1.8]){o+=cruz(0.026,z);o+=cruz(M.Ls-0.026,z)}
    s.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Fijaciones de un módulo de pared">${o}</svg>`}
   {const W=s2.clientWidth,H=s2.clientHeight;const r=G.R,sc=Math.min(W,H)/(2*r+0.3),cx=W/2,cy=H/2;const X=x=>cx+x*sc,Y=y=>cy-y*sc;
@@ -249,7 +251,6 @@ function dibFij(){
    s2.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Fijaciones de la estructura del piso">${o}</svg>`}};
  for(const el of[s,s2]){el.__draw=draw;if(!el.__ro){el.__ro=new ResizeObserver(()=>draw());el.__ro.observe(el)}}draw();window.__dibFij=draw;
 }
-
 
 /* ---------- domo 3V ---------- */
 function domo(){
@@ -398,7 +399,17 @@ function tablaDomo(){
  let tot=0;let h=`<thead><tr><th>Varilla</th><th class="n">Largo (eje)</th><th class="n">Cant.</th></tr></thead><tbody>`;
  L.forEach((x,i)=>{tot+=x.l*x.cant;h+=`<tr><td><i style="display:inline-block;width:12px;height:12px;border-radius:2px;background:${colors[i%6]};margin-right:6px"></i>${String.fromCharCode(65+i)}</td><td class="n">${fm(x.l)}</td><td class="n">${x.cant}</td></tr>`});
  h+=`<tr class="tot"><td>${D.sel.length} triángulos</td><td class="n">${f2(tot,1)} m en total</td><td class="n">${L.reduce((s,x)=>s+x.cant,0)}</td></tr>`;
- h+=`<tr><td colspan="3" style="font-size:14px;color:var(--mut)">Alto ${fm(D.alto)} sobre el toono; esfera de radio ${fm(D.R)}. La base del 3V no es plana: el anillo más bajo tiene ${f2(D.desnivel*100,1)} cm de desnivel, que se absorbe con tacos sobre el aro.</td></tr></tbody>`;
+ h+=`<tr><td colspan="3" style="font-size:14px;color:var(--mut)">Alto ${fm(D.alto)} sobre el toono; esfera de radio ${fm(D.R)}. La base del 3V no es plana: el anillo más bajo tiene ${f2(D.desnivel*100,1)} cm de desnivel.</td></tr>`;
+ {const P3=D.P3,cnt={},ar3=(A,B,C)=>{const u=[B[0]-A[0],B[1]-A[1],B[2]-A[2]],v=[C[0]-A[0],C[1]-A[1],C[2]-A[2]];return Math.hypot(u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0])/2};
+  let aT=0,aF=0;for(const t of D.sel){aT+=ar3(P3[t[0]],P3[t[1]],P3[t[2]]);for(const[a,b]of[[t[0],t[1]],[t[1],t[2]],[t[2],t[0]]]){const k=Math.min(a,b)+'-'+Math.max(a,b);cnt[k]=(cnt[k]||0)+1}}
+  const baja=p=>{const r=Math.hypot(p[0],p[1])||1;return [p[0]/r*P.r0,p[1]/r*P.r0,0]};
+  for(const[k,c]of Object.entries(cnt)){if(c!==1)continue;const[a,b]=k.split('-').map(Number);const A=P3[a],B=P3[b],A2=baja(A),B2=baja(B);aF+=ar3(A,B,B2)+ar3(A,B2,A2)}
+  h+=`<tr><th colspan="3">El aro, el cierre y la apertura</th></tr>
+  <tr><td>Aro de la base</td><td class="n">Ø ${fm(2*P.r0)}</td><td class="n">${f2(2*Math.PI*P.r0,2)} m</td></tr>
+  <tr><td colspan="3" style="font-size:14px;color:var(--mut)">Un aro fabricado (colado en capas, como el toono) en la base del cuarto de domo: apoya sobre el toono y recibe las varillas de abajo. Todo lo que queda abierto entre el borde del 3V y el aro se cierra con policarbonato, hasta el aro.</td></tr>
+  <tr><td>Policarbonato macizo de 3 mm (no alveolar)</td><td class="n">${f2((aT+aF)*1.15,1)} m²</td><td class="n">${f2(aT,1)} + ${f2(aF,1)} m², +15 %</td></tr>
+  <tr><td colspan="3" style="font-size:14px;color:var(--mut)">Los triángulos (${f2(aT,1)} m²) y el cierre del borde hasta el aro (${f2(aF,1)} m²), con un 15 % de recorte. <b>Apertura:</b> el domo con su aro se apoya en el toono con una bisagra de un lado y se levanta del otro, con un brazo que lo traba abierto: así respira la yurta. Burlete entre el aro y el toono.</td></tr>`}
+ h+='</tbody>';
  $('#tDomo').innerHTML=h;
  const s=$('#figDomo');
  const draw=()=>{if(!s.isConnected||s.clientWidth<60||s.clientHeight<60)return;const W=s.clientWidth,H=s.clientHeight,r=Math.min(W,H)/2-20,cx=W/2,cy=H/2;let o=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--line)" stroke-width="10"/>`;
@@ -488,7 +499,7 @@ function tablaMadera(){
  $('#tOtros').innerHTML=`<thead><tr><th>Material</th><th class="n">Cant.</th><th>Detalle</th></tr></thead><tbody>
  <tr><td>Compensado de pared</td><td class="n">24 placas</td><td>cara de adentro: 1,007 × 2,294 sacadas de placas de 1,20 × 2,40; tres por lado. El mismo compensado sigue arriba de la pared hasta los paños del techo. Afuera, PET y lona (ver el cerramiento)</td></tr>
  <tr><td>Puertas</td><td class="n">2</td><td>enfrentadas, en el chapón del medio de su lado: ${fm(VENT[1].w)} × ${fm(P.ant+P.vh)}, hasta el piso</td></tr>
- <tr><td>Ventanas</td><td class="n">10</td><td>una a cada lado de cada puerta (4) y los tres chapones de los dos lados a 90° (6), del ancho del vano entre montantes (${VENT.map(v=>fm(v.w)).join(', ')}); alto ${fm(P.vh)}, antepecho ${fm(P.ant)}, sin travesaño. Los otros 12 chapones van plenos</td></tr>
+ <tr><td>Ventanas</td><td class="n">10</td><td>una a cada lado de cada puerta (4) y los tres chapones de los dos lados a 90° (6), del ancho del vano entre montantes (${VENT.map(v=>fm(v.w)).join(', ')}); alto ${fm(VHV())}, del antepecho hasta el travesaño de arriba (sin dintel propio), antepecho ${fm(P.ant)}, sin travesaño. Los otros 12 chapones van plenos</td></tr>
  <tr><td>Chapones del techo, 5 mm</td><td class="n">${Math.ceil(areaT*1.3/2.977)} placas</td><td>Encima de las perchas, del toono hasta donde los corta el plano del muro (afuera del muro no van): ${f2(areaT,1)} m². ${panoTxt}. Cada paño sale en dos piezas; +30 % de recorte</td></tr>
  <tr><td>Aislación del techo</td><td class="n">${f2(areaT*1.1,0)} m²</td><td>sobre los chapones, con un 10 % de solape</td></tr><tr><td>Tyvek</td><td class="n">${f2(areaT*1.1+CE_.tyvBaja,0)} m²</td><td>sigue a los chapones, sella la aislación y baja ${fm(CE_.bajaT)} sobre el muro, encima de la tela del muro</td></tr>
  <tr><td>Cinta del borde</td><td class="n">${f2(2*2*Math.PI*rc,1)} m</td><td>dos vueltas de listón de eucalipto de 40 × 10 (1 cm de espesor), curvadas, en las puntas de los palos horizontales a ${fm(rc)} del centro: marcan el límite de tensión de la lona, que pasa por fuera abrazándolas y entra por debajo con su banda de cierre</td></tr>
@@ -499,6 +510,25 @@ $('#tMadera').addEventListener('change',e=>{const i=e.target;if(!i.dataset.k)ret
 for(const id of['pM3','pPie','pMon']){try{const v=localStorage.getItem('yo-'+id);if(v)$('#'+id).value=v}catch(e){}
  $('#'+id).addEventListener('input',()=>{try{localStorage.setItem('yo-'+id,$('#'+id).value)}catch(e){};tablaMadera()})}
 
+
+/* ---------- puerta económica (octogono-4, 14-dic-2026: «puertas plenas hechas a partir de chapones que abran hacia afuera… sin que golpee al abrir hacia afuera con el desborde del alero en su altura mínima, revisando el barrido de la puerta en el ancho») ---------- */
+function puertaEco(){
+ const g=G,yC=g.Ht+g.dzC,lado=g.tipos.find(t=>!t.vert),palo=yC-lado.vAbajo,banda=yC-0.06,holg=0.03,sol=0.04,bajo=0.03;
+ const w=VENT[1].w,hMax=Math.min(palo,banda)-holg,hoja={w:w+2*sol,h:hMax+bajo},vano={w,h:hMax-sol};
+ const aO=g.a+0.005,dCinta=(g.tipos[0].rc+g.tipos[1].rc)/2-aO;
+ return {yC,palo,banda,holg,sol,bajo,w,hMax,hoja,vano,dCinta,hSinPalo:banda-holg,tela:(hoja.w+0.10)*(hoja.h+0.10),placa:hoja.w<=1.22&&hoja.h<=2.44};
+}
+function tablaPuertaEco(){
+ const E=puertaEco();
+ $('#cifPuertaEco').innerHTML=[[fm(E.hMax),'alto máximo de la hoja sobre el piso'],[fm(E.hoja.w)+' × '+fm(E.hoja.h),'hoja de chapón (cada una)'],[fm(E.vano.w)+' × '+fm(E.vano.h),'vano libre'],[f2(E.tela,2)+' m²','tela por hoja, con el doblez']].map(([b,s2])=>`<div class="cifra"><b>${b}</b><span>${s2}</span></div>`).join('');
+ $('#tPuertaEco').innerHTML=`<thead><tr><th>Para las 2 puertas</th><th class="n">Cant.</th><th>Detalle</th></tr></thead><tbody>
+ <tr><td>Chapón de 18 mm</td><td class="n">2 placas</td><td>una hoja de ${fm(E.hoja.w)} × ${fm(E.hoja.h)} por placa de 1,22 × 2,44${E.placa?'':' (no entra: hay que empalmar)'}</td></tr>
+ <tr><td>Tela de la lona del techo</td><td class="n">${f2(2*E.tela,2)} m²</td><td>la cara de afuera y 5 cm doblados en cada canto, por hoja</td></tr>
+ <tr><td>Bisagras de exterior</td><td class="n">6</td><td>tres por hoja, del lado de la jamba</td></tr>
+ <tr><td>Cerradura simple con pestillo (o pasador)</td><td class="n">2</td><td>una por hoja</td></tr>
+ <tr><td>Dintel de la puerta</td><td class="n">2</td><td>baja a ${fm(E.vano.h)} (en vez de ${fm(HP())}): la hoja lo solapa ${fm(E.sol)}</td></tr></tbody>`;
+ $('#txPuertaEco').innerHTML=`La hoja va de ${fm(E.bajo)} por debajo del piso (tapa el canto) a ${fm(E.hMax)} y solapa ${fm(E.sol)} cada jamba. Arriba, al abrir, lo más bajo que tiene es el <b>palo vertical de la cruz</b> de las perchas del lado: baja hasta ${fm(E.palo)} del piso y está justo sobre las dos jambas, ${fm(P.dp)} afuera del muro (la hoja pasa por debajo, con ${fm(E.holg)} de juego). En el ancho, la hoja abierta llega a ${fm(E.hoja.w)} del muro y pasa más allá de la cinta (a ${fm(E.dCinta)} del muro en el medio del lado): ahí lo más bajo es la banda de cierre de la lona, a ${fm(E.banda)}, que la hoja no toca. <b>Si se acortan los palos verticales de esas dos cruces</b>, la puerta puede subir hasta ${fm(E.hSinPalo)}.`;
+}
 
 /* ---------- 3D ---------- */
 let tres=null;
@@ -525,6 +555,13 @@ function iniciar3D(){
  const mPiso=new THREE.MeshLambertMaterial({map:tPiso});
  const mDomo=new THREE.MeshLambertMaterial({color:0xe2c08e}),mMarco=new THREE.MeshLambertMaterial({color:0x8a3a1c}),mPuerta=new THREE.MeshLambertMaterial({color:0xa0522d,side:THREE.DoubleSide});const mVid=new THREE.MeshLambertMaterial({color:0xdfeef5,transparent:true,opacity:.35,side:THREE.DoubleSide});
  const viga=(A,B,b,h,m)=>{const a=new THREE.Vector3(...A),c=new THREE.Vector3(...B);const L=a.distanceTo(c);const g=new THREE.BoxGeometry(b,h,L);const me=new THREE.Mesh(g,m);me.position.copy(a.clone().add(c).multiplyScalar(.5));me.lookAt(c);return me};
+ const mPet=new THREE.MeshLambertMaterial({color:0xefe2a2,side:THREE.DoubleSide}),mTyv=new THREE.MeshLambertMaterial({color:0xf3f3f0,side:THREE.DoubleSide}),mPoli=new THREE.MeshLambertMaterial({color:0xd4ecf6,transparent:true,opacity:.38,side:THREE.DoubleSide});
+ // octogono-4 (14-dic: «la posibilidad de destildar cada uno de los componentes para elegir qué visualizar», como en Cálculos)
+ const CAPAS=[['piso','Piso: dos capas de chapón'],['estrPiso','Vigas, tirantes y pilares'],['bastidor','Bastidores del muro'],['paneles','Compensado de adentro'],['pet','Aislante de PET'],['tela','Tela del muro'],['aberturas','Puertas y ventanas'],['perchas','Perchas y cruces'],['cinta','Cinta del borde'],['toono','Toono'],['chapones','Chapones del techo'],['tyvek','Tyvek del techo'],['lona','Lona del techo'],['domo','Cuarto de domo y su aro'],['poli','Policarbonato del domo']];
+ const VIS={};CAPAS.forEach(([k])=>VIS[k]=true);
+ {const caja=$('#capas3d');if(caja){caja.innerHTML=CAPAS.map(([k,t])=>`<label class="chk"><input type="checkbox" data-capa="${k}" checked> ${t}</label>`).join('');
+  caja.addEventListener('change',e=>{const k=e.target&&e.target.dataset&&e.target.dataset.capa;if(k){VIS[k]=e.target.checked;armar()}})}}
+ const pon=(k,m)=>{if(VIS[k])grupo.add(m);return m};
  let modo='afuera',corte=false;
  function armar(){
   while(grupo.children.length){const c=grupo.children.pop();c.geometry&&c.geometry.dispose()}
@@ -533,66 +570,81 @@ function iniciar3D(){
   const visible=(x)=>clipX===null||x<=clipX+0.01;
   // suelo
   const suelo=new THREE.Mesh(new THREE.CircleGeometry(14,48),new THREE.MeshLambertMaterial({color:0x6f7f55}));suelo.rotation.x=-Math.PI/2;grupo.add(suelo);
-  // piso octogonal
-  const sh=new THREE.Shape();PI_.oct.forEach((p,i)=>i?sh.lineTo(p[0],-p[1]):sh.moveTo(p[0],-p[1]));
-  const pisoG=new THREE.ExtrudeGeometry(sh,{depth:0.2,bevelEnabled:false});pisoG.rotateX(-Math.PI/2);pisoG.translate(0,yP-0.2,0);
-  const uv=pisoG.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)/2.44,uv.getY(i)/1.22);
-  grupo.add(new THREE.Mesh(pisoG,mPiso));
-  for(const p of PI_.pil){if(!visible(p[0]))continue;const m=new THREE.Mesh(new THREE.CylinderGeometry(.08,.09,yP,10),mPil);m.position.set(p[0],yP/2-0.1,-p[1]);grupo.add(m)}
+  // piso: dos capas de chapón con el PET entre los tirantes, sobre las vigas maestras y los pilares
+  const losa=(y0,e,m,k)=>{const sh=new THREE.Shape();PI_.oct.forEach((p,i)=>i?sh.lineTo(p[0],-p[1]):sh.moveTo(p[0],-p[1]));const gg=new THREE.ExtrudeGeometry(sh,{depth:e,bevelEnabled:false});gg.rotateX(-Math.PI/2);gg.translate(0,y0,0);
+   const uv=gg.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)/2.44,uv.getY(i)/1.22);return pon(k,new THREE.Mesh(gg,m))};
+  losa(yP-0.018,0.018,mPiso,'piso');losa(yP-0.186,0.018,mOsb,'piso');losa(yP-0.166,0.146,mPet,'pet');
+  for(const t of PI_.tir){if(!visible(t.x))continue;pon('estrPiso',viga([t.x,yP-0.093,t.L/2],[t.x,yP-0.093,-t.L/2],.05,.15,mMad))}
+  for(const v of PI_.vig){pon('estrPiso',viga([-v.L/2,yP-0.261,-v.y],[corte?0:v.L/2,yP-0.261,-v.y],.075,.15,mMad))}
+  const yPil=yP-0.336;for(const p of PI_.pil){if(!visible(p[0]))continue;const m=new THREE.Mesh(new THREE.CylinderGeometry(.08,.09,yPil+0.1,10),mPil);m.position.set(p[0],(yPil-0.1)/2,-p[1]);pon('estrPiso',m)}
   // paredes: 8 lados de compensado
   for(let i=0;i<8;i++){const t1=(22.5+45*i)*RAD,t2=(67.5+45*i)*RAD;const A=[R*Math.cos(t1),R*Math.sin(t1)],B=[R*Math.cos(t2),R*Math.sin(t2)];const cxw=(A[0]+B[0])/2;if(corte&&cxw>0.2)continue;
    const L=Math.hypot(B[0]-A[0],B[1]-A[1]),rot=Math.atan2(B[1]-A[1],B[0]-A[0]),ux=(B[0]-A[0])/L,uy=(B[1]-A[1])/L;
    const sh=new THREE.Shape();const yb_=-P.hw/2-0.10;sh.moveTo(-L/2,yb_);sh.lineTo(L/2,yb_);sh.lineTo(L/2,P.hw/2);sh.lineTo(-L/2,P.hw/2);sh.lineTo(-L/2,yb_);
-   const tl=LADOS(i);VENT.forEach((v,jv)=>{if(!tl[jv])return;const pu=tl[jv]==='p',hh=pu?P.ant+P.vh:P.vh;const x0=-L/2+v.c*L/2.916-v.w/2,y0=-P.hw/2+(pu?0.001:P.ant),hole=new THREE.Path();hole.moveTo(x0,y0);hole.lineTo(x0,y0+hh);hole.lineTo(x0+v.w,y0+hh);hole.lineTo(x0+v.w,y0);hole.lineTo(x0,y0);sh.holes.push(hole)})
+   const tl=LADOS(i);VENT.forEach((v,jv)=>{if(!tl[jv])return;const pu=tl[jv]==='p',hh=pu?HP():VHV();const x0=-L/2+v.c*L/2.916-v.w/2,y0=-P.hw/2+(pu?0.001:P.ant),hole=new THREE.Path();hole.moveTo(x0,y0);hole.lineTo(x0,y0+hh);hole.lineTo(x0+v.w,y0+hh);hole.lineTo(x0+v.w,y0);hole.lineTo(x0,y0);sh.holes.push(hole)})
    const pg=new THREE.ShapeGeometry(sh);const uvp=pg.attributes.uv,pp_=pg.attributes.position;for(let j=0;j<uvp.count;j++)uvp.setXY(j,pp_.getX(j)/1.007,pp_.getY(j)/2.44);
-   const w=new THREE.Mesh(pg,mComp);w.position.set(cxw,yP+P.hw/2,-(A[1]+B[1])/2);w.rotation.y=rot;grupo.add(w);
+   const nx=Math.cos((45+45*i)*RAD),ny=Math.sin((45+45*i)*RAD);
+   const w=new THREE.Mesh(pg,mComp);w.position.set(cxw-nx*0.09,yP+P.hw/2,-(A[1]+B[1])/2+ny*0.09);w.rotation.y=rot;pon('paneles',w);
+   const pe=new THREE.Mesh(new THREE.ShapeGeometry(sh),mPet);pe.position.set(cxw-nx*0.054,yP+P.hw/2,-(A[1]+B[1])/2+ny*0.054);pe.rotation.y=rot;pon('pet',pe);
    // tela del muro por fuera: de 0,20 bajo el piso hasta arriba del muro (encima la tapa el Tyvek del techo)
    {const ybL=-P.hw/2-0.20;const sl=new THREE.Shape();sl.moveTo(-L/2,ybL);sl.lineTo(L/2,ybL);for(let j=16;j>=0;j--){const u=j/16,x=A[0]+(B[0]-A[0])*u,y=A[1]+(B[1]-A[1])*u;sl.lineTo(-L/2+L*u,(yT+g.dz(x,y)+P.pc-yP)-P.hw/2-0.01)}sl.lineTo(-L/2,ybL);sl.holes=sh.holes;
-    const nx=Math.cos((45+45*i)*RAD),ny=Math.sin((45+45*i)*RAD);const wl=new THREE.Mesh(new THREE.ShapeGeometry(sl),mLonaMuro);wl.position.set(cxw+nx*0.03,yP+P.hw/2,-(A[1]+B[1])/2-ny*0.03);wl.rotation.y=rot;grupo.add(wl)}
-   VENT.forEach((v,jv)=>{if(!tl[jv])return;const pu=tl[jv]==='p',hh=pu?P.ant+P.vh:P.vh;const xc=-L/2+v.c*L/2.916,px=cxw+ux*xc,py=(A[1]+B[1])/2+uy*xc,yc=yP+(pu?0:P.ant)+hh/2;
-    const vid=new THREE.Mesh(new THREE.PlaneGeometry(v.w,hh),pu?mPuerta:mVid);vid.position.set(px,yc,-py);vid.rotation.y=rot;grupo.add(vid);
-    const mar=(dx,dy,ww,hh)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(ww,hh,0.06),mMarco);m.position.set(px+ux*dx,yc+dy,-(py+uy*dx));m.rotation.y=rot;grupo.add(m)};
+    const wl=new THREE.Mesh(new THREE.ShapeGeometry(sl),mLonaMuro);wl.position.set(cxw+nx*0.01,yP+P.hw/2,-(A[1]+B[1])/2-ny*0.01);wl.rotation.y=rot;pon('tela',wl)}
+   VENT.forEach((v,jv)=>{if(!tl[jv])return;const pu=tl[jv]==='p',hh=pu?HP():VHV();const xc=-L/2+v.c*L/2.916,px=cxw+ux*xc,py=(A[1]+B[1])/2+uy*xc,yc=yP+(pu?0:P.ant)+hh/2;
+    const vid=new THREE.Mesh(new THREE.PlaneGeometry(v.w,hh),pu?mPuerta:mVid);vid.position.set(px,yc,-py);vid.rotation.y=rot;pon('aberturas',vid);
+    const mar=(dx,dy,ww,hh)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(ww,hh,0.06),mMarco);m.position.set(px+ux*dx,yc+dy,-(py+uy*dx));m.rotation.y=rot;pon('aberturas',m)};
     mar(0,hh/2,v.w,0.04);if(!pu)mar(0,-hh/2,v.w,0.04);mar(-v.w/2,0,0.04,hh);mar(v.w/2,0,0.04,hh)})
+   // bastidor del lado (el mismo módulo de la tabla, girado): solera, montantes, travesaños, cierres, antepechos y el dintel de la puerta
+   {const M=MO_,c45=Math.cos(45*i*RAD),s45=Math.sin(45*i*RAD),nn=[Math.cos(45*RAD),Math.sin(45*RAD)];
+    const W=(x,z)=>{const q=[M.Ao[0]+M.u[0]*x-nn[0]*0.036,M.Ao[1]+M.u[1]*x-nn[1]*0.036];return [q[0]*c45-q[1]*s45,yP+z,-(q[0]*s45+q[1]*c45)]};
+    const pz=(x1,z1,x2,z2)=>pon('bastidor',viga(W(x1,z1),W(x2,z2),.072,P.sol,mMad));
+    pz(0,P.sol/2,M.Ls,P.sol/2);
+    for(const m of M.mont){const x=m.x+P.sol/2;pon('bastidor',viga(W(x,P.sol),W(x,M.Z(x,false)),.052,.072,mMad))}
+    for(const t of M.trav)pz(t.x1,P.hw-P.sol/2,t.x2,P.hw-P.sol/2);
+    for(const c of M.cier)pz(c.x1,c.z1-P.sol/2,c.x2,c.z2-P.sol/2);
+    tl.forEach((t,j)=>{if(!t)return;const tr=M.trav[j];if(t==='v')pz(tr.x1,P.ant-P.sol/2,tr.x2,P.ant-P.sol/2);else pz(tr.x1,HP()+P.sol/2,tr.x2,HP()+P.sol/2)})}
   }
   // cierre del muro: el mismo compensado sigue de la pared hasta los paños, sin cambio de color
   for(let i=0;i<8;i++){const t1=(22.5+45*i)*RAD,t2=(67.5+45*i)*RAD;const A=[R*Math.cos(t1),R*Math.sin(t1)],B=[R*Math.cos(t2),R*Math.sin(t2)];if(corte&&(A[0]+B[0])/2>0.2)continue;
-   const pp=[],ii=[],uu=[],n=16,L_=Math.hypot(B[0]-A[0],B[1]-A[1]);for(let j=0;j<=n;j++){const u=j/n,x=A[0]+(B[0]-A[0])*u,y=A[1]+(B[1]-A[1])*u;pp.push(x,yA-0.01,-y,x,yT+g.dz(x,y)+P.pc,-y);uu.push(u*L_/1.007,0,u*L_/1.007,(yT+g.dz(x,y)+P.pc-yA)/2.44)}
-   for(let j=0;j<n;j++){const k=j*2;ii.push(k,k+1,k+2,k+1,k+3,k+2)}const cg=new THREE.BufferGeometry();cg.setIndex(ii);cg.setAttribute('position',new THREE.Float32BufferAttribute(pp,3));cg.computeVertexNormals();cg.setAttribute('uv',new THREE.Float32BufferAttribute(uu,2));grupo.add(new THREE.Mesh(cg,mComp))}
+   const pp=[],ii=[],uu=[],n=16,L_=Math.hypot(B[0]-A[0],B[1]-A[1]),nx=Math.cos((45+45*i)*RAD)*0.09,ny=Math.sin((45+45*i)*RAD)*0.09;for(let j=0;j<=n;j++){const u=j/n,x=A[0]+(B[0]-A[0])*u,y=A[1]+(B[1]-A[1])*u;pp.push(x-nx,yA-0.01,-(y-ny),x-nx,yT+g.dz(x,y)+P.pc,-(y-ny));uu.push(u*L_/1.007,0,u*L_/1.007,(yT+g.dz(x,y)+P.pc-yA)/2.44)}
+   for(let j=0;j<n;j++){const k=j*2;ii.push(k,k+1,k+2,k+1,k+3,k+2)}const cg=new THREE.BufferGeometry();cg.setIndex(ii);cg.setAttribute('position',new THREE.Float32BufferAttribute(pp,3));cg.computeVertexNormals();cg.setAttribute('uv',new THREE.Float32BufferAttribute(uu,2));pon('paneles',new THREE.Mesh(cg,mComp))}
   // anillo de apoyo y toono
   const ring=(r,y,tb,m)=>{const t=new THREE.Mesh(new THREE.TorusGeometry(r,tb,8,64,corte?Math.PI:Math.PI*2),m);t.rotation.x=Math.PI/2;if(corte)t.rotation.z=Math.PI/2;t.position.y=y;return t};
-  grupo.add(ring(P.r0,yT+0.08,0.08,mOsc));
+  pon('toono',ring(P.r0,yT+0.08,0.08,mOsc));
   // perchas de 5 × 16 con su cruz
   const tn=Math.tan(th),yC=yT+g.dzC;
   for(const p of g.perchas){const c=Math.cos(p.ang),s=Math.sin(p.ang);if(corte&&c>0.05)continue;
-   const A=[P.r0*c,yT+P.pc/2,-P.r0*s],B=[p.rEnd*c,yT-(p.rEnd-P.r0)*tn+P.pc/2,-p.rEnd*s];grupo.add(viga(A,B,.05,P.pc,mMad));
-   const rv=p.rv;grupo.add(viga([p.rw*c,yC,-p.rw*s],[(p.rw+p.hOut)*c,yC,-(p.rw+p.hOut)*s],.04,.02,mOsc));
-   const yTop=yT-(p.rw-P.r0)*tn+P.pc;grupo.add(viga([rv*c,yC-p.vAbajo,-rv*s],[rv*c,yTop,-rv*s],.04,.02,mOsc))}
-  const rc=(g.tipos[0].rc+g.tipos[1].rc)/2;grupo.add(ring(rc,yC,0.025,mOsc));
-  // sin anillo bajo el alero: el Tyvek se cierra encima del muro y el alero lo cierra la lona del techo con su banda de cierre
-  //
-  //
-  // chapones encima de las perchas hasta el plano del muro; la lona sigue hasta la cinta
+   const A=[P.r0*c,yT+P.pc/2,-P.r0*s],B=[p.rEnd*c,yT-(p.rEnd-P.r0)*tn+P.pc/2,-p.rEnd*s];pon('perchas',viga(A,B,.05,P.pc,mMad));
+   const rv=p.rv;pon('perchas',viga([p.rw*c,yC,-p.rw*s],[(p.rw+p.hOut)*c,yC,-(p.rw+p.hOut)*s],.04,.02,mOsc));
+   const yTop=yT-(p.rw-P.r0)*tn+P.pc;pon('perchas',viga([rv*c,yC-p.vAbajo,-rv*s],[rv*c,yTop,-rv*s],.04,.02,mOsc))}
+  // la cinta: dos vueltas de listón de 40 × 10, en las puntas de los palos horizontales
+  const rc=(g.tipos[0].rc+g.tipos[1].rc)/2;pon('cinta',ring(rc,yC,0.016,mOsc));
+  // chapones encima de las perchas hasta el plano del muro; el Tyvek encima; la lona sigue hasta la cinta y la abraza por fuera
   const n=g.angs.length;
-  const pano=(k,off,m,falda)=>{const p1=g.perchas[k],p2=g.perchas[(k+1)%n];const f1=p1.ang;let df=p2.ang-f1;if(df<0)df+=2*Math.PI;
+  const pano=(k,off,m,falda,clave)=>{const p1=g.perchas[k],p2=g.perchas[(k+1)%n];const f1=p1.ang;let df=p2.ang-f1;if(df<0)df+=2*Math.PI;
    const d1=[Math.cos(f1),Math.sin(f1)],d2=[Math.cos(p2.ang),Math.sin(p2.ang)];const r1=falda?p1.rEnd:p1.rw,r2=falda?p2.rEnd:p2.rw;const E1=[r1*d1[0],r1*d1[1]],E2=[r2*d2[0],r2*d2[1]];
    const alto=(x,y)=>yT+g.dz(x,y)+off;const fm_=f1+df/2,dm=[Math.cos(fm_),Math.sin(fm_)],pm=[-dm[1],dm[0]];
-   const pos=[],uvs=[],ind=[],q=6,add=(x,y,z)=>{pos.push(x,z,-y);uvs.push((x*pm[0]+y*pm[1])/1.22+0.5,(x*dm[0]+y*dm[1])/2.44)};
-   for(let i=0;i<=q;i++){const u=i/q;const xi=P.r0*(d1[0]*(1-u)+d2[0]*u),yi=P.r0*(d1[1]*(1-u)+d2[1]*u),xo=E1[0]*(1-u)+E2[0]*u,yo=E1[1]*(1-u)+E2[1]*u;add(xi,yi,alto(xi,yi));add(xo,yo,alto(xo,yo))}
-   let filas=2;
-   if(falda){for(let i=0;i<=q;i++){const u=i/q,fo=f1+df*u;add((rc+0.035)*Math.cos(fo),(rc+0.035)*Math.sin(fo),yC-0.05)}filas=3} // la lona pasa por fuera de la cinta, abrazándola
-   for(let i=0;i<q;i++){const k0=i*2,k1=(i+1)*2;ind.push(k0,k0+1,k1,k0+1,k1+1,k1);
-    if(falda){const b=(q+1)*2;ind.push(k0+1,b+i,k1+1,b+i,b+i+1,k1+1)}}
-   const geo=new THREE.BufferGeometry();geo.setIndex(ind);geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));geo.computeVertexNormals();grupo.add(new THREE.Mesh(geo,m))};
-  const lona=$('#cLona').checked&&modo==='afuera'&&!corte;
+   const q=6,filas=[[],[]];
+   for(let i=0;i<=q;i++){const u=i/q;const xi=P.r0*(d1[0]*(1-u)+d2[0]*u),yi=P.r0*(d1[1]*(1-u)+d2[1]*u),xo=E1[0]*(1-u)+E2[0]*u,yo=E1[1]*(1-u)+E2[1]*u;filas[0].push([xi,yi,alto(xi,yi)]);filas[1].push([xo,yo,alto(xo,yo)])}
+   // la lona pasa por ARRIBA de la cinta, baja por FUERA y entra por debajo con su banda de cierre
+   if(falda)for(const[dr,dy]of[[0,0.04],[0.032,0.012],[0.032,-0.05],[-0.07,-0.06]]){const f=[];for(let i=0;i<=q;i++){const fo=f1+df*i/q;f.push([(rc+dr)*Math.cos(fo),(rc+dr)*Math.sin(fo),yC+dy])}filas.push(f)}
+   const pos=[],uvs=[],ind=[];for(const f of filas)for(const[x,y,z]of f){pos.push(x,z,-y);uvs.push((x*pm[0]+y*pm[1])/1.22+0.5,(x*dm[0]+y*dm[1])/2.44)}
+   for(let r=0;r<filas.length-1;r++)for(let i=0;i<q;i++){const a0=r*(q+1)+i,b0=(r+1)*(q+1)+i;ind.push(a0,b0,a0+1,b0,b0+1,a0+1)}
+   const geo=new THREE.BufferGeometry();geo.setIndex(ind);geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));geo.computeVertexNormals();pon(clave,new THREE.Mesh(geo,m))};
+  const lona=modo==='afuera'&&!corte;
   for(let k=0;k<n;k++){const p1=g.perchas[k],p2=g.perchas[(k+1)%n];let mid=p1.ang+((p2.ang-p1.ang+2*Math.PI)%(2*Math.PI))/2;if(corte&&Math.cos(mid)>-0.02)continue;
-   pano(k,P.pc+0.005,mChap[k%3],false);
-   if(lona)pano(k,P.pc+0.075,mLona,true);
+   pano(k,P.pc+0.005,mChap[k%3],false,'chapones');
+   pano(k,P.pc+0.03,mTyv,false,'tyvek');
+   if(lona)pano(k,P.pc+0.075,mLona,true,'lona');
   }
-  // domo
-  if($('#cDomo').checked){const dg=new THREE.Group();const yb=yT+P.pc;
-   for(const x of D.lista)for(const[i,j]of x.ar){const A=D.P3[i],B=D.P3[j];if(corte&&(A[0]>0.02||B[0]>0.02))continue;dg.add(viga([A[0],yb+A[2],-A[1]],[B[0],yb+B[2],-B[1]],.04,.04,mDomo))}
-   const tg=new THREE.BufferGeometry();const pp=[];for(const t of D.sel)for(const i of t)pp.push(D.P3[i][0],yb+D.P3[i][2],-D.P3[i][1]);tg.setAttribute('position',new THREE.Float32BufferAttribute(pp,3));tg.computeVertexNormals();if(!corte)dg.add(new THREE.Mesh(tg,mVid));
-   grupo.add(dg)}
+  // cuarto de domo: las varillas, el aro de la base (cierra contra el toono) y el policarbonato macizo, que baja hasta el aro
+  {const yb=yT+P.pc;
+   if(VIS.domo){for(const x of D.lista)for(const[i,j]of x.ar){const A=D.P3[i],B=D.P3[j];if(corte&&(A[0]>0.02||B[0]>0.02))continue;grupo.add(viga([A[0],yb+A[2],-A[1]],[B[0],yb+B[2],-B[1]],.04,.04,mDomo))}
+    grupo.add(ring(P.r0,yb+0.025,0.03,mDomo))}
+   if(VIS.poli&&!corte){const pp=[];const P3=D.P3,cnt={};
+    for(const t of D.sel){for(const i of t)pp.push(P3[i][0],yb+P3[i][2],-P3[i][1]);for(const[a,b]of[[t[0],t[1]],[t[1],t[2]],[t[2],t[0]]]){const k2=Math.min(a,b)+'-'+Math.max(a,b);cnt[k2]=(cnt[k2]||0)+1}}
+    const baja=i=>{const p=P3[i],r=Math.hypot(p[0],p[1])||1;return [p[0]/r*P.r0,yb+0.05,-p[1]/r*P.r0]},arr=i=>[P3[i][0],yb+P3[i][2],-P3[i][1]];
+    for(const[k2,c]of Object.entries(cnt)){if(c!==1)continue;const[a,b]=k2.split('-').map(Number);const A=arr(a),B=arr(b),A2=baja(a),B2=baja(b);pp.push(...A,...B,...B2,...A,...B2,...A2)}
+    const tg=new THREE.BufferGeometry();tg.setAttribute('position',new THREE.Float32BufferAttribute(pp,3));tg.computeVertexNormals();grupo.add(new THREE.Mesh(tg,mPoli))}}
   luzT.position.set(0,yT-0.3,0);
   return {yP,yT};
  }
@@ -602,7 +654,7 @@ function iniciar3D(){
   else{cam.fov=45;if(ctl){ctl.enablePan=true;ctl.enableZoom=true;ctl.rotateSpeed=1;ctl.minPolarAngle=0;ctl.maxPolarAngle=Math.PI/2-0.02;ctl.target.set(0,yP+1.7,0)}
    if(modo==='corte')cam.position.set(12,yP+3,0.5);else cam.position.set(11,7.5,11);esc3.background=new THREE.Color(0xcfdde6)}
   cam.updateProjectionMatrix();
-  $('#estado').textContent=modo==='adentro'?'Adentro, a 1,60 m: arrastrá para mirar alrededor. Reconstrucción a partir del video, no es una foto.':modo==='corte'?'Corte por el medio: pared, viga superior, perchas y toono.':'Afuera. Sacá la lona para ver las perchas.';
+  $('#estado').textContent=modo==='adentro'?'Adentro, a 1,60 m: arrastrá para mirar alrededor.':modo==='corte'?'Corte por el medio: pared, viga superior, perchas y toono.':'Afuera. Sacá la lona del techo para ver las perchas.';
  }
  const tam=()=>{const w=box.clientWidth,h=box.clientHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};
  new ResizeObserver(tam).observe(box);tam();
@@ -612,11 +664,11 @@ function iniciar3D(){
 }
 
 /* ---------- controles ---------- */
-function todo(re3=true){calc();cifras();tablaPerchas();tablaDomo();tablasPiso();tablaModulo();tablaCerr();tablaMadera();cifras();if(window.__dibPiso)window.__dibPiso();if(window.__dibMod)window.__dibMod();if(window.__dibFij)window.__dibFij();if(window.__dibAgarre)window.__dibAgarre();cliente();if(tres&&re3)tres.rearmar();avisarAlto()}
+function todo(re3=true){calc();cifras();tablaPerchas();tablaDomo();tablasPiso();tablaModulo();tablaCerr();tablaPuertaEco();tablaMadera();cifras();if(window.__dibPiso)window.__dibPiso();if(window.__dibMod)window.__dibMod();if(window.__dibFij)window.__dibFij();if(window.__dibAgarre)window.__dibAgarre();cliente();if(tres&&re3)tres.rearmar();avisarAlto()}
 const enl=(id,k)=>$(id).addEventListener('input',e=>{P[k]=parseFloat(e.target.value);if(k==='rise'){}todo()});
 enl('#rTh','th');enl('#rAl','vL');enl('#rAlV','vV');enl('#rHw','hw');
 $('#segPend').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;P.th=+b.dataset.p;$('#rTh').value=P.th;$('#segPend').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));todo();dibPercha()});
-$('#cLona').addEventListener('change',()=>tres&&tres.rearmar());$('#cDomo').addEventListener('change',()=>tres&&tres.rearmar());
+// las casillas de cada componente las arma iniciar3D (#capas3d)
 
 $('#segPiso').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;modoPiso=b.dataset.p;$('#segPiso').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));window.__dibPiso()});
 $('#bReset').addEventListener('click',()=>{P={...P0};$('#rTh').value=P.th;$('#rAl').value=P.vL;$('#rAlV').value=P.vV;$('#rHw').value=P.hw;$('#segPend').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.p===String(P.th)));todo()});
@@ -639,7 +691,7 @@ function cliente(){
   ['Muros',[`8 módulos de ${m(M.Ls)} de largo y ${m(P.hw)} de alto, en madera tratada`,'placas de 9 mm por dentro (OSB o fenólico), que suben hasta el techo sin cortes',`aislación de 7 cm dentro del muro`,`lona impermeable por fuera (${f2(C.per,1)} m de perímetro)`]],
   ['Techo',[`${G.perchas.length} perchas de madera de 5 × 16, a 30° de pendiente (las de la yurta de Ogaraití)`,'cielo de placas de 5 mm (también de Ogaraití), aislación y membrana Tyvek',`lona tensada (la de Ogaraití), con alero hasta ${m(C.rc)} del centro que entra por debajo con su banda de cierre`,'cruces de madera que sostienen el borde del alero']],
   ['Centro',['aro central (toono) de Ø 2 m, de madera laminada en capas cruzadas','cada percha calza entre dos trabas del aro y lleva un tornillo de arriba','cuarto de domo geodésico que deja entrar la luz, con plástico nuevo o policarbonato']],
-  ['Aberturas',[`2 puertas enfrentadas de ${m(VENT[1].w)} × ${m(P.ant+P.vh)}`,`10 ventanas de ${m(P.vh)} de alto, a ${m(P.ant)} del piso`,'4 al lado de las puertas y 6 en los dos lados de los costados']]];
+  ['Aberturas',[`2 puertas enfrentadas de ${m(VENT[1].w)} × ${m(P.ant+P.vh)}`,`10 ventanas de ${m(VHV())} de alto, a ${m(P.ant)} del piso`,'4 al lado de las puertas y 6 en los dos lados de los costados']]];
  window.octogono={partes:partes.map(([t,l])=>({t,d:l.join('; ')+'.'})),area:Z.areaOct,entreCaras:2*g.a,alto:g.Ht};
  $('#partes').innerHTML=partes.map(([t,l])=>`<div><h3>${t}</h3><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
  $('#pPiso').textContent=`pilares, vigas, tirantes, ${nOSB} placas y aislación (${f2(Z.areaOct,1)} m²)`;

@@ -38,6 +38,7 @@ p{margin:.4em 0 .8em;max-width:70ch}
 .ctl label input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--wood)}
 .ctl output{font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
 .ctl .chk{display:flex;gap:8px;align-items:center;grid-template-columns:none}
+.capas3d{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:2px 10px;font-size:15px}
 .seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .seg button{flex:1;font:600 14px "Nunito Sans",sans-serif;padding:8px 4px;border:0;background:transparent;color:var(--ink);cursor:pointer;min-height:40px}
 .seg button[aria-pressed=true]{background:var(--wood);color:#fff}
@@ -112,10 +113,9 @@ figcaption{font-size:14px;color:var(--mut);margin-top:4px}
     <label>Vuelo de la percha del lado (desde la pared)<output id="oAl"></output><input type="range" id="rAl" min="0.2" max="0.8" step="0.01" value="0.54"></label>
     <label>Vuelo de la percha del vértice (desde el poste)<output id="oAlV"></output><input type="range" id="rAlV" min="0.05" max="0.5" step="0.01" value="0.12"></label>
     <label>Alto del bastidor en el vértice (ahí apoya la percha del vértice)<output id="oHw"></output><input type="range" id="rHw" min="2.0" max="2.6" step="0.001" value="2.194"></label>
-    <label class="chk"><input type="checkbox" id="cLona" checked> Lona puesta (afuera)</label>
-    <label class="chk"><input type="checkbox" id="cDomo" checked> Cuarto de domo en el toono</label>
+    <div id="capas3d" class="capas3d"><!-- una casilla por componente (iniciar3D) --></div>
     <button class="btn" id="bReset">Volver a las cotas del SketchUp</button>
-    <p style="font-size:14px;color:var(--mut);margin:0">Arrastrá para girar, pellizcá o usá la rueda para acercar. «Adentro» pone la cámara a 1,60 m en el centro: reconstrucción a partir del video y de las fotos del cielo.</p>
+    <p style="font-size:14px;color:var(--mut);margin:0">Arrastrá para girar, pellizcá o usá la rueda para acercar. «Adentro» pone la cámara a 1,60 m en el centro. Cada casilla muestra u oculta un componente.</p>
    </div>
   </div>
  </div>
@@ -184,12 +184,24 @@ figcaption{font-size:14px;color:var(--mut);margin-top:4px}
  </div>
 </section>
 
+<section class="band" id="puertaEco">
+ <div class="in">
+  <h2 id="hPuertaEco">Propuesta económica: puerta de chapón que abre hacia afuera</h2>
+  <p>Una hoja plena de <b>chapón de 18 mm</b>, forrada por fuera con la <b>misma tela que la lona del techo</b> (acrílico náutico), que <b>abre hacia afuera</b> y cierra por fuera de la línea del muro, solapando las jambas y el dintel. Así el agua escurre directo hacia afuera de la yurta, sin umbral, burlete de piso ni otro herraje que <b>bisagras de exterior</b> y una <b>cerradura simple con pestillo</b> (o un pasador). El alto máximo sale de lo que la hoja tiene arriba cuando abre: el palo vertical de la cruz de las perchas del lado, que cae justo sobre las jambas de la puerta, y la banda de cierre de la lona, bajo la cinta.</p>
+  <div class="cifras" id="cifPuertaEco"></div>
+  <div class="dos" style="margin-top:14px">
+   <div><div class="scroll"><table id="tPuertaEco"></table></div></div>
+   <div><p id="txPuertaEco" style="font-size:15px"></p></div>
+  </div>
+ </div>
+</section>
+
 <section class="band" id="domo">
  <div class="in">
   <div class="dos">
    <div>
     <h2 id="hDomo">Cuarto de domo sobre el toono</h2>
-    <p>Aproximación para presupuestar: casquete de un domo geodésico 3V (icosaedro con un vértice arriba) cortado donde la base mide Ø 2 m, el diámetro del toono. Es el tipo de pieza que se ve armada en el piso en las fotos de Ogaraití. Las medidas finas de los triángulos se precisan después con el domo actual.</p>
+    <p>Aproximación para presupuestar: casquete de un domo geodésico 3V (icosaedro con un vértice arriba) cortado donde la base mide Ø 2 m, el diámetro del toono. Es el tipo de pieza que se ve armada en el piso en las fotos de Ogaraití. Lleva un aro en la base, se cierra con policarbonato macizo hasta ese aro y puede abrirse con una bisagra sobre el toono. Las medidas finas de los triángulos se precisan después con el domo actual.</p>
     <div class="scroll"><table id="tDomo"></table></div>
    </div>
    <div><div class="fig" id="figDomo" style="min-height:320px"></div>
@@ -238,6 +250,6 @@ figcaption{font-size:14px;color:var(--mut);margin-top:4px}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="octogono.js?v=3"></script>
+<script src="octogono.js?v=4"></script>
 </body>
 </html>
