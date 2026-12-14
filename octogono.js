@@ -4,7 +4,8 @@
 // dentro de propuesta.html). Script clásico: three r128 + OrbitControls globales.
 // Sin precios ni proveedores (este repo es público): eso vive en Presupuestos.
 // Las medidas llegan por el hash (#d={...}); sin hash, las de la yurta de Ogaraití.
-// VERSION: octogono-1 (13-dic-2026)
+// VERSION: octogono-2 (14-dic-2026: sin el anillo «tieback» —era el Tyvek, del dictado—; la tela del muro sube hasta arriba del muro y el Tyvek se cierra encima; la cinta del borde, dos vueltas de eucalipto de 40 × 10)
+// octogono-1 (13-dic-2026)
 {
 const $=s=>document.querySelector(s)||document.createElement('div'); // cada página trae sólo lo suyo
 const f2=(x,d=2)=>x.toLocaleString('es-UY',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -133,16 +134,16 @@ function dibModulo(){
  s.__draw=draw;if(!s.__ro){s.__ro=new ResizeObserver(()=>s.__draw());s.__ro.observe(s)}draw();window.__dibMod=draw;
 }
 
-/* ---------- cerramiento del muro: PET entre montantes, lona exterior y tieback ---------- */
+/* ---------- cerramiento del muro: PET entre montantes, lona exterior y el Tyvek del techo encima ---------- */
 const ROLLOS=[1.42,2.50,3.20];
 function cerramiento(g){
- const M=MO_,yC=g.Ht+g.dzC;            // altura de la cinta y del tieback sobre el piso
+ const M=MO_,yC=g.Ht+g.dzC;            // altura de la cinta (palos horizontales) sobre el piso
  const aO=g.a+0.005,ladoO=2*aO*T22,per=8*ladoO;
- const abajo=0.20,arriba=0.10,hL=yC+arriba+abajo; // la lona baja 0,20 (tapa el canto del piso) y sube 0,10 por encima de la línea del tieback
+ const abajo=0.20,bajaT=0.30,topes=[];for(let j=0;j<=24;j++){const u=j/24,t1=22.5*RAD,t2=67.5*RAD,x=g.R*(Math.cos(t1)+(Math.cos(t2)-Math.cos(t1))*u),y=g.R*(Math.sin(t1)+(Math.sin(t2)-Math.sin(t1))*u);topes.push(g.Ht+g.dz(x,y)+P.pc)}const hTopMax=Math.max(...topes),hTopMin=Math.min(...topes),hMed=topes.reduce((s,x)=>s+x,0)/topes.length,hL=hTopMax+abajo; // la lona baja 0,20 (tapa el canto del piso) y sube hasta arriba del muro; ahí el Tyvek del techo baja 0,30 y se cierra encima
  let areaAb=0;for(let i=0;i<8;i++)LADOS(i).forEach((t,j)=>{if(t)areaAb+=VENT[j].w*(t==='p'?P.ant+P.vh:P.vh)});
  const franjas=ROLLOS.map(w=>{const n=Math.ceil(hL/(w-0.05));return {w,n,ml:n*(per+0.30),sobra:n*(w-0.05)-hL}});
- const rc=(g.tipos[0].rc+g.tipos[1].rc)/2,areaT=Math.PI*rc*rc-8*aO*aO*T22,dMax=rc-aO,dMin=rc-aO/Math.cos(22.5*RAD),arco=2*Math.PI*rc/8;
- const tieb=ROLLOS.map(w=>{const porAncho=Math.max(1,Math.floor(w/(dMax+0.10)));return {w,porAncho,ml:Math.ceil(8/porAncho)*(arco+0.10)}});
+ const rc=(g.tipos[0].rc+g.tipos[1].rc)/2;
+ const cintaML=2*2*Math.PI*rc,tyvBaja=per*bajaT; // la cinta: dos vueltas de listón de eucalipto de 40 × 10, como en las otras yurtas
  // PET del muro: el volumen entre montantes, travesaños y cierres, menos ventanas y puertas con su marco
  const vMuro={};let aMuro=0;
  for(const T of M.tipos){let a=0;M.trav.forEach((tr,j)=>{const w=tr.x2-tr.x1;
@@ -151,7 +152,7 @@ function cerramiento(g){
    const t=T.ab[j];if(t==='v')a-=w*(P.vh+2*P.sol);else if(t==='p')a-=w*(P.ant+P.vh+P.sol)});
   vMuro[T.id]=a;aMuro+=a*T.cant}
  const tirAncho=0.05,aPiso=PI_.areaOct*(1-tirAncho/P.st);
- return {yC,per,hL,areaAb,bruta:per*hL,neta:per*hL-areaAb,franjas,rc,areaT,dMax,dMin,arco,tieb,aMuro,vMuro,volMuro:aMuro*0.072,aPiso,volPiso:aPiso*0.15};
+ return {yC,per,hL,hTopMax,hTopMin,areaAb,bruta:per*(hMed+abajo),neta:per*(hMed+abajo)-areaAb,franjas,rc,cintaML,tyvBaja,bajaT,aMuro,vMuro,volMuro:aMuro*0.072,aPiso,volPiso:aPiso*0.15};
 }
 
 /* ---------- tornillería ---------- */
@@ -200,13 +201,13 @@ function tornillos(g){
 /* ---------- cerramiento y tornillería: tablas ---------- */
 function tablaCerr(){
  const C=CE_;
- $('#cifCerr').innerHTML=[[f2(C.volMuro,2)+' m³','PET en el muro'],[f2(C.volPiso,2)+' m³','PET en el piso'],[f2(C.bruta,1)+' m²','lona del muro (bruto)'],[f2(C.areaT,1)+' m²','tieback']].map(([b,s2])=>`<div class="cifra"><b>${b}</b><span>${s2}</span></div>`).join('');
+ $('#cifCerr').innerHTML=[[f2(C.volMuro,2)+' m³','PET en el muro'],[f2(C.volPiso,2)+' m³','PET en el piso'],[f2(C.bruta,1)+' m²','lona del muro (bruto)'],[f2(C.tyvBaja,1)+' m²','Tyvek que baja sobre el muro']].map(([b,s2])=>`<div class="cifra"><b>${b}</b><span>${s2}</span></div>`).join('');
  let h=`<thead><tr><th>Lona del muro, por ancho de rollo</th><th class="n">Franjas</th><th class="n">Metros lineales</th><th>Nota</th></tr></thead><tbody>`;
  for(const f of C.franjas)h+=`<tr><td>Rollo de ${f2(f.w,2)}</td><td class="n">${f.n}</td><td class="n">${f2(f.ml,1)} m</td><td style="font-size:14px;color:var(--mut)">${f.n===1?'una sola franja alrededor; sobra '+fm(f.sobra)+' de alto':'franjas horizontales con 5 cm de solape'}</td></tr>`;
- h+=`<tr><th>Tieback, por ancho de rollo</th><th class="n">Piezas por ancho</th><th class="n">Metros lineales</th><th></th></tr>`;
- for(const f of C.tieb)h+=`<tr><td>Rollo de ${f2(f.w,2)}</td><td class="n">${f.porAncho}</td><td class="n">${f2(f.ml,1)} m</td><td style="font-size:14px;color:var(--mut)">8 piezas de ${fm(C.arco+0.10)} de largo</td></tr>`;
+ h+=`<tr><td colspan="4" style="font-size:14px;color:var(--mut)">De preferencia acrílico náutico, como la lona del techo, en el color de las fotos; si no, PVC. Se cotizan los anchos que haya.</td></tr>`;
+ // (el anillo «tieback» se sacó: era el Tyvek, que se cierra encima del muro)
  $('#tLona').innerHTML=h+'</tbody>';
- $('#txLona').innerHTML=`Perímetro afuera del muro: <b>${fm(C.per)}</b> (+0,30 de solape). Alto de la lona: <b>${fm(C.hL)}</b>, de 0,20 por debajo del piso (tapa el canto) a 0,10 por encima de la línea del tieback, que queda a <b>${fm(C.yC)}</b> del piso. Bruto ${f2(C.bruta,1)} m²; menos las aberturas (${f2(C.areaAb,1)} m²) quedan ${f2(C.neta,1)} m² netos, pero se compra por metro lineal. El tieback es un anillo horizontal de ${fm(C.dMin)} (en el vértice) a ${fm(C.dMax)} (en el medio del lado) de ancho, entre el muro y la cinta a ${fm(C.rc)}: ${f2(C.areaT,1)} m².`;
+ $('#txLona').innerHTML=`Perímetro afuera del muro: <b>${fm(C.per)}</b> (+0,30 de solape). La lona va de 0,20 por debajo del piso (tapa el canto) hasta arriba del muro, que queda entre <b>${fm(C.hTopMin)}</b> y <b>${fm(C.hTopMax)}</b> del piso según el punto del lado: se compra con el alto mayor, <b>${fm(C.hL)}</b>, y se recorta siguiendo el techo. Arriba la tapa el <b>Tyvek</b> del techo, que sigue a los chapones, sella la aislación y baja ${fm(C.bajaT)} sobre el muro (${f2(C.tyvBaja,1)} m²). Bruto ${f2(C.bruta,1)} m²; menos las aberturas (${f2(C.areaAb,1)} m²) quedan ${f2(C.neta,1)} m² netos, pero se compra por metro lineal. El alero no lleva otro cierre: lo protege sólo la lona del techo, que pasa la cinta y entra por debajo con su banda de cierre.`;
  const TO=TO_;const fila=(x,t)=>`<tr><td>${x.n}<div style="font-size:13px;color:var(--mut)">${x.nota}</div></td><td class="n">${x.q}</td><td>${t}</td></tr>`;
  let t=`<thead><tr><th>Dónde</th><th class="n">Cant.</th><th>Tornillo</th></tr></thead><tbody>`;
  t+=`<tr><th colspan="3" style="background:var(--bg2)">Chapones: 5 × 40, cada 0,60</th></tr>`+TO.c5.map(x=>fila(x,'5 × 40')).join('')+`<tr class="tot"><td>Total 5 × 40</td><td class="n">${TO.t5}</td><td>+10 %: ${Math.ceil(TO.t5*1.1/100)*100}</td></tr>`;
@@ -488,8 +489,8 @@ function tablaMadera(){
  <tr><td>Puertas</td><td class="n">2</td><td>enfrentadas, en el chapón del medio de su lado: ${fm(VENT[1].w)} × ${fm(P.ant+P.vh)}, hasta el piso</td></tr>
  <tr><td>Ventanas</td><td class="n">10</td><td>una a cada lado de cada puerta (4) y los tres chapones de los dos lados a 90° (6), del ancho del vano entre montantes (${VENT.map(v=>fm(v.w)).join(', ')}); alto ${fm(P.vh)}, antepecho ${fm(P.ant)}, sin travesaño. Los otros 12 chapones van plenos</td></tr>
  <tr><td>Chapones del techo, 5 mm</td><td class="n">${Math.ceil(areaT*1.3/2.977)} placas</td><td>Encima de las perchas, del toono hasta donde los corta el plano del muro (afuera del muro no van): ${f2(areaT,1)} m². ${panoTxt}. Cada paño sale en dos piezas; +30 % de recorte</td></tr>
- <tr><td>Aislación y Tyvek</td><td class="n">${f2(areaT*1.1,0)} m²</td><td>sobre los chapones, con un 10 % de solape</td></tr>
- <tr><td>Cinta del borde</td><td class="n">${f2(2*Math.PI*rc,1)} m</td><td>perímetro a ${fm(rc)} del centro, en las puntas de los palos horizontales; ahí se tensa la lona</td></tr>
+ <tr><td>Aislación del techo</td><td class="n">${f2(areaT*1.1,0)} m²</td><td>sobre los chapones, con un 10 % de solape</td></tr><tr><td>Tyvek</td><td class="n">${f2(areaT*1.1+CE_.tyvBaja,0)} m²</td><td>sigue a los chapones, sella la aislación y baja ${fm(CE_.bajaT)} sobre el muro, encima de la tela del muro</td></tr>
+ <tr><td>Cinta del borde</td><td class="n">${f2(2*2*Math.PI*rc,1)} m</td><td>dos vueltas de listón de eucalipto de 40 × 10 (1 cm de espesor), curvadas, en las puntas de los palos horizontales a ${fm(rc)} del centro: marcan el límite de tensión de la lona, que entra por debajo con su banda de cierre</td></tr>
  
  <tr><td>Chapones del piso</td><td class="n">${PI_.placas.length*2} placas</td><td>${PI_.placas.length} por capa, ver el plano de cortes</td></tr></tbody>`;
 }
@@ -544,8 +545,8 @@ function iniciar3D(){
    const tl=LADOS(i);VENT.forEach((v,jv)=>{if(!tl[jv])return;const pu=tl[jv]==='p',hh=pu?P.ant+P.vh:P.vh;const x0=-L/2+v.c*L/2.916-v.w/2,y0=-P.hw/2+(pu?0.001:P.ant),hole=new THREE.Path();hole.moveTo(x0,y0);hole.lineTo(x0,y0+hh);hole.lineTo(x0+v.w,y0+hh);hole.lineTo(x0+v.w,y0);hole.lineTo(x0,y0);sh.holes.push(hole)})
    const pg=new THREE.ShapeGeometry(sh);const uvp=pg.attributes.uv,pp_=pg.attributes.position;for(let j=0;j<uvp.count;j++)uvp.setXY(j,pp_.getX(j)/1.007,pp_.getY(j)/2.44);
    const w=new THREE.Mesh(pg,mComp);w.position.set(cxw,yP+P.hw/2,-(A[1]+B[1])/2);w.rotation.y=rot;grupo.add(w);
-   // lona del muro por fuera: de 0,20 bajo el piso a 0,10 por encima del tieback
-   {const yTop=(yT+g.dzC-yP)-P.hw/2+0.10,ybL=-P.hw/2-0.20;const sl=new THREE.Shape();sl.moveTo(-L/2,ybL);sl.lineTo(L/2,ybL);sl.lineTo(L/2,yTop);sl.lineTo(-L/2,yTop);sl.lineTo(-L/2,ybL);sl.holes=sh.holes;
+   // tela del muro por fuera: de 0,20 bajo el piso hasta arriba del muro (encima la tapa el Tyvek del techo)
+   {const ybL=-P.hw/2-0.20;const sl=new THREE.Shape();sl.moveTo(-L/2,ybL);sl.lineTo(L/2,ybL);for(let j=16;j>=0;j--){const u=j/16,x=A[0]+(B[0]-A[0])*u,y=A[1]+(B[1]-A[1])*u;sl.lineTo(-L/2+L*u,(yT+g.dz(x,y)+P.pc-yP)-P.hw/2-0.01)}sl.lineTo(-L/2,ybL);sl.holes=sh.holes;
     const nx=Math.cos((45+45*i)*RAD),ny=Math.sin((45+45*i)*RAD);const wl=new THREE.Mesh(new THREE.ShapeGeometry(sl),mLonaMuro);wl.position.set(cxw+nx*0.03,yP+P.hw/2,-(A[1]+B[1])/2-ny*0.03);wl.rotation.y=rot;grupo.add(wl)}
    VENT.forEach((v,jv)=>{if(!tl[jv])return;const pu=tl[jv]==='p',hh=pu?P.ant+P.vh:P.vh;const xc=-L/2+v.c*L/2.916,px=cxw+ux*xc,py=(A[1]+B[1])/2+uy*xc,yc=yP+(pu?0:P.ant)+hh/2;
     const vid=new THREE.Mesh(new THREE.PlaneGeometry(v.w,hh),pu?mPuerta:mVid);vid.position.set(px,yc,-py);vid.rotation.y=rot;grupo.add(vid);
@@ -566,9 +567,9 @@ function iniciar3D(){
    const rv=p.rv;grupo.add(viga([p.rw*c,yC,-p.rw*s],[(p.rw+p.hOut)*c,yC,-(p.rw+p.hOut)*s],.04,.02,mOsc));
    const yTop=yT-(p.rw-P.r0)*tn+P.pc;grupo.add(viga([rv*c,yC-p.vAbajo,-rv*s],[rv*c,yTop,-rv*s],.04,.02,mOsc))}
   const rc=(g.tipos[0].rc+g.tipos[1].rc)/2;grupo.add(ring(rc,yC,0.025,mOsc));
-  // tieback: anillo de lona de la cinta al muro, cerrando por encima de la lona del muro
-  if($('#cLona').checked&&modo==='afuera'&&!corte){const tsh=new THREE.Shape();tsh.absarc(0,0,rc,0,Math.PI*2,false);const hole=new THREE.Path();for(let i=0;i<=8;i++){const t=(22.5+45*i)*RAD,rr=(a+0.035)/Math.cos(22.5*RAD);i?hole.lineTo(rr*Math.cos(t),rr*Math.sin(t)):hole.moveTo(rr*Math.cos(t),rr*Math.sin(t))}tsh.holes.push(hole);
-   const tb=new THREE.Mesh(new THREE.ShapeGeometry(tsh,64),mLona);tb.rotation.x=-Math.PI/2;tb.position.y=yC-0.012;grupo.add(tb)}
+  // sin anillo bajo el alero: el Tyvek se cierra encima del muro y el alero lo cierra la lona del techo con su banda de cierre
+  //
+  //
   // chapones encima de las perchas hasta el plano del muro; la lona sigue hasta la cinta
   const n=g.angs.length;
   const pano=(k,off,m,falda)=>{const p1=g.perchas[k],p2=g.perchas[(k+1)%n];const f1=p1.ang;let df=p2.ang-f1;if(df<0)df+=2*Math.PI;
@@ -635,14 +636,14 @@ function cliente(){
  const partes=[
   ['Piso',[`${Z.pil.length} pilares de eucalipto tratado, metidos hacia adentro`,`5 vigas maestras y ${Z.tir.length} tirantes cada 60 cm`,`dos capas de placas OSB de 18 mm (${nOSB} placas; fenólico si no hay)`,`aislación de 15 cm entre las dos capas`]],
   ['Muros',[`8 módulos de ${m(M.Ls)} de largo y ${m(P.hw)} de alto, en madera tratada`,'placas de 9 mm por dentro (OSB o fenólico), que suben hasta el techo sin cortes',`aislación de 7 cm dentro del muro`,`lona impermeable por fuera (${f2(C.per,1)} m de perímetro)`]],
-  ['Techo',[`${G.perchas.length} perchas de madera de 5 × 16, a 30° de pendiente (las de la yurta de Ogaraití)`,'cielo de placas de 5 mm (también de Ogaraití), aislación y membrana Tyvek',`lona tensada (la de Ogaraití), con alero hasta ${m(C.rc)} del centro y cierre de lona por abajo`,'cruces de madera que sostienen el borde del alero']],
+  ['Techo',[`${G.perchas.length} perchas de madera de 5 × 16, a 30° de pendiente (las de la yurta de Ogaraití)`,'cielo de placas de 5 mm (también de Ogaraití), aislación y membrana Tyvek',`lona tensada (la de Ogaraití), con alero hasta ${m(C.rc)} del centro que entra por debajo con su banda de cierre`,'cruces de madera que sostienen el borde del alero']],
   ['Centro',['aro central (toono) de Ø 2 m, de madera laminada en capas cruzadas','cada percha calza entre dos trabas del aro y lleva un tornillo de arriba','cuarto de domo geodésico que deja entrar la luz, con plástico nuevo o policarbonato']],
   ['Aberturas',[`2 puertas enfrentadas de ${m(VENT[1].w)} × ${m(P.ant+P.vh)}`,`10 ventanas de ${m(P.vh)} de alto, a ${m(P.ant)} del piso`,'4 al lado de las puertas y 6 en los dos lados de los costados']]];
  window.octogono={partes:partes.map(([t,l])=>({t,d:l.join('; ')+'.'})),area:Z.areaOct,entreCaras:2*g.a,alto:g.Ht};
  $('#partes').innerHTML=partes.map(([t,l])=>`<div><h3>${t}</h3><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
  $('#pPiso').textContent=`pilares, vigas, tirantes, ${nOSB} placas y aislación (${f2(Z.areaOct,1)} m²)`;
  $('#pMuro').textContent=`8 módulos de madera, placas de 9 mm, aislación de PET y lona`;
- $('#pTecho').textContent=`cruces del alero, aislación, Tyvek, cinta del borde y el cierre de lona de abajo`;
+ $('#pTecho').textContent=`cruces del alero, aislación, Tyvek, cinta del borde y la banda de cierre de la lona`;
 }
 /* ---------- dentro de un iframe: le avisa el alto a la página que lo contiene (mismo origen) ---------- */
 function avisarAlto(){try{if(parent!==window)parent.postMessage({octogono:document.documentElement.scrollHeight},location.origin)}catch(e){}}

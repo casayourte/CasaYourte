@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" href="./icono-192.png">
 <!--
-  presupuestos.html — Presupuestos y proveedores. Sello: presupuestos-14 (ver CY.PANEL)
+  presupuestos.html — Presupuestos y proveedores. Sello: presupuestos-15 (ver CY.PANEL)
 
   presupuestos-14 (13-dic-2026, Mauro: «generame la interfaz para modificar y cargar estas informaciones en el caso de
   que yo lo quiera hacer manualmente»): todo lo que carga Claude se puede cargar y corregir A MANO. Un material se
@@ -327,7 +327,7 @@ import { ESTADOS, RUBROS, MONEDAS, piezasDe, proveedoresDeMaterial, nuevoComenta
 import { NOMBRES_MAT } from "./calculo-geo.js";
 import { GRUPOS_MAT } from "./calculo-3d.js";
 
-CY.PANEL = "presupuestos-14";
+CY.PANEL = "presupuestos-15";
 CY.alSalir = () => { CY.usuario = null; signOut(auth).then(() => location.replace("./admin.html")); };
 
 if (!await CY.conFirebase(cargarFirebase)) throw new Error("sin SDK");
@@ -601,8 +601,9 @@ function pintarObra() {
       <table>${cm.secciones.map((x) => `<tr><td>${esc(RUBRO[x.rubro] || x.rubro)}</td><td class="n" style="text-align:right">${porMoneda(x.total)}</td><td class="gris">${
         x.faltan ? `<span class="chip falta">faltan ${x.faltan}</span>` : ""}</td></tr>`).join("")}</table>
     </div>
-    ${cm.aporte && cm.aporte.filas.length ? `<div class="aporte-caja"><div class="k">Aporte de CasaYourte · materiales usados que se cobran aparte (abajo)</div>
-      <div style="font-family:var(--mono)">${porMoneda(cm.aporte.total)}${cm.aporte.faltan ? ` · <b style="color:var(--wip, #d6a33c)">${cm.aporte.faltan} sin precio</b>` : ""}</div></div>` : ""}
+    ${cm.aporte && cm.aporte.filas.length ? `<div class="aporte-caja"><div class="k">Aporte de CasaYourte · materiales usados que se cobran (detalle abajo)</div>
+      <div style="font-family:var(--mono)">${porMoneda(cm.aporte.total)}${cm.aporte.faltan ? ` · <b style="color:var(--wip, #d6a33c)">${cm.aporte.faltan} sin precio</b>` : ""}</div>
+      <div class="k" style="margin-top:.4rem">Materiales a cobrar, con el aporte</div><div class="n" style="font-family:var(--mono);font-weight:700">${porMoneda(cm.conAporte)}</div></div>` : ""}
     ${cm.opcionales.length ? `<p class="gris" style="font-size:.82rem">Opcionales, aparte (abajo): ${cm.opcionales.map((o) => `${esc(o.opcion)} ${porMoneda(o.total)}`).join(" · ")}</p>` : ""}
     ${cm.faltan.length ? `<p style="color:var(--wip, #d6a33c);font-size:.86rem"><b>Falta conseguir precio:</b> ${cm.faltan.map((m) => esc(m.nombre)).join(" · ")}</p>` : ""}
     ${vinculo}
@@ -620,7 +621,7 @@ function pintarObra() {
         o.filas.map(filaMat).join("") +
         `<tr class="subtotal"><td>Total de la opción ${esc(o.opcion)}</td><td class="n">${porMoneda(o.total)}</td><td></td></tr>`).join("") + "</table></div>" : "") +
     // presupuestos-14: el APORTE de CasaYourte, aparte y sin sumar al costo de materiales.
-    (cm.aporte && cm.aporte.filas.some((f) => pasa(f.material)) ? `<h2 style="margin-top:1.2rem">Aporte de CasaYourte · usado, se cobra aparte</h2>
+    (cm.aporte && cm.aporte.filas.some((f) => pasa(f.material)) ? `<h2 style="margin-top:1.2rem">Aporte de CasaYourte · usado, se cobra y suma al total</h2>
       <p class="gris" style="font-size:.8rem">Lo que pone CasaYourte de lo suyo. El precio es lo que se le cobra al cliente (su referencia); no suma al costo de materiales.</p>
       <div class="desliza"><table class="t mats"><tr><th>Material</th><th>Precio</th><th></th></tr>` + cm.aporte.filas.map(filaMat).join("") +
       `<tr class="subtotal"><td><b>Total del aporte</b></td><td class="n"><b>${porMoneda(cm.aporte.total)}</b></td><td></td></tr></table></div>` : "");

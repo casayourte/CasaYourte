@@ -396,7 +396,7 @@ import * as CAR from "./carpeta.js";
 import { costoDeMateriales, resumenObra, seguimientoDe, vigente, obraDeVariante, cambiosDeCalculo, cambioEnTexto, pedidoHecho,
          materialesDe, piezasDe, nombreCorto, RUBROS } from "./presupuestos.js";
 
-CY.PANEL = "calculo-53";
+CY.PANEL = "calculo-54";
 CY.alSalir = () => { CY.usuario = null; signOut(auth).then(() => location.replace("./admin.html")); };
 
 // ── El SDK se baja acá, y recién después arranca la pantalla ────────────────
@@ -1322,7 +1322,7 @@ function pintarProyectos() {
       const o = obraDe(p.id, v); if (!o) return "";
       try {
         const r = resumenObra(o, pedsT, provsT);
-        return `<div class="proy-obra">${conVar ? `<b>${esc(nombreVar(p, v))}</b> · ` : ""}Materiales: <b>${esc(plataObra(r.total))}</b>${r.faltan ? ` · sin precio: ${r.faltan}` : ""}
+        return `<div class="proy-obra">${conVar ? `<b>${esc(nombreVar(p, v))}</b> · ` : ""}Materiales: <b>${esc(plataObra(r.total))}</b>${r.aporte && Object.keys(r.aporte).length ? ` (con el aporte usado ${esc(plataObra(r.aporte))})` : ""}${r.faltan ? ` · sin precio: ${r.faltan}` : ""}
           · pedidos: ${pl(r.pedidos.pendientes, "pendiente")}, ${pl(r.pedidos.realizados, "cotizado")}${r.pedidos.cerrados ? `, ${pl(r.pedidos.cerrados, "cerrado")}` : ""}
           · <a href="./presupuestos.html?o=${encodeURIComponent(o.id)}">materiales y pedidos</a></div>` +
           (o.desfase && (o.desfase.cambios || []).length ? `<div class="proy-obra" style="color:var(--wip)">⚠ ${o.desfase.cambios.length} ${o.desfase.cambios.length === 1 ? "material pedido ya no coincide" : "materiales pedidos ya no coinciden"} con el cálculo</div>` : "");
@@ -1865,7 +1865,7 @@ function pintarObraEnLinks() {
   const ent = enVar().entrega || {}, dg = ent.desglose || null, mt = r.total[ent.moneda];
   const avisos = [o.desfase && (o.desfase.cambios || []).length ? `⚠ ${o.desfase.cambios.length} materiales ya pedidos no coinciden con el cálculo (se resuelve en Presupuestos).` : "",
     ent.token && dg && isFinite(mt) && Math.abs(Math.round(mt) - Math.round(dg.materiales || 0)) >= 1 ? `⚠ El link del cliente dice materiales ${esc(ent.moneda)} ${Math.round(dg.materiales || 0).toLocaleString("es-UY")}; la obra hoy suma ${esc(ent.moneda)} ${Math.round(mt).toLocaleString("es-UY")}: usá ese total y actualizá el link.` : ""].filter(Boolean);
-  $("e-obra").innerHTML = `La obra: materiales ${esc(plataObra(r.total))}${r.faltan ? ` · <b>sin precio: ${r.faltan}</b>` : ""}. ` +
+  $("e-obra").innerHTML = `La obra: materiales ${esc(plataObra(r.total))}${r.aporte && Object.keys(r.aporte).length ? ` (incluye el aporte usado de CasaYourte, ${esc(plataObra(r.aporte))})` : ""}${r.faltan ? ` · <b>sin precio: ${r.faltan}</b>` : ""}. ` +
     (monedas.length === 1 ? `<button class="btn" type="button" id="e-traer" data-m="${esc(monedas[0][0])}" data-v="${Math.round(monedas[0][1])}">Usar ese total</button>`
       : monedas.length > 1 ? "Está en más de una moneda: poné el total a mano." : "") +
     avisos.map(a => `<br><b style="color:var(--wip)">${a}</b>`).join("");

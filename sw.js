@@ -212,7 +212,11 @@
 // v126 (13-dic-2026) — calculo-53 + carpeta.js (carpeta-1) + init-4 (Mauro: «igual que el presupuesto de Anita» y «la carpeta
 //   del cliente… protegida bajo clave»): la yurta octogonal en Cálculos y la pestaña «Carpeta» (acuerdos, documentos, pagos y
 //   el documento del acuerdo). Entra carpeta.js al SHELL; octogono*.html, octogono.js y cliente.html quedan afuera (como propuesta).
-const VERSION = 'cy-shell-v126';
+// v127 (14-dic-2026) — calculo-54 + presupuestos-15 + presupuestos-js-14 (Mauro, por la lona de Ogaraití: «tiene que estar
+//   sumado en el presupuesto como material usado»): el aporte de CasaYourte SUMA a lo que se cobra en materiales (por moneda).
+//   Fuera del SHELL, octogono.js?v=2: sin el anillo «tieback» (era el Tyvek, del dictado), la tela del muro sube hasta arriba
+//   del muro y el Tyvek se cierra encima; la cinta del borde, dos vueltas de listón de eucalipto de 40 × 10.
+const VERSION = 'cy-shell-v127';
 
 // v69 · 29-oct-2026 · `nucleo.js` (nucleo-32, general:C7): CY.explicar usa la tabla
 //   común de `errores.js` del panel (datos) y le suma sus dos causas propias.

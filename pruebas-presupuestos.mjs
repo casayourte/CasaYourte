@@ -276,6 +276,13 @@ console.log("13 · el aporte y la carga a mano (presupuestos-js-13)");
   ok("el aporte va aparte, con su total, y no suma al costo", cm.aporte.filas.length === 2 && cm.aporte.total.USD === 300 && !cm.total.USD && cm.total.UYU === 100);
   ok("un aporte sin precio se cuenta como que falta, en el aporte", cm.aporte.faltan === 1 && !cm.faltan.some((m) => m.id === "d"));
   ok("el opcional sigue aparte", cm.opcionales.length === 1);
+  // presupuestos-js-14: el aporte SUMA a lo que se cobra en materiales, por moneda y sin mezclar monedas
+  ok("lo que se cobra en materiales suma el aporte, cada moneda por su lado", cm.conAporte.UYU === 100 && cm.conAporte.USD === 300 && Object.keys(cm.conAporte).length === 2);
+  const pres2 = { id: "o2", materiales: { a: { nombre: "Tirante", cantidad: 2, unidad: "u", rubro: "madera", ref: { total: 100, moneda: "UYU" } },
+    b: { nombre: "Lona usada", cantidad: 1, unidad: "u", rubro: "lonas", aporte: true, ref: { total: 400, moneda: "UYU" } } } };
+  const r2 = resumenObra(pres2, [], []);
+  ok("el resumen de la obra (Cálculos y el link del cliente) trae el total con el aporte, y las dos partes", r2.total.UYU === 500 && r2.compra.UYU === 100 && r2.aporte.UYU === 400);
+  ok("en el resumen, un aporte sin precio cuenta como que falta", resumenObra(pres, [], []).faltan === 1);
   ok("el mail usa la presentación de la obra", mailDePedido(pres, { nombre: "X" }, ["a"]).cuerpo.includes("octogonal en Rocha") && !mailDePedido(pres, {}, ["a"]).cuerpo.includes("5 m de diámetro"));
   ok("sin presentación, el texto de siempre", mailDePedido({ id: "z", materiales: pres.materiales }, {}, ["a"]).cuerpo.includes("5 m de diámetro"));
   const f = materialDeForm({ nombre: " OSB 18 mm ", cantidad: "12,5", unidad: "placas", rubro: "tableros", especificacion: "1,20 × 2,40", refTotal: "17.340", refMoneda: "uyu", refFuente: "ML", clase: "costo" },

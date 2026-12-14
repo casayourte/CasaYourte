@@ -1,6 +1,9 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // presupuestos.js — Pedir precio de materiales a proveedores y compararlos.
-// Sello: presupuestos-js-13 (13-dic-2026: el APORTE —un material con `aporte: true`, lo que pone CasaYourte de lo suyo,
+// Sello: presupuestos-js-14 (14-dic-2026: el APORTE SUMA al total de lo que se cobra en materiales: `conAporte` en
+//   `costoDeMateriales`, y `resumenObra` da ese total (con `compra` y `aporte` por separado) para Cálculos y el link del
+//   cliente. Mauro, por la lona de Ogaraití: «voy a cobrar dinero que tiene que estar sumado en el presupuesto como material usado»)
+// presupuestos-js-13 (13-dic-2026: el APORTE —un material con `aporte: true`, lo que pone CasaYourte de lo suyo,
 //   usado, y le cobra al cliente— va aparte con su total; la carga A MANO de un material (`materialDeForm`) y de los
 //   enlaces de la obra (`leerEnlaces`); el mail del pedido con la presentación de la obra (`introMail`). Mauro: «el costo
 //   de los materiales que yo aportaría… mi venta de materiales usados» y «la interfaz para modificar y cargar estas
@@ -33,7 +36,7 @@
 // Sin Firebase y sin DOM: lo prueba `node pruebas-presupuestos.mjs`.
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const VERSION_PRESUPUESTOS = "presupuestos-js-13";
+export const VERSION_PRESUPUESTOS = "presupuestos-js-14";
 
 export const ESTADOS = [
   ["por_pedir", "Por pedir: el mail está listo y sin mandar"],
@@ -279,7 +282,10 @@ export function costoDeMateriales(pres, pedidos, proveedores) {
     total[costo.moneda] = (total[costo.moneda] || 0) + costo.total;
   }
   opcionales.sort((a, b) => a.opcion.localeCompare(b.opcion));
-  return { secciones, opcionales, aporte, total, cuenta, faltan: secciones.flatMap((x) => x.filas.filter((f) => f.costo.tipo === "falta").map((f) => f.material)) };
+  // presupuestos-js-14: lo que se cobra en materiales = el costo de la obra + el aporte (por moneda, sin mezclar monedas)
+  const conAporte = { ...total };
+  for (const [m, v] of Object.entries(aporte.total)) conAporte[m] = (conAporte[m] || 0) + v;
+  return { secciones, opcionales, aporte, total, conAporte, cuenta, faltan: secciones.flatMap((x) => x.filas.filter((f) => f.costo.tipo === "falta").map((f) => f.material)) };
 }
 
 
@@ -396,7 +402,8 @@ export function resumenObra(pres, pedidos, proveedores) {
   const cm = costoDeMateriales(pres, pedidos, proveedores);
   const peds = { pendientes: 0, realizados: 0, cerrados: 0 };
   for (const q of pedidos || []) if (q.presupuesto === pres.id && vigente(q)) peds[GRUPO_PEDIDO[q.estado || "por_pedir"] || "pendientes"]++;
-  return { total: cm.total, faltan: cm.faltan.length, materiales: materialesDe(pres).length, pedidos: peds };
+  // presupuestos-js-14: `total` es lo que se cobra en materiales (con el aporte); `compra`, lo que se compra; `aporte`, lo usado de CasaYourte
+  return { total: cm.conAporte, compra: cm.total, aporte: cm.aporte.total, faltan: cm.faltan.length + cm.aporte.faltan, materiales: materialesDe(pres).length, pedidos: peds };
 }
 // La lista que ve el constructor en su link de seguimiento: nombre corto, cantidad y en qué está cada material.
 // SIN precios ni proveedores (el link se lee sin cuenta). e: "falta" | "referencia" | "cotizado"; elegido: ya tiene proveedor.
