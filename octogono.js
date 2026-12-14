@@ -4,7 +4,8 @@
 // dentro de propuesta.html). Script clásico: three r128 + OrbitControls globales.
 // Sin precios ni proveedores (este repo es público): eso vive en Presupuestos.
 // Las medidas llegan por el hash (#d={...}); sin hash, las de la yurta de Ogaraití.
-// VERSION: octogono-5 (14-dic-2026: el anillo de eucalipto sin tratar que amarra arriba los ocho muros —un palo por módulo, de plano y por dentro, a ras del montante de esquina; cruces a media madera, impares arriba y pares abajo, con un bulón vertical—, su casilla en el 3D, su tabla y el visor del montaje: los pares se levantan primero y cada impar entra desde afuera, más alto, y baja hasta encastrar)
+// VERSION: octogono-6 (14-dic-2026: los muros se numeran desde adentro, mirando la puerta principal: ésa es el 1, a su derecha el 2, hasta el 8; las puertas quedan impares; el visor del montaje muestra el número de cada módulo)
+// octogono-5 (14-dic-2026: el anillo de eucalipto sin tratar que amarra arriba los ocho muros —un palo por módulo, de plano y por dentro, a ras del montante de esquina; cruces a media madera, impares arriba y pares abajo, con un bulón vertical—, su casilla en el 3D, su tabla y el visor del montaje: los pares se levantan primero y cada impar entra desde afuera, más alto, y baja hasta encastrar)
 // octogono-4 (14-dic-2026: una casilla por componente en el 3D; la lona del techo tapa la cinta por fuera; las ventanas suben hasta el travesaño de arriba, sin dintel propio; puerta económica de chapón que abre hacia afuera, con su alto máximo; aro en la base del cuarto de domo y policarbonato macizo de 3 mm hasta el aro, con apertura por bisagra sobre el toono)
 // octogono-3 (14-dic-2026: el tornillo de la percha al toono va perpendicular a la percha, por la punta, hacia el centro del toono; la lona del techo pasa por fuera de la cinta, abrazándola)
 // octogono-2 (14-dic-2026: sin el anillo «tieback» —era el Tyvek, del dictado—; la tela del muro sube hasta arriba del muro y el Tyvek se cierra encima; la cinta del borde, dos vueltas de eucalipto de 40 × 10)
@@ -681,8 +682,9 @@ calc();todo(false);dibPercha();tablaDomo();dibPiso();dibModulo();dibFij();dibAga
 $('#segMod').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;modoMod=b.dataset.p;$('#segMod').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));tablaModulo();window.__dibMod();window.__dibFij()});
 /* ---------- anillo de eucalipto (octogono-5, 14-dic-2026): amarra en altura el final de los ocho muros ----------
    Un palo por módulo, de plano, del lado de adentro, con el canto de arriba a ras del montante de esquina.
-   Desde la puerta (módulo 0, par) se numera hacia la derecha mirando desde afuera: los impares se prolongan
-   con su mitad de arriba sobre los pares, que entran por debajo; un bulón vertical en cada cruce. */
+   Se numera desde adentro, mirando la puerta principal: ésa es el 1, a su derecha el 2, y así hasta el 8.
+   Los impares (las dos puertas entre ellos) se prolongan con su mitad de arriba sobre los pares, que entran por debajo;
+   un bulón vertical en cada cruce. */
 function anilloGeo(){
  const g=G,M=MO_,w=0.072,h=P.sol,ai=g.a-0.099,top=M.mont[0].largo+P.sol;
  const nor=i=>{const a=(45+45*i)*RAD;return [Math.cos(a),Math.sin(a)]};
@@ -692,8 +694,8 @@ function anilloGeo(){
  const cuerpo=i=>{let p=franja(i);for(const j of[i-1,i+1])p=clip(p,nor(j),ai-w);return p};
  const rombo=i=>{const n=nor(i+1);return clip(clip(franja(i),n,ai),[-n[0],-n[1]],-(ai-w))};
  const centro=p=>p.reduce((s,q)=>[s[0]+q[0]/p.length,s[1]+q[1]/p.length],[0,0]);
- let d=0;for(let i=0;i<8;i++)if(LADOS(i).includes('p')){d=i;break}
- const piezas=[];for(let i=0;i<8;i++){const k=((i-d)%8+8)%8,n=nor(i),t=[-n[1],n[0]],r0=rombo(i-1),r1=rombo(i);
+ let d=0;for(let i=0;i<8;i++)if(LADOS(i).includes('p'))d=i; // la puerta principal: la que se ve de frente en «Afuera»
+ const piezas=[];for(let i=0;i<8;i++){const k=((d-i)%8+8)%8+1,n=nor(i),t=[-n[1],n[0]],r0=rombo(i-1),r1=rombo(i);
   const xs=[...cuerpo(i),...r0,...r1].map(p=>p[0]*t[0]+p[1]*t[1]);piezas.push({i,k,impar:k%2===1,n,cuerpo:cuerpo(i),rombos:[r0,r1],largo:Math.max(...xs)-Math.min(...xs)})}
  const bulones=[...Array(8)].map((_,i)=>centro(rombo(i)));
  return {w,h,ai,top,piezas,bulones,largo:Math.max(...piezas.map(p=>p.largo)),nor,puerta:d};
@@ -718,11 +720,14 @@ function anilloVisor(){
   for(const t of M.trav)w.add(B(i,x0+(t.x1+t.x2)/2,rM,P.hw-P.sol,t.x2-t.x1,0.072,P.sol,pino));
   w.add(B(i,0,g.a-0.094,P.sol,M.Ls-0.04,0.009,P.hw-P.sol,anMat('comp')));
   LADOS(i).forEach((t,j)=>{if(t==='p'){const v=VENT[j];w.add(B(i,x0+v.c,g.a-0.09,0,v.w,0.02,HP(),anMat('puerta')))}});
-  inn.add(w);muros.push(w);for(const m of anPiezas(AG,0,p))inn.add(m);esc.add(piv);
+  inn.add(w);muros.push(w);for(const m of anPiezas(AG,0,p))inn.add(m);
+  {const cv=document.createElement('canvas');cv.width=cv.height=128;const x=cv.getContext('2d');x.fillStyle=p.impar?'#c8662e':'#7a3a1b';x.beginPath();x.arc(64,64,58,0,7);x.fill();x.fillStyle='#fff';x.font='bold 72px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(String(p.k),64,68);
+   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),depthTest:false}));sp.scale.set(0.42,0.42,1);sp.position.set(n[0]*(g.a-0.5),AG.top+0.45,-n[1]*(g.a-0.5));sp.renderOrder=5;inn.add(sp)}
+  esc.add(piv);
   const k=[-n[1],0,-n[0]];mods.push({p,piv,eje:new THREE.Vector3(k[0],0,k[2]).normalize(),sal:new THREE.Vector3(n[0],0,-n[1])})}
  const buls=AG.bulones.map(c=>{const b=new THREE.Group(),v=new THREE.Mesh(new THREE.CylinderGeometry(0.006,0.006,AG.h+0.06,12),anMat('bul'));v.position.set(c[0],AG.top-AG.h/2,-c[1]);b.add(v);for(const y of[AG.top+0.004,AG.top-AG.h-0.004]){const a=new THREE.Mesh(new THREE.CylinderGeometry(0.02,0.02,0.006,16),anMat('bul'));a.position.set(c[0],y,-c[1]);b.add(a)}esc.add(b);return b});
  const cl=x=>Math.max(0,Math.min(1,x));
- const PASOS=[[0.3,'1. Se paran los módulos pares, los de las puertas: cada uno se arma en el piso y se levanta.'],[0.55,'2. Los impares se levantan afuera, unos centímetros más altos.'],[0.85,'3. Cada impar entra desde afuera: la mitad de arriba de su palo pasa por encima de las puntas de los pares.'],[0.97,'4. Baja y encastra: las dos mitades quedan una sobre la otra.'],[1.01,'5. Un bulón en cada cruce y un tornillo en ángulo en cada punta: el anillo se cierra y amarra los ocho muros.']];
+ const PASOS=[[0.3,'1. Se paran los módulos pares (2, 4, 6 y 8): cada uno se arma en el piso y se levanta.'],[0.55,'2. Los impares (1, 3, 5 y 7, entre ellos las dos puertas) se levantan afuera, unos centímetros más altos.'],[0.85,'3. Cada impar entra desde afuera: la mitad de arriba de su palo pasa por encima de las puntas de los pares.'],[0.97,'4. Baja y encastra: las dos mitades quedan una sobre la otra.'],[1.01,'5. Un bulón en cada cruce y un tornillo en ángulo en cada punta: el anillo se cierra y amarra los ocho muros.']];
  const paso=document.getElementById('anPaso'),mon=document.getElementById('anMon');
  const montar=t=>{for(const o of mods){let ang,des=0,sube=0;
    if(!o.p.impar)ang=(Math.PI/2)*(1-cl(t/0.3));
