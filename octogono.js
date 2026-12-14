@@ -4,7 +4,8 @@
 // dentro de propuesta.html). Script clásico: three r128 + OrbitControls globales.
 // Sin precios ni proveedores (este repo es público): eso vive en Presupuestos.
 // Las medidas llegan por el hash (#d={...}); sin hash, las de la yurta de Ogaraití.
-// VERSION: octogono-8 (14-dic-2026: la página del cliente vuelve a mostrar la yurta de Ogaraití: el muro por partes —bocetos del lado, el módulo, la placa, la sección y el vértice— y la galería de la estructura del octógono mientras se armaba y terminada)
+// VERSION: octogono-9 (14-dic-2026: galería rápida —tocar una imagen de Ogaraití la abre grande, con flechas, teclado y deslizar; dentro del link se abre donde está mirando la persona— y la foto de la yurta terminada)
+// octogono-8 (14-dic-2026: la página del cliente vuelve a mostrar la yurta de Ogaraití: el muro por partes —bocetos del lado, el módulo, la placa, la sección y el vértice— y la galería de la estructura del octógono mientras se armaba y terminada)
 // octogono-7 (14-dic-2026: el montaje empieza por los impares —puertas y ventanas, los más pesados por los vidrios y las aberturas—; su palo pone la mitad de abajo en cada cruce; después los pares, plenos, se levantan afuera y llegan unos centímetros más altos, con la mitad de arriba de su palo por encima de las puntas de los impares, y bajan hasta encastrar)
 // octogono-6 (14-dic-2026: los muros se numeran desde adentro, mirando la puerta principal: ésa es el 1, a su derecha el 2, hasta el 8; las puertas quedan impares; el visor del montaje muestra el número de cada módulo)
 // octogono-5 (14-dic-2026: el anillo de eucalipto sin tratar que amarra arriba los ocho muros —un palo por módulo, de plano y por dentro, a ras del montante de esquina; cruces a media madera, impares arriba y pares abajo, con un bulón vertical—, su casilla en el 3D, su tabla y el visor del montaje: los pares se levantan primero y cada impar entra desde afuera, más alto, y baja hasta encastrar)
@@ -758,8 +759,35 @@ function tablaAnillo(){
  <tr><td>Tornillo 6 × 120, en ángulo</td><td class="n">16</td><td>uno en cada punta, contra el montante de esquina del módulo vecino</td></tr></tbody>`;
  const x=document.getElementById('txAnillo');if(x)x.innerHTML=`Canto de arriba a ${fm(AG.top)} del piso, a ras del montante de esquina: tapa la junta del travesaño (a ${fm(P.hw)}). La cara de afuera del palo va contra el compensado, a ${fm(AG.ai)} del centro. Es madera a la vista: sin CCA ni otro químico, cepillada y con la terminación que se elija.`;
 }
+/* ---------- galería rápida (octogono-9): tocar una imagen de Ogaraití la abre grande; flechas, teclado y deslizar ---------- */
+function galeriaRapida(){
+ const ims=[...document.querySelectorAll('#ogaraiti img')];if(!ims.length||document.getElementById('galRap'))return;
+ const grande=s=>s.replace('/upload/w_900,','/upload/w_1800,');
+ const o=document.createElement('div');o.id='galRap';o.setAttribute('role','dialog');o.setAttribute('aria-label','Galería de fotos');
+ o.style.cssText='position:fixed;inset:0;z-index:50;background:rgba(14,12,10,.94);color:#fff;flex-direction:column;align-items:center;justify-content:center;padding:12px;display:none;font:15px/1.4 "Nunito Sans",system-ui,sans-serif';
+ const bt='background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:99px;min-width:48px;min-height:48px;font-size:22px;cursor:pointer';
+ o.innerHTML=`<img alt="" style="max-width:100%;max-height:calc(100% - 96px);object-fit:contain;border-radius:6px;user-select:none">
+  <div style="display:flex;gap:12px;align-items:center;justify-content:center;margin-top:10px;max-width:900px;width:100%">
+   <button type="button" data-m="-1" aria-label="Anterior" style="${bt}">←</button>
+   <p style="margin:0;flex:1;text-align:center"><span data-c></span> <span data-n style="opacity:.7"></span></p>
+   <button type="button" data-m="1" aria-label="Siguiente" style="${bt}">→</button>
+   <button type="button" data-x aria-label="Cerrar" style="${bt}">✕</button></div>`;
+ document.body.append(o);
+ const img=o.querySelector('img');let k=0,x0=null;
+ // dentro del link (iframe alto como la página), la galería se pone donde está mirando la persona
+ const ubicar=()=>{try{const fe=window.frameElement;if(fe&&parent!==window){const r=fe.getBoundingClientRect(),h=parent.innerHeight;o.style.position='absolute';o.style.top=Math.max(0,-r.top)+'px';o.style.height=h+'px';o.style.bottom='auto'}}catch(e){}};
+ const ver=i=>{k=(i+ims.length)%ims.length;const s=ims[k];img.src=grande(s.currentSrc||s.src);img.alt=s.alt;const c=s.closest('figure')?.querySelector('figcaption');o.querySelector('[data-c]').textContent=c?c.textContent:s.alt;o.querySelector('[data-n]').textContent=`${k+1} / ${ims.length}`};
+ const abrir=i=>{ubicar();ver(i);o.style.display='flex';o.querySelector('[data-x]').focus()};
+ const cerrar=()=>{o.style.display='none';ims[k].focus?.()};
+ ims.forEach((im,i)=>{im.style.cursor='zoom-in';im.tabIndex=0;im.addEventListener('click',()=>abrir(i));im.addEventListener('keydown',e=>{if(e.key==='Enter')abrir(i)})});
+ o.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.m)ver(k+(+b.dataset.m));else if(b&&b.hasAttribute('data-x'))cerrar();else if(e.target===o)cerrar()});
+ document.addEventListener('keydown',e=>{if(o.style.display==='none')return;if(e.key==='Escape')cerrar();if(e.key==='ArrowRight')ver(k+1);if(e.key==='ArrowLeft')ver(k-1)});
+ o.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
+ o.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>40)ver(k+(dx<0?1:-1))});
+}
 try{iniciar3D()}catch(e){$('#estado').textContent='El 3D no arrancó en este navegador: '+e.message}
 try{document.querySelectorAll('#ogaraiti [data-g]').forEach(b=>b.addEventListener('click',()=>{const g=document.getElementById(b.dataset.g);if(g)g.scrollBy({left:(+b.dataset.d)*g.clientWidth*0.8,behavior:'smooth'})}))}catch(e){}
+try{galeriaRapida()}catch(e){}
 try{tablaAnillo();anilloVisor()}catch(e){const x=document.getElementById('anPaso');if(x)x.textContent='El montaje no arrancó en este navegador: '+e.message}
 // redibujar la percha cuando cambian los datos
 const _t=todo;window.__redib=()=>{dibPercha()};
