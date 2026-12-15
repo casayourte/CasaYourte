@@ -413,7 +413,7 @@ import * as XP from "./proyecto-export.js";
 import { costoDeMateriales, resumenObra, seguimientoDe, vigente, obraDeVariante, cambiosDeCalculo, cambioEnTexto, pedidoHecho,
          materialesDe, piezasDe, nombreCorto, RUBROS } from "./presupuestos.js";
 
-CY.PANEL = "calculo-57";
+CY.PANEL = "calculo-58";
 CY.alSalir = () => { CY.usuario = null; signOut(auth).then(() => location.replace("./admin.html")); };
 
 // ── El SDK se baja acá, y recién después arranca la pantalla ────────────────
@@ -1313,6 +1313,7 @@ $("resp-rev").addEventListener("click", async () => {
   $("resp-plan").innerHTML = (L.resumen ? `<p><b>${esc(L.resumen)}</b></p>` : "") + L.avisos.map(a => `<p class="gris">⚠ ${esc(a)}</p>`).join("") +
     plan.map(f => `<label class="fil" style="align-items:flex-start;gap:.5rem"><input type="checkbox" data-n="${f.n - 1}" ${f.ok && f.escrituras.length ? "checked" : "disabled"} style="margin-top:.25rem">
       <span class="n">${f.ok ? esc(f.titulo) : "No se puede: " + esc(f.error)}<em>${f.ok ? esc(f.detalle) + esc(RI[f.riesgo] || "") + (f.escrituras.length ? "" : " (sólo se muestra)") : esc(f.op || "")}</em></span></label>`).join("") +
+    (L.pendientes.length ? `<p style="margin-top:.6rem"><b>Queda para hacer a mano:</b></p><ul>${L.pendientes.map(t => `<li class="gris">${esc(t)}</li>`).join("")}</ul>` : "") +
     `<div class="row" style="margin-top:.5rem"><button class="btn p" id="resp-ap" type="button">Aplicar las marcadas</button></div><p class="gris" id="resp-res"></p>`;
 });
 $("resp-plan").addEventListener("click", async (ev) => {

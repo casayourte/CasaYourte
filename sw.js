@@ -221,7 +221,9 @@
 // v130 (15-dic-2026) — calculo-57 + proyecto-export-1 (Mauro, por la octoyurta): «Exportar proyecto» (un .zip con el cálculo, las obras, los
 //   pedidos, los proveedores, los diseños y una guía para otro chat) y «Cargar la respuesta de otro chat» (una intervención que se revisa,
 //   se marca y se aplica con la sesión de quien la aplica). Entra proyecto-export.js al SHELL.
-const VERSION = 'cy-shell-v130';
+// v131 (15-dic-2026) — calculo-58 + proyecto-export-2 (Mauro): el .zip lleva todos los precios de los proveedores (tabla aparte, también en csv) y la respuesta
+//   del otro chat puede cargar un presupuesto nuevo de un material (`cotizacion.cargar`, con proveedor nuevo si hace falta) y dejar «pendientes» a mano.
+const VERSION = 'cy-shell-v131';
 
 // v69 · 29-oct-2026 · `nucleo.js` (nucleo-32, general:C7): CY.explicar usa la tabla
 //   común de `errores.js` del panel (datos) y le suma sus dos causas propias.

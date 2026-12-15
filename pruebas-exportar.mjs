@@ -8,9 +8,10 @@ const calculo = { id: "calc-1", nombre: "Yurta de prueba ñandú", forma: "octog
 const obra = { id: "obra-1", calculo: "calc-1", titulo: "Obra de prueba", actualizadoISO: "2026-12-15T10:00:00.000Z",
   materiales: { a: { nombre: "Pino 2x3", rubro: "madera", cantidad: 10, unidad: "tablas", orden: 1 }, b: { nombre: "Lona usada", rubro: "lonas", cantidad: 1, unidad: "u", orden: 2, aporte: true }, c: { nombre: "Ventana", rubro: "aberturas", cantidad: 2, unidad: "u", orden: 3, opcional: "ventanas" } } };
 const otra = { id: "obra-2", calculo: "otro", titulo: "De otro", materiales: { z: { nombre: "Z", rubro: "otros", cantidad: 1, unidad: "u" } } };
-const ped = { id: "ped-1", presupuesto: "obra-1", proveedor: "pv-uno", items: ["a"], estado: "pedido", hilo: [], precios: {} };
+const ped = { id: "ped-1", presupuesto: "obra-1", proveedor: "pv-uno", items: ["a"], estado: "pedido", hilo: [], precios: { a: { precio: 100, moneda: "UYU", unidad: "tablas", iva: "incluido", en: "2026-11-01", nota: "con, coma y \"comillas\"" } } };
+const pedDesc = { id: "ped-3", presupuesto: "obra-1", proveedor: "pv-tres", items: ["a"], estado: "descartado", hilo: [], precios: { a: { precio: 50, moneda: "USD", unidad: "tablas" } } };
 const pedOtro = { id: "ped-9", presupuesto: "obra-2", proveedor: "pv-dos", items: ["z"], estado: "pedido", hilo: [], precios: {} };
-const provs = [{ id: "pv-uno", nombre: "Uno", mail: "a@b.com", rubros: ["madera"] }, { id: "pv-dos", nombre: "Dos" }];
+const provs = [{ id: "pv-uno", nombre: "Uno", mail: "a@b.com", rubros: ["madera"] }, { id: "pv-dos", nombre: "Dos" }, { id: "pv-tres", nombre: "Tres" }];
 const AHORA = "2026-12-15T12:00:00.000Z";
 
 // ── el zip
@@ -23,12 +24,12 @@ const AHORA = "2026-12-15T12:00:00.000Z";
 }
 
 // ── el paquete
-const P = X.armarPaquete({ calculo, obras: [obra], pedidos: [ped, pedOtro], proveedores: provs, carpeta: { c: 1 }, panel: "calculo-57", ahora: AHORA, quien: "yo" });
+const P = X.armarPaquete({ calculo, obras: [obra], pedidos: [ped, pedDesc, pedOtro], proveedores: provs, carpeta: { c: 1 }, panel: "calculo-57", ahora: AHORA, quien: "yo" });
 const pj = JSON.parse(P.archivos["proyecto.json"]);
-ok(Object.keys(P.archivos).sort().join() === "LEEME-GUIA.md,diseno/parametros-y-piezas.json,esquema-de-operaciones.json,intervencion-ejemplo.json,proyecto.json", "los cinco archivos");
+ok(Object.keys(P.archivos).sort().join() === "LEEME-GUIA.md,diseno/parametros-y-piezas.json,esquema-de-operaciones.json,intervencion-ejemplo.json,precios/precios-por-proveedor.csv,precios/precios-por-proveedor.json,proyecto.json", "los siete archivos");
 ok(P.nombre === "casayourte-yurta-de-prueba-nandu-2026-12-15.zip", "nombre del archivo: " + P.nombre);
-ok(pj.pedidos.length === 1 && pj.pedidos[0].id === "ped-1", "sólo los pedidos de las obras del proyecto");
-ok(pj.proveedores.length === 1 && pj.proveedores[0].id === "pv-uno", "sólo los proveedores de esos pedidos");
+ok(pj.pedidos.length === 2 && !pj.pedidos.some((q) => q.id === "ped-9"), "sólo los pedidos de las obras del proyecto");
+ok(pj.proveedores.length === 2 && !pj.proveedores.some((q) => q.id === "pv-dos"), "sólo los proveedores de esos pedidos");
 ok(!("vistoPor" in pj.calculo), "no lleva el «visto por»");
 ok(pj.carpeta && pj.carpeta.c === 1, "lleva la carpeta del cliente");
 ok(pj.manifiesto.formato === X.FORMATO_PAQUETE && pj.manifiesto.obras[0].materiales === 3, "manifiesto");
@@ -40,6 +41,14 @@ const dis = JSON.parse(P.archivos["diseno/parametros-y-piezas.json"]);
 ok(dis.parametros.st === 0.6 && dis.variantes.v2 && dis.piezas[0].rubros.madera, "diseño: parámetros, variantes y piezas");
 const ej = JSON.parse(P.archivos["intervencion-ejemplo.json"]);
 ok(ej.formato === X.FORMATO_INTERVENCION && ej.proyecto === "calc-1", "el ejemplo tiene la forma");
+const pj2 = JSON.parse(P.archivos["precios/precios-por-proveedor.json"]);
+ok(pj2.filas.length === 2 && pj2.filas.some((f) => f.estadoPedido === "descartado" && f.moneda === "USD"), "la tabla de precios incluye también los de un pedido descartado");
+ok(pj2.comparativa[0].mejores[0].porMoneda.UYU.precio === 100 && !pj2.comparativa[0].mejores[0].porMoneda.USD, "la mejor oferta sólo cuenta pedidos vivos");
+ok(pj2.comparativa[0].sinCotizar.map((x) => x.material).join() === "b,c", "lo que sigue sin precio");
+const csv = P.archivos["precios/precios-por-proveedor.csv"].trim().split("\n");
+ok(csv.length === 3 && csv[0].startsWith("obra,pedido") && csv[1].includes('"con, coma y ""comillas"""'), "el csv escapa comas y comillas");
+ok(g.includes("## 2b") && g.includes("| Pino 2x3 (`a`) | Uno | 100 UYU |") && g.includes("cotizacion.cargar") && g.includes("pendientes"), "la guía trae la tabla de precios y explica la cotización nueva y los pendientes");
+ok(pj.manifiesto.precios === 2, "el manifiesto cuenta los precios");
 const est = { calculo, obras: [obra], pedidos: [ped], proveedores: provs };
 
 // ── leer la respuesta
@@ -56,6 +65,8 @@ const est = { calculo, obras: [obra], pedidos: [ped], proveedores: provs };
   ok(!X.leerIntervencion(JSON.stringify({ ...base, proyecto: "otro" }), est).ok, "de otro proyecto no pasa");
   ok(!X.leerIntervencion(JSON.stringify({ ...base, formato: "x" }), est).ok, "otro formato no pasa");
   ok(!X.leerIntervencion(JSON.stringify({ ...base, operaciones: [] }), est).ok, "sin operaciones no pasa");
+  const lp = X.leerIntervencion(JSON.stringify({ ...base, pendientes: ["a mano", "", 7, "b"] }), est);
+  ok(lp.pendientes.join("|") === "a mano|b", "los pendientes se leen y se limpian");
   ok(!X.leerIntervencion(JSON.stringify({ ...base, operaciones: Array(X.MAX_OPS + 1).fill({ op: "nota", texto: "x" }) }), est).ok, "demasiadas operaciones");
 }
 
@@ -85,7 +96,7 @@ const pl = (ops) => X.planear(ops, est, { ahora: AHORA, quien: "yo" });
   ok(p[7].ok && p[7].riesgo === "medio", "descartar es riesgo medio");
   ok(!p[8].ok && !p[9].ok && !p[10].ok && !p[11].ok, "estado raro, operación inexistente, obra ajena y campo no permitido fallan");
   ok(p.every((x) => x.escrituras.every((e) => ["presupuestos", "presupuesto_pedidos", "proveedores"].includes(e.col))), "sólo se escribe en las tres colecciones");
-  ok(est.pedidos[0].precios && Object.keys(est.pedidos[0].precios).length === 0, "el estado original no se tocó");
+  ok(Object.keys(est.pedidos[0].precios).join() === "a" && est.pedidos[0].precios.a.precio === 100 && est.pedidos[0].hilo.length === 0, "el estado original no se tocó");
 }
 {
   const r = pl([
@@ -131,6 +142,33 @@ const pl = (ops) => X.planear(ops, est, { ahora: AHORA, quien: "yo" });
   // el estado en memoria: el pedido nuevo de la operación 6 ya existe para una operación posterior
   const r2 = pl([{ op: "pedido.crear", obra: "obra-1", proveedor: "pv-uno", items: ["a"] }, { op: "pedido.crear", obra: "obra-1", proveedor: "pv-uno", items: ["a"] }, { op: "pedido.estado", pedido: "ped-obra-1-pv-uno", estado: "pedido" }]).plan;
   ok(r2[0].ok && r2[1].ok, "una operación ve lo que hizo la anterior");
+}
+// ── cotización nueva
+{
+  const r = pl([
+    { op: "cotizacion.cargar", obra: "obra-1", proveedor: { nombre: "Maderera Ñu", whatsapp: "+598 1", rubros: ["madera"] }, referencia: "Nº 7", en: "2026-12-15", precios: { a: { precio: 80, moneda: "UYU", unidad: "tablas", iva: "mas_iva" }, c: { precio: 9, moneda: "USD", unidad: "u" } } },
+    { op: "cotizacion.cargar", obra: "obra-1", proveedor: "pv-uno", referencia: "Nº 8", texto: "Bajó el precio", precios: { a: { precio: 90, moneda: "UYU", unidad: "tablas", iva: "incluido" }, b: { precio: 5, moneda: "UYU" } } },
+    { op: "cotizacion.cargar", obra: "obra-1", proveedor: "pv-noexiste", precios: { a: { precio: 1, moneda: "UYU" } } },
+    { op: "cotizacion.cargar", obra: "obra-1", proveedor: "pv-uno", precios: { zz: { precio: 1, moneda: "UYU" } } },
+    { op: "cotizacion.cargar", obra: "obra-1", proveedor: "pv-uno", precios: { a: { precio: -1, moneda: "UYU" } } },
+    { op: "cotizacion.cargar", obra: "obra-1", proveedor: "pv-uno", precios: {} },
+    { op: "cotizacion.cargar", obra: "obra-1", precios: { a: { precio: 1, moneda: "UYU" } } },
+  ]).plan;
+  ok(r[0].ok && r[0].escrituras.length === 2 && r[0].escrituras[0].col === "proveedores" && r[0].escrituras[0].modo === "set" && r[0].escrituras[0].id === "pv-maderera-nu", "proveedor nuevo y cotización en un paso");
+  const pn = r[0].escrituras[1];
+  ok(pn.col === "presupuesto_pedidos" && pn.modo === "set" && pn.campos.estado === "cotizado" && Object.keys(pn.campos.precios).join() === "a,c" && pn.campos.precios.a.nota.startsWith("Presupuesto Nº 7"), "pedido nuevo ya cotizado, con la referencia en la nota");
+  ok(pn.campos.hilo.length === 1 && pn.campos.hilo[0].texto === "Presupuesto Nº 7", "deja una línea en el hilo");
+  ok(r[1].ok && r[1].riesgo === "medio" && r[1].escrituras.length === 1 && r[1].escrituras[0].id === "ped-1" && r[1].escrituras[0].modo === "update", "con un proveedor que ya tiene pedido, lo completa");
+  const c = r[1].escrituras[0].campos;
+  ok(c["precios.a"].precio === 90 && c["precios.a"].nota.includes("(antes: 100 UYU, 2026-11-01)"), "el precio anterior queda en la nota");
+  ok(c.items.join() === "a,b" && c["precios.b"].precio === 5 && c.hilo[0].texto === "Bajó el precio", "agrega el material nuevo al pedido y al hilo");
+  ok(!r[2].ok && !r[3].ok && !r[4].ok && !r[5].ok && !r[6].ok, "proveedor inexistente, material ajeno, precio negativo, sin precios y sin proveedor fallan");
+  const pp = pl([{ op: "pedido.precio", pedido: "ped-1", item: "b", precio: { precio: 7, moneda: "UYU" } }]).plan[0];
+  ok(pp.ok && pp.escrituras[0].campos.items.join() === "a,b", "pedido.precio de un material que el pedido no tenía lo suma a la lista");
+  const pa = pl([{ op: "pedido.precio", pedido: "ped-1", item: "a", precio: { precio: 120, moneda: "UYU" } }]).plan[0];
+  ok(pa.escrituras[0].campos["precios.a"].nota.includes("antes: 100"), "pedido.precio también deja el anterior");
+  const ps = pl([{ op: "proveedor.set", id: "pv-uno", proveedor: { nombre: "Uno", whatsapp: "+598 5", rubros: [] } }]).plan[0];
+  ok(ps.escrituras[0].modo === "update" && ps.escrituras[0].campos.whatsapp === "+598 5" && !("rubros" in ps.escrituras[0].campos) && !("mail" in ps.escrituras[0].campos), "un dato nuevo de un proveedor no pisa lo demás");
 }
 // ninguna operación acepta borrar: no hay modo 'delete' en ningún plan
 {
