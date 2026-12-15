@@ -396,7 +396,7 @@ import * as CAR from "./carpeta.js";
 import { costoDeMateriales, resumenObra, seguimientoDe, vigente, obraDeVariante, cambiosDeCalculo, cambioEnTexto, pedidoHecho,
          materialesDe, piezasDe, nombreCorto, RUBROS } from "./presupuestos.js";
 
-CY.PANEL = "calculo-55";
+CY.PANEL = "calculo-56";
 CY.alSalir = () => { CY.usuario = null; signOut(auth).then(() => location.replace("./admin.html")); };
 
 // ── El SDK se baja acá, y recién después arranca la pantalla ────────────────
@@ -1202,8 +1202,8 @@ function estimativosHtml(o) {
   return L.map(e => `<div class="tarj"><h3>Estimativo interno · ${esc(e.titulo || "")}</h3>
     <p class="gris">${esc(e.fecha || "")} · no lo ve el cliente ni suma en el presupuesto.</p>
     <p class="gris">${esc(e.base || "")}</p>` +
-    (e.renglones || []).map(r => `<div class="fil"><span class="n">${esc(r.nombre)}${r.orientativo ? " (orientativo)" : ""}<em>${esc(r.detalle || "")}</em></span><span><b>${esc(n(r.sin_iva, r.moneda))}</b><em> sin IVA</em><br><em>${esc(n(r.con_iva, r.moneda))} con IVA</em></span></div>`).join("") +
-    Object.keys(e.total || {}).map(m => `<div class="fil"><span class="n"><b>Total en ${esc(m)}</b></span><span><b>${esc(n(e.total[m].sin_iva, m))}</b> sin IVA<br>${esc(n(e.total[m].con_iva, m))} con IVA</span></div>`).join("") +
+    (e.renglones || []).map(r => `<div class="fil"><span class="n">${esc(r.nombre)}${r.orientativo ? " (orientativo)" : ""}<em>${esc(r.detalle || "")}</em></span><span>${r.con_iva == null ? `<b>${esc(n(r.sin_iva, r.moneda))}</b><em> (IVA sin aclarar)</em>` : `<b>${esc(n(r.sin_iva, r.moneda))}</b><em> sin IVA</em><br><em>${esc(n(r.con_iva, r.moneda))} con IVA</em>`}</span></div>`).join("") +
+    Object.keys(e.total || {}).map(m => `<div class="fil"><span class="n"><b>Total en ${esc(m)}</b></span><span>${e.total[m].con_iva == null ? `<b>${esc(n(e.total[m].sin_iva, m))}</b>` : `<b>${esc(n(e.total[m].sin_iva, m))}</b> sin IVA<br>${esc(n(e.total[m].con_iva, m))} con IVA`}</span></div>`).join("") +
     (e.aparte || []).map(t => `<p class="gris">${esc(t)}</p>`).join("") +
     ((e.pendiente || []).length ? `<p class="gris"><b>Falta sumar:</b></p><ul>${e.pendiente.map(t => `<li class="gris">${esc(t)}</li>`).join("")}</ul>` : "") + `</div>`).join("");
 }
