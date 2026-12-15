@@ -396,7 +396,7 @@ import * as CAR from "./carpeta.js";
 import { costoDeMateriales, resumenObra, seguimientoDe, vigente, obraDeVariante, cambiosDeCalculo, cambioEnTexto, pedidoHecho,
          materialesDe, piezasDe, nombreCorto, RUBROS } from "./presupuestos.js";
 
-CY.PANEL = "calculo-54";
+CY.PANEL = "calculo-55";
 CY.alSalir = () => { CY.usuario = null; signOut(auth).then(() => location.replace("./admin.html")); };
 
 // ── El SDK se baja acá, y recién después arranca la pantalla ────────────────
@@ -1194,6 +1194,19 @@ $("vars").addEventListener("click", async (ev) => {
    su 3D (pieza3d.js: sola, en el conjunto y, las telas, desplegadas en el piso con sus medidas). El 3D usa las
    medidas que se ven AHORA, aunque no estén guardadas. Precios y pedidos, en Presupuestos. */
 let visorMat = null, volverMat = null;
+/* Estimativo interno (calculo-55, 15-dic-2026): `estimativos` de la obra, para quien trabaja en Cálculos. El cliente nunca lee la obra.
+   No cuenta en los totales de Presupuestos; cada moneda va aparte (UYU y USD no se suman). */
+function estimativosHtml(o) {
+  const L = Array.isArray(o && o.estimativos) ? o.estimativos : [];
+  const n = (v, m) => (m === "UYU" ? "$ " : "U$S ") + Math.round(Number(v) || 0).toLocaleString("es-UY");
+  return L.map(e => `<div class="tarj"><h3>Estimativo interno · ${esc(e.titulo || "")}</h3>
+    <p class="gris">${esc(e.fecha || "")} · no lo ve el cliente ni suma en el presupuesto.</p>
+    <p class="gris">${esc(e.base || "")}</p>` +
+    (e.renglones || []).map(r => `<div class="fil"><span class="n">${esc(r.nombre)}${r.orientativo ? " (orientativo)" : ""}<em>${esc(r.detalle || "")}</em></span><span><b>${esc(n(r.sin_iva, r.moneda))}</b><em> sin IVA</em><br><em>${esc(n(r.con_iva, r.moneda))} con IVA</em></span></div>`).join("") +
+    Object.keys(e.total || {}).map(m => `<div class="fil"><span class="n"><b>Total en ${esc(m)}</b></span><span><b>${esc(n(e.total[m].sin_iva, m))}</b> sin IVA<br>${esc(n(e.total[m].con_iva, m))} con IVA</span></div>`).join("") +
+    (e.aparte || []).map(t => `<p class="gris">${esc(t)}</p>`).join("") +
+    ((e.pendiente || []).length ? `<p class="gris"><b>Falta sumar:</b></p><ul>${e.pendiente.map(t => `<li class="gris">${esc(t)}</li>`).join("")}</ul>` : "") + `</div>`).join("");
+}
 function pintarMateriales() {
   if (!proy) return;
   const o = proy.id ? obraDe(proy.id, vid) : null, RUBRO = Object.fromEntries(RUBROS);
@@ -1206,6 +1219,7 @@ function pintarMateriales() {
     const ms = materialesDe(o), rubros = [...new Set(ms.map(m => m.rubro))];
     h += rubros.map(r => `<div class="tarj"><h3>${esc(RUBRO[r] || r || "Otros")}</h3>` + ms.filter(m => m.rubro === r).map(m =>
       `<div class="fil" data-matfila="${esc(m.id)}"><span class="n">${esc(nombreCorto(m.nombre))}<em>${esc(`${m.cantidad} ${m.unidad || ""}`)}</em></span>${boton(piezasDe(m), m.id, m.nombre)}</div>`).join("") + `</div>`).join("");
+    h += estimativosHtml(o);
   } else if (esOct()) {
     h = `<p class="gris">Este proyecto todavía no tiene lista de materiales: se arma en <a href="./presupuestos.html">Presupuestos</a> y se une a este cálculo («Vincular»).</p>`;
   } else {

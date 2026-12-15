@@ -216,7 +216,8 @@
 //   sumado en el presupuesto como material usado»): el aporte de CasaYourte SUMA a lo que se cobra en materiales (por moneda).
 //   Fuera del SHELL, octogono.js?v=2: sin el anillo «tieback» (era el Tyvek, del dictado), la tela del muro sube hasta arriba
 //   del muro y el Tyvek se cierra encima; la cinta del borde, dos vueltas de listón de eucalipto de 40 × 10.
-const VERSION = 'cy-shell-v127';
+// v128 (15-dic-2026) — calculo-55: en Materiales, el «Estimativo interno» de la obra (no lo ve el cliente).
+const VERSION = 'cy-shell-v128';
 
 // v69 · 29-oct-2026 · `nucleo.js` (nucleo-32, general:C7): CY.explicar usa la tabla
 //   común de `errores.js` del panel (datos) y le suma sus dos causas propias.
