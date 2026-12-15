@@ -192,6 +192,22 @@
 
     <h1 id="p-nombre">—</h1>
     <p class="gris" id="p-sub"></p>
+    <div id="resp-b" class="hide" style="margin:.4rem 0 .8rem">
+      <div class="row" style="gap:.5rem;flex-wrap:wrap;align-items:center">
+        <button class="btn" id="resp-exp" type="button" title="Un .zip con todo el proyecto y una guía para otro chat"><span class="material-icons">download</span> Exportar proyecto</button>
+        <button class="btn" id="resp-imp" type="button" title="Cargar lo que contestó otro chat"><span class="material-icons">upload</span> Cargar la respuesta de otro chat</button>
+        <span class="gris" id="resp-dice" style="font-size:.85rem"></span>
+      </div>
+      <div id="resp-panel" class="tarj hide" style="margin-top:.6rem">
+        <p class="gris">Pegá la respuesta del otro chat (con su bloque <code>json</code>). Primero se revisa: no se cambia nada hasta que marques lo que aceptás.</p>
+        <textarea id="resp-txt" rows="7" placeholder="Pegá acá la respuesta completa del otro chat"></textarea>
+        <div class="row" style="gap:.6rem;flex-wrap:wrap;align-items:center;margin-top:.4rem">
+          <button class="btn p" id="resp-rev" type="button">Revisar</button>
+          <label class="row" style="gap:.3rem;font-size:.85rem"><input type="checkbox" id="resp-copia" checked> Bajar una copia antes de aplicar</label>
+        </div>
+        <div id="resp-plan"></div>
+      </div>
+    </div>
 
     <nav class="vars hide" id="vars"></nav>
     <nav class="pest" id="pest"></nav>
@@ -393,10 +409,11 @@ import { calc as calcGeo, corte, vanos, materiales, NOMBRES_MAT, renglonMat, des
 import { montar as montar3d, PARTES as PARTES3D, CAMPO_PARTES, GRUPOS_MAT, piezas3d } from "./calculo-3d.js";
 import { CAPAS, CRITERIOS } from "./capas.js";
 import * as CAR from "./carpeta.js";
+import * as XP from "./proyecto-export.js";
 import { costoDeMateriales, resumenObra, seguimientoDe, vigente, obraDeVariante, cambiosDeCalculo, cambioEnTexto, pedidoHecho,
          materialesDe, piezasDe, nombreCorto, RUBROS } from "./presupuestos.js";
 
-CY.PANEL = "calculo-56";
+CY.PANEL = "calculo-57";
 CY.alSalir = () => { CY.usuario = null; signOut(auth).then(() => location.replace("./admin.html")); };
 
 // ── El SDK se baja acá, y recién después arranca la pantalla ────────────────
@@ -1254,6 +1271,74 @@ $("t-materiales").addEventListener("click", async (ev) => {
   }
 });
 
+/* ═══ respaldo del proyecto y cargar lo que contesta otro chat (calculo-57, proyecto-export-1) ══════════════════
+   Mauro, 15-dic-2026 (la octoyurta): «un botón… que exporte toda la información… pedidos, proveedores y diseños… con una guía… para
+   que otro chat pueda hacer una intervención que se cargue de forma automática». El .zip lo arma proyecto-export.js (sin Firebase);
+   acá sólo se traen los datos, se baja el archivo y se aplican, CON LA SESIÓN DE QUIEN LAS APLICA, las escrituras ya planeadas y
+   marcadas una por una. Hace falta el permiso «presupuestos» (las obras, los pedidos y los proveedores son privados). */
+const estadoDelProyecto = () => ({ calculo: proy, obras: obrasT.filter(o => o.calculo === proy.id), pedidos: pedsT.filter(q => obrasT.some(o => o.calculo === proy.id && o.id === q.presupuesto)), proveedores: provsT });
+function bajarArchivo(nombre, bytes, tipo) {
+  const url = URL.createObjectURL(new Blob([bytes], { type: tipo })), a = document.createElement("a");
+  a.href = url; a.download = nombre; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+async function paqueteDelProyecto() {
+  await cargarObras();
+  let car = null;
+  try { const d = await getDoc(doc(db, "carpetas", proy.id)); car = d.exists() ? d.data() : null; } catch { /* sin carpeta o sin permiso: se exporta sin ella */ }
+  const E = estadoDelProyecto();
+  return XP.armarPaquete({ calculo: proy, obras: E.obras, pedidos: E.pedidos, proveedores: E.proveedores, carpeta: car, panel: CY.PANEL, quien: (yo && yo.email) || "" });
+}
+function pintarRespaldo() {
+  const ver = !!(proy && proy.id && CY.puede("presupuestos"));
+  $("resp-b").classList.toggle("hide", !ver);
+  $("resp-panel").classList.add("hide"); $("resp-plan").innerHTML = ""; $("resp-dice").textContent = "";
+}
+$("resp-exp").addEventListener("click", async () => {
+  $("resp-dice").textContent = "Armando el respaldo…";
+  try {
+    const P = await paqueteDelProyecto();
+    bajarArchivo(P.nombre, XP.zip(P.archivos), "application/zip");
+    $("resp-dice").textContent = `Listo: ${P.nombre} (${P.manifiesto.obras.length} obra/s, ${P.manifiesto.pedidos.length} pedidos, ${P.manifiesto.proveedores.length} proveedores).`;
+  } catch (e) { $("resp-dice").textContent = CY.explicar(e); }
+});
+$("resp-imp").addEventListener("click", () => { $("resp-panel").classList.toggle("hide"); });
+let respOps = null;
+$("resp-rev").addEventListener("click", async () => {
+  await cargarObras();
+  const E = estadoDelProyecto(), L = XP.leerIntervencion($("resp-txt").value, E);
+  if (!L.ok) { $("resp-plan").innerHTML = `<p style="color:#e57373">${L.errores.map(esc).join("<br>")}</p>`; respOps = null; return; }
+  respOps = L.ops;
+  const { plan } = XP.planear(L.ops, E, { quien: (yo && yo.email) || "" });
+  const RI = { bajo: "", medio: " · ⚠ pisa lo que había" };
+  $("resp-plan").innerHTML = (L.resumen ? `<p><b>${esc(L.resumen)}</b></p>` : "") + L.avisos.map(a => `<p class="gris">⚠ ${esc(a)}</p>`).join("") +
+    plan.map(f => `<label class="fil" style="align-items:flex-start;gap:.5rem"><input type="checkbox" data-n="${f.n - 1}" ${f.ok && f.escrituras.length ? "checked" : "disabled"} style="margin-top:.25rem">
+      <span class="n">${f.ok ? esc(f.titulo) : "No se puede: " + esc(f.error)}<em>${f.ok ? esc(f.detalle) + esc(RI[f.riesgo] || "") + (f.escrituras.length ? "" : " (sólo se muestra)") : esc(f.op || "")}</em></span></label>`).join("") +
+    `<div class="row" style="margin-top:.5rem"><button class="btn p" id="resp-ap" type="button">Aplicar las marcadas</button></div><p class="gris" id="resp-res"></p>`;
+});
+$("resp-plan").addEventListener("click", async (ev) => {
+  if (!ev.target.closest("#resp-ap") || !respOps) return;
+  const marcadas = [...$("resp-plan").querySelectorAll("input[data-n]:checked")].map(i => respOps[Number(i.dataset.n)]);
+  const res = $("resp-res");
+  if (!marcadas.length) { res.textContent = "No marcaste nada."; return; }
+  ev.target.closest("#resp-ap").disabled = true;
+  try {
+    if ($("resp-copia").checked) { const P = await paqueteDelProyecto(); bajarArchivo("antes-de-aplicar-" + P.nombre, XP.zip(P.archivos), "application/zip"); }
+    await cargarObras();
+    // se vuelve a planear SÓLO con lo marcado y sobre lo que hay ahora, para que lo que depende de otra operación no quede a medias
+    const { plan } = XP.planear(marcadas, estadoDelProyecto(), { quien: (yo && yo.email) || "" });
+    const mala = plan.find(f => !f.ok);
+    if (mala) { res.textContent = "Sin cambios: «" + (mala.titulo || mala.op) + "» ya no se puede (" + mala.error + ")."; ev.target.closest("#resp-ap").disabled = false; return; }
+    let n = 0;
+    for (const f of plan) for (const w of f.escrituras) {
+      if (w.modo === "set") await setDoc(doc(db, w.col, w.id), w.campos); else await updateDoc(doc(db, w.col, w.id), w.campos);
+      n++;
+    }
+    await cargarObras(); if (proy && pest === "materiales") pintarMateriales();
+    res.textContent = `Listo: ${plan.length} operaciones aplicadas (${n} escrituras).`; CY.aviso("Intervención aplicada");
+    $("resp-txt").value = ""; respOps = null; $("resp-plan").querySelectorAll("input").forEach(i => { i.disabled = true; });
+  } catch (e) { res.textContent = "Se cortó a la mitad: " + CY.explicar(e) + " — lo que ya se aplicó queda; la copia de antes se bajó si estaba marcada."; ev.target.closest("#resp-ap").disabled = false; }
+});
+
 /* ═══ la lista de materiales sigue al cálculo (calculo-47) ═══════════════════
    Mauro, 28-nov-2026: «que la lista de materiales se actualice sola al cambiar el cálculo, siempre y cuando no haya
    habido ya un pedido; en ese caso tiene que advertirse que el pedido fue realizado y que ya no coinciden». Al guardar,
@@ -1540,6 +1625,7 @@ function abrir(p) {
   $("p-nombre").textContent = proy.nombre || "(sin nombre)";
   $("p-sub").textContent = [proy.cliente, proy.lugar].filter(Boolean).join(" · ")
     || "sin cliente · completá la ficha";
+  pintarRespaldo();
   ["nombre","cliente","lugar","contacto","notas"].forEach(k => { $("f-" + k).value = proy[k] || ""; });
   $("f-meta").textContent = proy.id
     ? `Creado por ${proy.creadoPor || "—"}${proy.creadoISO ? " el " + proy.creadoISO.slice(0,10) : ""}`

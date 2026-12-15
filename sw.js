@@ -218,7 +218,10 @@
 //   del muro y el Tyvek se cierra encima; la cinta del borde, dos vueltas de listón de eucalipto de 40 × 10.
 // v128 (15-dic-2026) — calculo-55: en Materiales, el «Estimativo interno» de la obra (no lo ve el cliente).
 // v129 (15-dic-2026) — calculo-56: el estimativo interno admite renglones con el IVA sin aclarar.
-const VERSION = 'cy-shell-v129';
+// v130 (15-dic-2026) — calculo-57 + proyecto-export-1 (Mauro, por la octoyurta): «Exportar proyecto» (un .zip con el cálculo, las obras, los
+//   pedidos, los proveedores, los diseños y una guía para otro chat) y «Cargar la respuesta de otro chat» (una intervención que se revisa,
+//   se marca y se aplica con la sesión de quien la aplica). Entra proyecto-export.js al SHELL.
+const VERSION = 'cy-shell-v130';
 
 // v69 · 29-oct-2026 · `nucleo.js` (nucleo-32, general:C7): CY.explicar usa la tabla
 //   común de `errores.js` del panel (datos) y le suma sus dos causas propias.
@@ -356,6 +359,7 @@ const SHELL = [
   './presupuestos.html',
   './presupuestos.js',
   './carpeta.js',
+  './proyecto-export.js',
   './diagnostico.html',
   './assets/lamina-muro.jpg',
   './assets/lamina-triangulo.jpg',
