@@ -568,6 +568,9 @@ function iniciar3D(){
  {const caja=$('#capas3d');if(caja){caja.innerHTML=CAPAS.map(([k,t])=>`<label class="chk"><input type="checkbox" data-capa="${k}" checked> ${t}</label>`).join('');
   caja.addEventListener('change',e=>{const k=e.target&&e.target.dataset&&e.target.dataset.capa;if(k){VIS[k]=e.target.checked;armar()}})}}
  const pon=(k,m)=>{if(VIS[k])grupo.add(m);return m};
+  const ARO={ri:0.846,re:0.977};let gDomo=null,abre=0;
+  {const c=$('#capas3d');if(c){const l=document.createElement('label');l.className='chk';l.innerHTML='Abrir el cuarto de domo <input type="range" min="0" max="0.6" step="0.01" value="0">';
+   l.querySelector('input').oninput=e=>{abre=+e.target.value;if(gDomo)gDomo.position.y=abre};c.after(l)}}
  let modo='afuera',corte=false;
  function armar(){
   while(grupo.children.length){const c=grupo.children.pop();c.geometry&&c.geometry.dispose()}
@@ -645,14 +648,20 @@ function iniciar3D(){
    if(lona)pano(k,P.pc+0.075,mLona,true,'lona');
   }
   // cuarto de domo: las varillas, el aro de la base (cierra contra el toono) y el policarbonato macizo, que baja hasta el aro
-  {const yb=yT+P.pc;
+  {const n0=grupo.children.length;
+   {const yb=yT+P.pc;
    if(VIS.domo){for(const x of D.lista)for(const[i,j]of x.ar){const A=D.P3[i],B=D.P3[j];if(corte&&(A[0]>0.02||B[0]>0.02))continue;grupo.add(viga([A[0],yb+A[2],-A[1]],[B[0],yb+B[2],-B[1]],.04,.04,mDomo))}
-    grupo.add(ring(P.r0,yb+0.025,0.03,mDomo))}
+    // aro de la base: 2 capas de 2 cm, 12 tramos de 30° por capa, juntas giradas 15°
+     for(let c=0;c<2;c++)for(let i=0;i<12;i++){const a0=(i+c/2)*Math.PI/6,a1=a0+Math.PI/6,sh=new THREE.Shape();
+      sh.absarc(0,0,ARO.re,a0,a1,false);sh.absarc(0,0,ARO.ri,a1,a0,true);
+      const g=new THREE.ExtrudeGeometry(sh,{depth:.02,bevelEnabled:false,curveSegments:8});g.rotateX(-Math.PI/2);
+      const m=new THREE.Mesh(g,mDomo);m.position.y=yb+c*.02;m.add(new THREE.LineSegments(new THREE.EdgesGeometry(g,20),new THREE.LineBasicMaterial({color:0x5a3a1c})));grupo.add(m)}}
    if(VIS.poli&&!corte){const pp=[];const P3=D.P3,cnt={};
     for(const t of D.sel){for(const i of t)pp.push(P3[i][0],yb+P3[i][2],-P3[i][1]);for(const[a,b]of[[t[0],t[1]],[t[1],t[2]],[t[2],t[0]]]){const k2=Math.min(a,b)+'-'+Math.max(a,b);cnt[k2]=(cnt[k2]||0)+1}}
     const baja=i=>{const p=P3[i],r=Math.hypot(p[0],p[1])||1;return [p[0]/r*P.r0,yb+0.05,-p[1]/r*P.r0]},arr=i=>[P3[i][0],yb+P3[i][2],-P3[i][1]];
     for(const[k2,c]of Object.entries(cnt)){if(c!==1)continue;const[a,b]=k2.split('-').map(Number);const A=arr(a),B=arr(b),A2=baja(a),B2=baja(b);pp.push(...A,...B,...B2,...A,...B2,...A2)}
     const tg=new THREE.BufferGeometry();tg.setAttribute('position',new THREE.Float32BufferAttribute(pp,3));tg.computeVertexNormals();grupo.add(new THREE.Mesh(tg,mPoli))}}
+   gDomo=new THREE.Group();gDomo.add(...grupo.children.slice(n0));gDomo.position.y=abre;grupo.add(gDomo)}
   luzT.position.set(0,yT-0.3,0);
   return {yP,yT};
  }
