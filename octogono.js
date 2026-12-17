@@ -168,15 +168,17 @@ function cerramiento(g){
 /* ---------- tornillería ---------- */
 function tornillos(g){
  const M=MO_,PZ=PI_,st=P.st,c6=[],c5=[],c57=[];const add=(arr,n,q,nota)=>arr.push({n,q:Math.round(q),nota});
- // 5 × 40: chapones del piso, en una grilla de 0,60 sobre los tirantes (y el borde)
- const dentro=(pol,x,y)=>{let c=false;for(let i=0,j=pol.length-1;i<pol.length;j=i++){const[a1,b1]=pol[i],[a2,b2]=pol[j];if(((b1>y)!==(b2>y))&&x<(a2-a1)*(y-b1)/(b2-b1)+a1)c=!c}return c};
- let nPiso=0;const xsT=PZ.tir.map(t=>t.x);
- for(const p of PZ.pz){const[x0,y0,x1,y1]=p.r;const xs=xsT.filter(x=>x>=x0-0.03&&x<=x1+0.03);
-  for(const x of xs){const ys=[];for(let y=y0+0.05;y<y1-0.02;y+=0.60)ys.push(y);ys.push(y1-0.05);for(const y of ys)if(dentro(p.pol,x,y))nPiso++}}
- const perPiso=8*g.s;nPiso+=Math.ceil(perPiso/0.60)+8;
- add(c5,'Chapones del piso, capa de abajo (desde abajo, a los tirantes y al borde)',nPiso,'cada 0,60 sobre cada tirante y en el borde');
- add(c5,'Chapones del piso, capa de arriba',nPiso,'la misma grilla, encima del PET');
- // compensado de adentro del muro: bordes sobre montantes, solera y travesaños cada 0,60; cierre de arriba
+ // 5 × 40: chapones del piso, cada 0,30 en todos los apoyos: tirantes, transversales en cada junta y cierre del perímetro
+ let sum=0;const n30=l=>Math.ceil(l/.3)+1;
+ for(const p of PZ.pz){const q=p.pol,xs=q.map(v=>v[0]),x0=Math.min(...xs),x1=Math.max(...xs);
+  const ch=x=>{const h=[];q.forEach((u,k)=>{const w=q[(k+1)%q.length];if((u[0]-x)*(w[0]-x)<0)h.push(u[1]+(w[1]-u[1])*(x-u[0])/(w[0]-u[0]))});return h.length>1?Math.max(...h)-Math.min(...h):0};
+  for(const t of PZ.tir)if(t.x>x0-.03&&t.x<x1+.03){const l=ch(Math.min(x1-.03,Math.max(x0+.03,t.x)));if(l>.05)sum+=n30(l)}
+  q.forEach((u,k)=>{const w=q[(k+1)%q.length];if(Math.abs(u[0]-w[0])>.05)sum+=n30(Math.hypot(w[0]-u[0],w[1]-u[1]))})}
+ const nPiso=sum;
+ add(c5,'Chapones del piso, capa de abajo (desde abajo, a los tirantes y al borde)',nPiso,'cada 0,30 en todos los apoyos');
+ add(c5,'Chapones del piso, capa de arriba',nPiso,'cada 0,30 en todos los apoyos, incluidos transversales y cierre');
+ 
+// compensado de adentro del muro: bordes sobre montantes, solera y travesaños cada 0,60; cierre de arriba
  const porPlaca=2*(Math.ceil(2.142/0.60)+1)+2*(Math.ceil(0.95/0.60)+1-2);let nMuro=0,nCierre=0,nVano=0;
  for(const T of M.tipos){nMuro+=T.cant*3*porPlaca;M.trav.forEach((tr,j)=>{const w=tr.x2-tr.x1;nCierre+=T.cant*(2+2*(Math.ceil(w/0.6)+1));const t=T.ab[j];if(t==='v')nVano+=T.cant*(Math.ceil(w/0.6)+1);else if(t==='p')nVano+=T.cant*(Math.ceil(w/0.6)+1)})}
  add(c5,'Compensado de adentro del muro (24 placas)',nMuro,`${porPlaca} por placa: los dos cantos sobre montantes y los de arriba y abajo`);
@@ -219,7 +221,7 @@ function tablaCerr(){
  $('#txLona').innerHTML=`Perímetro afuera del muro: <b>${fm(C.per)}</b> (+0,30 de solape). La lona va de 0,20 por debajo del piso (tapa el canto) hasta arriba del muro, que queda entre <b>${fm(C.hTopMin)}</b> y <b>${fm(C.hTopMax)}</b> del piso según el punto del lado: se compra con el alto mayor, <b>${fm(C.hL)}</b>, y se recorta siguiendo el techo. Arriba la tapa el <b>Tyvek</b> del techo, que sigue a los chapones, sella la aislación y baja ${fm(C.bajaT)} sobre el muro (${f2(C.tyvBaja,1)} m²). Bruto ${f2(C.bruta,1)} m²; menos las aberturas (${f2(C.areaAb,1)} m²) quedan ${f2(C.neta,1)} m² netos, pero se compra por metro lineal. El alero no lleva otro cierre: lo protege sólo la lona del techo, que pasa por fuera de la cinta, abrazándola, y entra por debajo con su banda de cierre.`;
  const TO=TO_;const fila=(x,t)=>`<tr><td>${x.n}<div style="font-size:13px;color:var(--mut)">${x.nota}</div></td><td class="n">${x.q}</td><td>${t}</td></tr>`;
  let t=`<thead><tr><th>Dónde</th><th class="n">Cant.</th><th>Tornillo</th></tr></thead><tbody>`;
- t+=`<tr><th colspan="3" style="background:var(--bg2)">Chapones: 5 × 40, cada 0,60</th></tr>`+TO.c5.map(x=>fila(x,'5 × 40')).join('')+`<tr class="tot"><td>Total 5 × 40</td><td class="n">${TO.t5}</td><td>+10 %: ${Math.ceil(TO.t5*1.1/100)*100}</td></tr>`;
+ t+=`<tr><th colspan="3" style="background:var(--bg2)">Chapones: 5 × 40 (piso cada 0,30; muro y techo cada 0,60)</th></tr>`+TO.c5.map(x=>fila(x,'5 × 40')).join('')+`<tr class="tot"><td>Total 5 × 40</td><td class="n">${TO.t5}</td><td>+10 %: ${Math.ceil(TO.t5*1.1/100)*100}</td></tr>`;
  t+=`<tr><th colspan="3" style="background:var(--bg2)">Estructura: Torx 6 × 200</th></tr>`+TO.c6.map(x=>fila(x,'Torx 6 × 200')).join('')+`<tr class="tot"><td>Total Torx 6 × 200</td><td class="n">${TO.t6}</td><td>+10 %: ${Math.ceil(TO.t6*1.1/50)*50}</td></tr>`;
  t+=`<tr><th colspan="3" style="background:var(--bg2)">Aparte</th></tr>`+TO.c57.map(x=>fila(x,'5 × 70')).join('');
  $('#tTorn').innerHTML=t+'</tbody>';
@@ -253,7 +255,7 @@ function dibFij(){
    for(const v of PI_.vig)o+=`<line x1="${X(-v.L/2)}" y1="${Y(v.y)}" x2="${X(v.L/2)}" y2="${Y(v.y)}" stroke="#7a5230" stroke-width="5" opacity=".7"/>`;
    for(const t of PI_.tir)for(const v of PI_.vig)if(Math.abs(v.y)<=t.L/2+0.01&&Math.abs(t.x)<=v.L/2+0.01){const a=X(t.x),b=Y(v.y);o+=`<path d="M${a-4},${b-4}l8,8M${a+4},${b-4}l-8,8" stroke="var(--wood)" stroke-width="2.5"/>`}
    for(const t of PI_.tir)for(const yy of[t.L/2,-t.L/2])o+=`<circle cx="${X(t.x)}" cy="${Y(yy)}" r="3.5" fill="none" stroke="var(--wood)" stroke-width="2"/>`;
-   if(ej){const[x0,y0,x1,y1]=ej.r;for(const t of PI_.tir){if(t.x<x0-0.03||t.x>x1+0.03)continue;for(let y=y0+0.05;y<y1;y+=0.60)o+=`<circle cx="${X(t.x)}" cy="${Y(y)}" r="2.6" fill="var(--cota)"/>`;o+=`<circle cx="${X(t.x)}" cy="${Y(y1-0.05)}" r="2.6" fill="var(--cota)"/>`}}
+   if(ej){const[x0,y0,x1,y1]=ej.r;for(const t of PI_.tir){if(t.x<x0-0.03||t.x>x1+0.03)continue;for(let y=y0+0.05;y<y1;y+=0.30)o+=`<circle cx="${X(t.x)}" cy="${Y(y)}" r="2.6" fill="var(--cota)"/>`;o+=`<circle cx="${X(t.x)}" cy="${Y(y1-0.05)}" r="2.6" fill="var(--cota)"/>`}}
    s2.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Fijaciones de la estructura del piso">${o}</svg>`}};
  for(const el of[s,s2]){el.__draw=draw;if(!el.__ro){el.__ro=new ResizeObserver(()=>draw());el.__ro.observe(el)}}draw();window.__dibFij=draw;
 }
