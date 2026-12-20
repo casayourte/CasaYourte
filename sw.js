@@ -230,7 +230,10 @@
 //   del SHELL, octogono.js?v=11: tornillería en 5 × 40 / Torx 6 × 120 / Torx 6 × 200, «Piezas con cotas», el toono de sección rectangular).
 // v131 (15-dic-2026) — calculo-58 + proyecto-export-2 (Mauro): el .zip lleva todos los precios de los proveedores (tabla aparte, también en csv) y la respuesta
 //   del otro chat puede cargar un presupuesto nuevo de un material (`cotizacion.cargar`, con proveedor nuevo si hace falta) y dejar «pendientes» a mano.
-const VERSION = 'cy-shell-v134';
+// v135 (20-dic-2026) — calculo.html (calculo-62: PIEZAS_OCT con «pue» y «rep_an»). Fuera del SHELL, octogono.js?v=12
+//   (los renders al día: anillo de eucalipto + repisa, muro OSB/PET/Tyvek + revestimiento, puertas hacia adentro, vidrios opcionales)
+//   y cliente.html (cliente-4: «Nuestra parte» vuelve a mostrar esas secciones).
+const VERSION = 'cy-shell-v135';
 
 // v69 · 29-oct-2026 · `nucleo.js` (nucleo-32, general:C7): CY.explicar usa la tabla
 //   común de `errores.js` del panel (datos) y le suma sus dos causas propias.
