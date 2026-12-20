@@ -240,7 +240,8 @@
 //   vive en el repo privado y la base (codigo/, codigo-2). octogono.js también salió (estaba fuera del SHELL).
 // v138 (20-dic-2026) — carpeta.js (carpeta-3: el resumen de una página, resumenHtml) y calculo.html (calculo-63); fuera del SHELL, cliente.html (cliente-5).
 // v139 (20-dic-2026) — carpeta.js (carpeta-4: la carátula por partes reemplaza al resumen renglón por renglón) y calculo.html (calculo-64); cliente.html (cliente-6).
-const VERSION = 'cy-shell-v139';
+// v140 (20-dic-2026) — carpeta.js (carpeta-5: carátula de una A4, detalleParteHtml, listas pegadas a un párrafo); cliente.html (cliente-7, fuera del SHELL).
+const VERSION = 'cy-shell-v140';
 
 // v69 · 29-oct-2026 · `nucleo.js` (nucleo-32, general:C7): CY.explicar usa la tabla
 //   común de `errores.js` del panel (datos) y le suma sus dos causas propias.
