@@ -189,7 +189,7 @@
 //   constructor. Hay que publicar REGLAS.txt (entregas suma tipo, partes, desglose y obra).
 // v113 (28-nov-2026) — geo-18 + 3d-23 + calculo-44 + pieza3d-3 + presupuestos-js-10 (+ propuesta-10) (Mauro): el anillo periférico
 //   EN CINTAS abulonadas al trei (de arranque, simple y doble; reemplaza al cable), con su despiece de taller vuelta por vuelta.
-// v114 (28-nov-2026) — calculo-45 + presupuestos-11 + presupuestos-js-11 (Mauro): las VARIANTES de un proyecto (Anita: doble techo y
+// v114 (28-nov-2026) — calculo-45 + presupuestos-11 + presupuestos-js-11 (Mauro): las VARIANTES de un proyecto (un proyecto: doble techo y
 //   simple), cada una con sus medidas, sus links y su propia lista de materiales, armada a partir de la principal.
 // v115 (28-nov-2026) — calculo-46 (Mauro): en el teléfono la fila de casos de Medidas ensanchaba la página y la barra de guardar
 //   (y el menú de abajo) se salían de la pantalla; las filas de botones bajan de renglón.
@@ -209,7 +209,7 @@
 //   cada tamaño distinto, su lámina con el largo y la sección acotados (a escala), para descargar en blanco y negro, una o todas juntas.
 // v125 (13-dic-2026) — presupuestos-14 + presupuestos-js-13 (Mauro: «la interfaz para modificar y cargar estas informaciones…
 //   manualmente»): materiales, obra (con sus enlaces) y pedidos se cargan y corrigen a mano; el aporte de CasaYourte va aparte.
-// v126 (13-dic-2026) — calculo-53 + carpeta.js (carpeta-1) + init-4 (Mauro: «igual que el presupuesto de Anita» y «la carpeta
+// v126 (13-dic-2026) — calculo-53 + carpeta.js (carpeta-1) + init-4 (Mauro: «igual que el presupuesto de [otra clienta]» y «la carpeta
 //   del cliente… protegida bajo clave»): la yurta octogonal en Cálculos y la pestaña «Carpeta» (acuerdos, documentos, pagos y
 //   el documento del acuerdo). Entra carpeta.js al SHELL; octogono*.html, octogono.js y cliente.html quedan afuera (como propuesta).
 // v127 (14-dic-2026) — calculo-54 + presupuestos-15 + presupuestos-js-14 (Mauro, por la lona de Ogaraití: «tiene que estar
@@ -242,7 +242,8 @@
 // v139 (20-dic-2026) — carpeta.js (carpeta-4: la carátula por partes reemplaza al resumen renglón por renglón) y calculo.html (calculo-64); cliente.html (cliente-6).
 // v140 (20-dic-2026) — carpeta.js (carpeta-5: carátula de una A4, detalleParteHtml, listas pegadas a un párrafo); cliente.html (cliente-7, fuera del SHELL).
 // v141 (20-dic-2026) — firebase-init.js (init-5: entrarConGoogle); fuera del SHELL, cliente.html (cliente-9: «Entrar con Google»).
-const VERSION = 'cy-shell-v141';
+// v142 (20-dic-2026) — sólo comentarios: fuera los nombres de clientes (privacidad).
+const VERSION = 'cy-shell-v142';
 
 // v69 · 29-oct-2026 · `nucleo.js` (nucleo-32, general:C7): CY.explicar usa la tabla
 //   común de `errores.js` del panel (datos) y le suma sus dos causas propias.
