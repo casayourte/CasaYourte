@@ -1,6 +1,8 @@
 // ═══════════════════════════════════════════════════════════════
 //  CASAYOURTE — firebase-init.js
-//  Sello: init-4 (13-dic-2026: exporta `sendEmailVerification`, para que el
+//  Sello: init-5 (20-dic-2026: exporta `entrarConGoogle`, para que el cliente entre a su
+//  carpeta con su cuenta de Google sin esperar el mail de confirmación, que suele caer en spam).
+//  init-4 (13-dic-2026: exporta `sendEmailVerification`, para que el
 //  cliente confirme su mail en cliente.html). init-3 (27-oct-2026: exporta `Bytes`, para las capturas y los
 //  audios privados de una consulta — consultas-2)
 //  Punto ÚNICO de contacto con el SDK de Firebase.
@@ -65,6 +67,19 @@ export let onAuthStateChanged, signInWithEmailAndPassword,
            createUserWithEmailAndPassword, signOut, sendPasswordResetEmail,
            sendEmailVerification;
 
+/* Entrar con la cuenta de Google en una ventanita (popup). No se usa el
+   «redirect»: con el sitio en casayourte.com y el authDomain en
+   firebaseapp.com, los navegadores que bloquean el almacenamiento de
+   terceros (Safari, Chrome) lo rompen. La cuenta que vuelve de Google ya
+   viene con el mail confirmado (`emailVerified`). */
+let _GoogleAuthProvider, _signInWithPopup;
+export async function entrarConGoogle() {
+  await cargarFirebase();
+  const prov = new _GoogleAuthProvider();
+  prov.setCustomParameters({ prompt: 'select_account' });
+  return _signInWithPopup(auth, prov);
+}
+
 /* `false` mientras no anduvo. Lo mira `diagnostico.html`. */
 export let cargado = false;
 
@@ -110,6 +125,7 @@ export function cargarFirebase() {
     ({ onAuthStateChanged, signInWithEmailAndPassword,
        createUserWithEmailAndPassword, signOut,
        sendPasswordResetEmail, sendEmailVerification } = modAuth);
+    ({ GoogleAuthProvider: _GoogleAuthProvider, signInWithPopup: _signInWithPopup } = modAuth);
     ({ doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc,
        collection, serverTimestamp, writeBatch, Bytes } = modFs);
 
