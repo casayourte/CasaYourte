@@ -239,7 +239,8 @@
 // v137 (20-dic-2026) — salen del SHELL (y del repo) calculo-geo.js, calculo-3d.js y pieza3d.js: el código del cálculo
 //   vive en el repo privado y la base (codigo/, codigo-2). octogono.js también salió (estaba fuera del SHELL).
 // v138 (20-dic-2026) — carpeta.js (carpeta-3: el resumen de una página, resumenHtml) y calculo.html (calculo-63); fuera del SHELL, cliente.html (cliente-5).
-const VERSION = 'cy-shell-v138';
+// v139 (20-dic-2026) — carpeta.js (carpeta-4: la carátula por partes reemplaza al resumen renglón por renglón) y calculo.html (calculo-64); cliente.html (cliente-6).
+const VERSION = 'cy-shell-v139';
 
 // v69 · 29-oct-2026 · `nucleo.js` (nucleo-32, general:C7): CY.explicar usa la tabla
 //   común de `errores.js` del panel (datos) y le suma sus dos causas propias.
