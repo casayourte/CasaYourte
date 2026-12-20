@@ -221,6 +221,8 @@
 // v130 (15-dic-2026) — calculo-57 + proyecto-export-1 (Mauro, por la octoyurta): «Exportar proyecto» (un .zip con el cálculo, las obras, los
 //   pedidos, los proveedores, los diseños y una guía para otro chat) y «Cargar la respuesta de otro chat» (una intervención que se revisa,
 //   se marca y se aplica con la sesión de quien la aplica). Entra proyecto-export.js al SHELL.
+// v134 (20-dic-2026) — calculo-61 + cliente-3: «Ver como el cliente» en la pestaña Carpeta; quien tiene 'calculo' abre la carpeta
+//   del cliente con su usuario del panel (Mauro: «déjame el acceso para que yo también pueda verlo con mi usuario»).
 // v133 (19-dic-2026) — calculo-60 + carpeta-2 + cliente-2 + octogono-12 (Mauro: «la visión del cliente simple, clara, con un
 //   botón para descargar un PDF… una parte en la que vamos ingresando los materiales que pagamos… las modificaciones marcadas»):
 //   presupuesto por partes, lo invertido y las modificaciones en la carpeta; la hoja del octógono filtrada por #ver/#pz.
@@ -228,7 +230,7 @@
 //   del SHELL, octogono.js?v=11: tornillería en 5 × 40 / Torx 6 × 120 / Torx 6 × 200, «Piezas con cotas», el toono de sección rectangular).
 // v131 (15-dic-2026) — calculo-58 + proyecto-export-2 (Mauro): el .zip lleva todos los precios de los proveedores (tabla aparte, también en csv) y la respuesta
 //   del otro chat puede cargar un presupuesto nuevo de un material (`cotizacion.cargar`, con proveedor nuevo si hace falta) y dejar «pendientes» a mano.
-const VERSION = 'cy-shell-v133';
+const VERSION = 'cy-shell-v134';
 
 // v69 · 29-oct-2026 · `nucleo.js` (nucleo-32, general:C7): CY.explicar usa la tabla
 //   común de `errores.js` del panel (datos) y le suma sus dos causas propias.
