@@ -2,6 +2,17 @@
 // CasaYourte — Reglas de Firestore
 // Se pegan COMPLETAS en la consola. Nunca por fragmentos.
 //
+// 20-dic-2026 · v16. ENTRA `codigo/{nombre}` y sus copias (Mauro: «sacar toda la información técnica y de presupuesto
+//   del repositorio… El repositorio es solo la maqueta»; 20-dic: «Pasa los cálculos al repositorio privado y coordina
+//   todo eso»). El código del cálculo (calculo-geo, calculo-3d, pieza3d, octogono) deja el repo público: su fuente vive
+//   en el repo PRIVADO y una herramienta lo sube acá; las páginas lo traen con `codigo.js`.
+//     - `codigo/{nombre}`: lo lee el EQUIPO (activo(), de a uno); lo escriben 'calculo' y el agente; no se borra.
+//     - `carpetas/{id}/codigo/{nombre}`: la copia para el CLIENTE de esa carpeta (las mismas condiciones que la
+//       carpeta: mail CONFIRMADO y anotado en `mails`, leídos de la carpeta).
+//     - `entregas/{token}/codigo/{nombre}`: la copia para quien tiene el LINK vigente (sin cuenta, de a uno,
+//       mientras la entrega esté activa y sin vencer, leídos de la entrega).
+//   Forma fija: {texto, sello, bytes, actualizadoISO}, texto de hasta 900 000 caracteres. Nadie lista (sólo get).
+//
 // 13-dic-2026 · v15. Dos cosas, las dos de Mauro el 13-dic-2026:
 //   1) el AGENTE CREA un proyecto en `calculos/` («Lo creas vos quiere decir vos claude»: el proyecto de la
 //      yurta octogonal). Sólo CREA, con forma fija, `creadoPor: 'Claude'` y `autorizado` (lo que dijo Mauro);
@@ -140,7 +151,7 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     // ── SONDA (datos: reglas-sonda.js): dice desde afuera qué versión está publicada y si el agente entra. No hay documentos ni datos.
-    match /_reglas/{v} { allow get: if v == "v15-7a539f9f" || (v == "agente" && request.auth != null && request.auth.uid == "UID-DEL-AGENTE"); }
+    match /_reglas/{v} { allow get: if v == "v16-082b5080" || (v == "agente" && request.auth != null && request.auth.uid == "UID-DEL-AGENTE"); }
 
 
     // ---------- quién es quién ----------
@@ -286,6 +297,40 @@ service cloud.firestore {
         && request.auth.token.email_verified == true
         && resource.data.mails is list
         && request.auth.token.email.lower() in resource.data.mails;
+    }
+
+    // ---------- el código del cálculo (20-dic-2026, v16) ----------
+    // Ver la nota de arriba. Forma fija; get de a uno, nunca list; nadie borra.
+    function codigoOk() {
+      return request.resource.data.keys().hasOnly(['texto', 'sello', 'bytes', 'actualizadoISO'])
+        && request.resource.data.texto is string && request.resource.data.texto.size() > 0
+        && request.resource.data.texto.size() <= 900000
+        && request.resource.data.sello is string && request.resource.data.sello.size() <= 200
+        && request.resource.data.bytes is int
+        && request.resource.data.actualizadoISO is string && request.resource.data.actualizadoISO.size() <= 40;
+    }
+    function carpetaDeCliente(id) {
+      let c = get(/databases/$(database)/documents/carpetas/$(id)).data;
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && c.mails is list
+        && request.auth.token.email.lower() in c.mails;
+    }
+    function entregaVigente(token) {
+      let e = get(/databases/$(database)/documents/entregas/$(token)).data;
+      return token.size() >= 20 && e.activo == true && request.time < e.vence;
+    }
+    match /codigo/{nombre} {
+      allow get: if activo();
+      allow create, update: if (con('calculo') || esAgente()) && codigoOk();
+    }
+    match /carpetas/{id}/codigo/{nombre} {
+      allow get: if con('calculo') || carpetaDeCliente(id);
+      allow create, update: if (con('calculo') || esAgente()) && codigoOk();
+    }
+    match /entregas/{token}/codigo/{nombre} {
+      allow get: if con('calculo') || con('presupuestos') || entregaVigente(token);
+      allow create, update: if (con('calculo') || con('presupuestos') || esAgente()) && codigoOk();
     }
 
     // ---------- el link para el cliente (17-nov-2026) ----------

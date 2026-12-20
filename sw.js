@@ -233,7 +233,10 @@
 // v135 (20-dic-2026) — calculo.html (calculo-62: PIEZAS_OCT con «pue» y «rep_an»). Fuera del SHELL, octogono.js?v=12
 //   (los renders al día: anillo de eucalipto + repisa, muro OSB/PET/Tyvek + revestimiento, puertas hacia adentro, vidrios opcionales)
 //   y cliente.html (cliente-4: «Nuestra parte» vuelve a mostrar esas secciones).
-const VERSION = 'cy-shell-v135';
+// v136 (20-dic-2026) — entra codigo.js (codigo-1): Cálculos y Presupuestos traen el código del cálculo de la base
+//   (codigo/, REGLAS v16), con el archivo del sitio de respaldo mientras dura la mudanza al repo privado.
+//   calculo.html → calculo-62 (mismo sello, ahora con COD), presupuestos.html → presupuestos-16.
+const VERSION = 'cy-shell-v136';
 
 // v69 · 29-oct-2026 · `nucleo.js` (nucleo-32, general:C7): CY.explicar usa la tabla
 //   común de `errores.js` del panel (datos) y le suma sus dos causas propias.
@@ -371,6 +374,7 @@ const SHELL = [
   './presupuestos.html',
   './presupuestos.js',
   './carpeta.js',
+  './codigo.js',
   './proyecto-export.js',
   './diagnostico.html',
   './assets/lamina-muro.jpg',
