@@ -1,5 +1,5 @@
 // codigo.js — el código del cálculo se trae de la BASE, no de este repo (que es público).
-// SELLO: codigo-1 (20-dic-2026). Pedido: «sacar toda la información técnica y de presupuesto del
+// SELLO: codigo-2 (20-dic-2026: paso 2 de la mudanza: los archivos salieron del repo; sin respaldo). codigo-1 (20-dic-2026). Pedido: «sacar toda la información técnica y de presupuesto del
 // repositorio… El repositorio es solo la maqueta para esos datos»; 20-dic: «Pasa los cálculos al
 // repositorio privado y coordina todo eso».
 //
@@ -20,7 +20,8 @@
 // publica `window.CY_traerCodigo(nombre) → Promise<texto>`; el iframe (mismo origen) la usa.
 
 export const NOMBRES = ["calculo-geo", "calculo-3d", "pieza3d", "octogono"];
-const RESPALDO = { "calculo-geo": "./calculo-geo.js", "calculo-3d": "./calculo-3d.js", "pieza3d": "./pieza3d.js", "octogono": "./octogono.js" };
+// codigo-2: los cuatro archivos salieron del repo; el respaldo queda vacío (conRespaldo sólo devuelve el error).
+const RESPALDO = {};
 const DEPENDE = ["calculo-geo", "calculo-3d"];   // lo que los otros importan con "./<nombre>.js"
 
 const sinTexto = (n) => { const e = new Error("sin código: " + n); e.sinCodigo = true; return e; };

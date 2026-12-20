@@ -236,7 +236,9 @@
 // v136 (20-dic-2026) — entra codigo.js (codigo-1): Cálculos y Presupuestos traen el código del cálculo de la base
 //   (codigo/, REGLAS v16), con el archivo del sitio de respaldo mientras dura la mudanza al repo privado.
 //   calculo.html → calculo-62 (mismo sello, ahora con COD), presupuestos.html → presupuestos-16.
-const VERSION = 'cy-shell-v136';
+// v137 (20-dic-2026) — salen del SHELL (y del repo) calculo-geo.js, calculo-3d.js y pieza3d.js: el código del cálculo
+//   vive en el repo privado y la base (codigo/, codigo-2). octogono.js también salió (estaba fuera del SHELL).
+const VERSION = 'cy-shell-v137';
 
 // v69 · 29-oct-2026 · `nucleo.js` (nucleo-32, general:C7): CY.explicar usa la tabla
 //   común de `errores.js` del panel (datos) y le suma sus dos causas propias.
@@ -365,9 +367,6 @@ const SHELL = [
   './traducir.html',
   './usuarios.html',
   './calculo.html',
-  './calculo-geo.js',
-  './calculo-3d.js',
-  './pieza3d.js',
   './capas.js',
   './consultas.html',
   './consultas-ia.js',
