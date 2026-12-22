@@ -12,7 +12,7 @@
 
 export const CY = {};
 
-CY.VERSION = 'nucleo-34';
+CY.VERSION = 'nucleo-35';
 
 // ═════════════════════════════════════════════════════════════
 //  BOTÓN ATRÁS DE ANDROID
@@ -575,6 +575,9 @@ CY.NAV = [
   { id:'presupuestos', label:'Presupuestos y proveedores', icono:'request_quote',
     href:'./presupuestos.html', grupo:'clientes', permiso:'presupuestos',
     detalle:'A quién se le pidió precio de cada material, qué contestó y en qué quedó.' },
+  { id:'obra', label:'Presentación de proyectos', icono:'view_in_ar',
+    href:'./obra.html', grupo:'clientes', permiso:'calculo',
+    detalle:'El plano, el 3D por partes, el sol y el viento, y las opciones con su precio.' },
 
   { id:'sitio',    label:'Ver el sitio', icono:'public',
     href:'./index.html',       grupo:'ver' },

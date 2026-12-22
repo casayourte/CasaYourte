@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>CasaYourte · Presentación</title>
+<link rel="icon" href="./icono-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#F3EEE4;color:#221D18;font:16px/1.5 "Instrument Sans",system-ui,sans-serif}.espera{padding:2rem;color:#665B4E}</style>
+</head>
+<body>
+<main id="obra"><p class="espera">Abriendo la presentación…</p></main>
+<script type="module">
+// obra.html — obra-pagina-1 (22-dic-2026). Sólo el cascarón: la presentación, sus textos, medidas e importes viven en la base
+// (codigo/obra, codigo/octogono, presupuestos/ y carpetas/) y se traen con la sesión del equipo. Es un borrador interno: el cliente no entra acá.
+import { cargarFirebase, db, auth, doc, getDoc, getDocs, collection, onAuthStateChanged, signOut } from "./firebase-init.js";
+import { CY } from "./nucleo.js";
+import { cargador, desdeSDK } from "./codigo.js";
+CY.PANEL = "obra-pagina-1";
+CY.alSalir = () => { CY.usuario = null; signOut(auth).then(() => location.replace("./admin.html")); };
+if (!await CY.conFirebase(cargarFirebase)) throw new Error("sin SDK");
+await CY.arrancar({ db, auth, doc, getDoc, onAuthStateChanged }, "obra", "calculo");
+const casa = document.getElementById("obra"), COD = cargador(desdeSDK({ db, doc, getDoc }));
+COD.publicar();
+const leer = async (...r) => { try { const s = await getDoc(doc(db, ...r)); return s.exists() ? { id: s.id, ...s.data() } : null; } catch (e) { return null; } };
+try {
+  const c = new URLSearchParams(location.search).get("c");
+  const [M, carpeta, oferta, lista] = await Promise.all([COD.modulo("obra"), c ? leer("carpetas", c) : null, leer("presupuestos", "oferta-octoyurta"),
+    getDocs(collection(db, "carpetas")).then((q) => q.docs.map((d) => ({ id: d.id, ...d.data() })).filter((x) => x.presupuesto).map((x) => ({ id: x.id, titulo: x.titulo || x.cliente }))).catch(() => [])]);
+  if (c && !carpeta) throw new Error("No se encontró la carpeta de ese proyecto.");
+  M.montar(casa, { carpeta, oferta, equipo: true, proyectos: lista });
+} catch (e) {
+  casa.innerHTML = '<p class="espera">' + CY.esc(e && e.sinCodigo ? "No se pudo traer la presentación de la base. Recargá la página; si sigue, avisá." : (e && e.message) || "No se pudo abrir.") + "</p>";
+  throw e;
+}
+</script>
+</body>
+</html>
