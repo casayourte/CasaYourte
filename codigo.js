@@ -1,5 +1,5 @@
 // codigo.js — el código del cálculo se trae de la BASE, no de este repo (que es público).
-// SELLO: codigo-2 (20-dic-2026: paso 2 de la mudanza: los archivos salieron del repo; sin respaldo). codigo-1 (20-dic-2026). Pedido: «sacar toda la información técnica y de presupuesto del
+// SELLO: codigo-3 (22-dic-2026: `pagina()` y las pantallas y módulos de presupuestos en la base). codigo-2 (20-dic-2026: paso 2 de la mudanza: los archivos salieron del repo; sin respaldo). codigo-1 (20-dic-2026). Pedido: «sacar toda la información técnica y de presupuesto del
 // repositorio… El repositorio es solo la maqueta para esos datos»; 20-dic: «Pasa los cálculos al
 // repositorio privado y coordina todo eso».
 //
@@ -19,10 +19,10 @@
 // Para las páginas en un iframe (octogono.html, octogono-cliente.html): la página que las contiene
 // publica `window.CY_traerCodigo(nombre) → Promise<texto>`; el iframe (mismo origen) la usa.
 
-export const NOMBRES = ["calculo-geo", "calculo-3d", "pieza3d", "octogono"];
+export const NOMBRES = ["calculo-geo", "calculo-3d", "pieza3d", "octogono", "calculo-pagina", "presupuestos", "proyecto-export", "presupuestos-pagina"];
 // codigo-2: los cuatro archivos salieron del repo; el respaldo queda vacío (conRespaldo sólo devuelve el error).
 const RESPALDO = {};
-const DEPENDE = ["calculo-geo", "calculo-3d"];   // lo que los otros importan con "./<nombre>.js"
+const DEPENDE = ["calculo-geo", "calculo-3d", "presupuestos", "proyecto-export"];   // lo que los otros importan con "./<nombre>.js"
 
 const sinTexto = (n) => { const e = new Error("sin código: " + n); e.sinCodigo = true; return e; };
 
@@ -82,6 +82,14 @@ export function cargador(traer) {
   return {
     texto,
     modulo: async (n) => import(await url(n)),
+    // codigo-3 (22-dic-2026): una PANTALLA entera que vive en la base (calculo-pagina, presupuestos-pagina): sus `import "./x.js"`
+    // de módulos de la base van a la misma copia que usan los demás; el resto, a direcciones absolutas del sitio.
+    async pagina(n) {
+      let t = await texto(n);
+      for (const d of DEPENDE) if (t.includes(`"./${d}.js"`)) t = t.split(`"./${d}.js"`).join(JSON.stringify(await url(d)));
+      t = t.replace(/(\bfrom\s*|\bimport\s*\(\s*)(["'])(\.\/[^"']+)\2/g, (m, a, q, p) => a + q + new URL(p, location.href).href + q);
+      return import(URL.createObjectURL(new Blob([t + "\n//# sourceURL=" + n + ".js"], { type: "text/javascript" })));
+    },
     // para los iframes: window.CY_traerCodigo = c.publicar()
     publicar() { window.CY_traerCodigo = texto; return texto; },
   };

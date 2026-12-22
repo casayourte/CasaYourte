@@ -17,7 +17,7 @@
 //  La historia de cada versión está en la documentación privada.
 // ═══════════════════════════════════════════════════════════
 // v143 (20-dic-2026) — la historia de las versiones sale de este archivo.
-const VERSION = 'cy-shell-v146';
+const VERSION = 'cy-shell-v147';
 
 
 
@@ -35,10 +35,8 @@ const SHELL = [
   './consultas.html',
   './consultas-ia.js',
   './presupuestos.html',
-  './presupuestos.js',
   './carpeta.js',
   './codigo.js',
-  './proyecto-export.js',
   './diagnostico.html',
   './assets/lamina-muro.jpg',
   './assets/lamina-triangulo.jpg',
