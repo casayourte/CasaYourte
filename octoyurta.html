@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>CasaYourte · Octoyurta</title>
+<link rel="icon" href="./icono-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#F3EEE4;color:#221D18;font:16px/1.5 "Instrument Sans",system-ui,sans-serif}.espera{padding:2rem;color:#665B4E}</style>
+</head>
+<body>
+<div id="casa"><p class="espera">Abriendo la propuesta…</p></div>
+<script type="module">
+// octoyurta.html — octoyurta-pagina-1 (22-dic-2026). Sólo el cascarón: la propuesta, sus textos e importes viven en la base
+// (codigo/fabricacion, codigo/octogono, presupuestos/) y se traen con la sesión del equipo. El cliente no entra acá.
+import { cargarFirebase, db, auth, doc, getDoc, setDoc, onAuthStateChanged, signOut } from "./firebase-init.js";
+import { CY } from "./nucleo.js";
+import { cargador, desdeSDK } from "./codigo.js";
+CY.PANEL = "octoyurta-pagina-1";
+CY.alSalir = () => { CY.usuario = null; signOut(auth).then(() => location.replace("./admin.html")); };
+if (!await CY.conFirebase(cargarFirebase)) throw new Error("sin SDK");
+await CY.arrancar({ db, auth, doc, getDoc, onAuthStateChanged }, "octoyurta", "presupuestos");
+const casa = document.getElementById("casa"), COD = cargador(desdeSDK({ db, doc, getDoc }));
+COD.publicar();
+const D = doc(db, "presupuestos", "fabricacion-octoyurta"), O = doc(db, "presupuestos", "oferta-octoyurta");
+try {
+  const [M, a, b] = await Promise.all([COD.modulo("fabricacion"), getDoc(D), getDoc(O)]);
+  if (!a.exists()) throw new Error("Falta cargar la cuenta de la octoyurta.");
+  const guardar = async (d, r) => {
+    const s = await getDoc(D);
+    if (s.exists() && s.data().actualizadoISO !== d.actualizadoISO) throw new Error("Alguien la cambió mientras tanto. Recargá para ver lo último.");
+    const n = { ...d, actualizadoISO: new Date().toISOString(), actualizadoPor: (CY.usuario && (CY.usuario.nombre || CY.usuario.email)) || "equipo" };
+    await setDoc(D, n);
+    return n;
+  };
+  M.montar(casa, { datos: a.data(), opciones: b.exists() ? b.data().opciones : {}, guardar });
+} catch (e) {
+  casa.innerHTML = '<p class="espera">' + CY.esc(e && e.sinCodigo ? "No se pudo traer la propuesta de la base. Recargá la página; si sigue, avisá." : (e && e.message) || "No se pudo abrir.") + "</p>";
+  throw e;
+}
+</script>
+</body>
+</html>

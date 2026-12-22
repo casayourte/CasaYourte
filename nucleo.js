@@ -12,7 +12,7 @@
 
 export const CY = {};
 
-CY.VERSION = 'nucleo-35';
+CY.VERSION = 'nucleo-36';
 
 // ═════════════════════════════════════════════════════════════
 //  BOTÓN ATRÁS DE ANDROID
@@ -578,6 +578,9 @@ CY.NAV = [
   { id:'obra', label:'Presentación de proyectos', icono:'view_in_ar',
     href:'./obra.html', grupo:'clientes', permiso:'calculo',
     detalle:'El plano, el 3D por partes, el sol y el viento, y las opciones con su precio.' },
+  { id:'octoyurta', label:'Propuesta de la octoyurta', icono:'home_work',
+    href:'./octoyurta.html', grupo:'clientes', permiso:'presupuestos',
+    detalle:'La propuesta de fabricación y, al lado, la cuenta de cada componente.' },
 
   { id:'sitio',    label:'Ver el sitio', icono:'public',
     href:'./index.html',       grupo:'ver' },
