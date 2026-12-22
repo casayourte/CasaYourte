@@ -17,7 +17,7 @@
 //  La historia de cada versión está en la documentación privada.
 // ═══════════════════════════════════════════════════════════
 // v143 (20-dic-2026) — la historia de las versiones sale de este archivo.
-const VERSION = 'cy-shell-v148';
+const VERSION = 'cy-shell-v149';
 
 
 
