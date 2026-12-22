@@ -19,10 +19,10 @@
 // Para las páginas en un iframe (octogono.html, octogono-cliente.html): la página que las contiene
 // publica `window.CY_traerCodigo(nombre) → Promise<texto>`; el iframe (mismo origen) la usa.
 
-export const NOMBRES = ["calculo-geo", "calculo-3d", "pieza3d", "octogono", "calculo-pagina", "presupuestos", "proyecto-export", "presupuestos-pagina"];
+export const NOMBRES = ["calculo-geo", "calculo-3d", "pieza3d", "octogono", "calculo-pagina", "presupuestos", "proyecto-export", "presupuestos-pagina", "carpeta"];
 // codigo-2: los cuatro archivos salieron del repo; el respaldo queda vacío (conRespaldo sólo devuelve el error).
 const RESPALDO = {};
-const DEPENDE = ["calculo-geo", "calculo-3d", "presupuestos", "proyecto-export"];   // lo que los otros importan con "./<nombre>.js"
+const DEPENDE = ["calculo-geo", "calculo-3d", "presupuestos", "proyecto-export", "carpeta"];   // lo que los otros importan con "./<nombre>.js"
 
 const sinTexto = (n) => { const e = new Error("sin código: " + n); e.sinCodigo = true; return e; };
 
