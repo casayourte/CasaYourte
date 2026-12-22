@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="es" data-hoja="cliente">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Yurta octogonal</title>
+<meta name="description" content="Yurta octogonal de CasaYourte: modelo 3D, qué incluye y cómo se arma.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Domine:wght@500;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap" rel="stylesheet">
+<style>
+.embebida header.band>.in>p:first-child,.embebida header.band h1,.embebida header.band .lead,.embebida #incluye{display:none}.embebida header.band{padding-bottom:0}.embebida .fig3d{height:540px!important}@media(max-width:600px){.embebida .fig3d{height:440px!important}}
+:root{color-scheme:light dark;--bg:light-dark(#fbf8f3,#17130f);--bg2:light-dark(#f1ebe1,#221c16);--ink:light-dark(#1f1a16,#efe6da);--mut:light-dark(#6b5d50,#b2a392);--line:light-dark(#d9cfc1,#3a3128);--wood:light-dark(#a4482a,#e0855e);--cota:light-dark(#1d5fa8,#7fb2ee);--euc:light-dark(#4b6b58,#8fb59c);--warn:light-dark(#8a5a00,#f0c060);--warnbg:light-dark(#fff3d6,#3a2d10)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(22px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:0 auto}
+h1,h2{font-family:Domine,Georgia,serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(30px,4.4vw,48px)}
+h2{font-size:clamp(23px,2.6vw,31px);margin-bottom:.4em}
+h3{font-size:17px;margin:1.2em 0 .3em}
+p{margin:.4em 0 .8em;max-width:70ch}
+.lead{color:var(--mut);font-size:17px;max-width:62ch}
+.cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:10px 22px;margin-top:20px}
+.cifra b{display:block;font:700 clamp(24px,2.6vw,32px)/1.1 Domine,serif;color:var(--wood);white-space:nowrap}
+.cifra span{font-size:14px;color:var(--mut)}
+.alt{background:var(--bg2)}
+.visor{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:18px;margin-top:22px}
+.fig3d{position:relative;height:min(68vh,620px);min-height:380px;border-radius:10px;overflow:hidden;background:#cfdde6}
+.fig3d canvas{position:absolute;inset:0;width:100%!important;height:100%!important;touch-action:none}
+.fig3d .estado{position:absolute;inset:auto 12px 12px 12px;font-size:14px;color:#1f1a16;background:#ffffffd9;padding:6px 10px;border-radius:6px;width:max-content;max-width:calc(100% - 24px)}
+.modos{display:flex;gap:6px;flex-wrap:wrap;position:absolute;top:12px;left:12px}
+.modos button{font:600 14px "Nunito Sans",sans-serif;padding:8px 12px;min-height:40px;border-radius:20px;border:1px solid #0003;background:#fffffff0;color:#1f1a16;cursor:pointer}
+.modos button[aria-pressed=true]{background:#1f1a16;color:#fff}
+.ctl{display:flex;flex-direction:column;gap:12px}
+.ctl label{display:grid;grid-template-columns:1fr auto;gap:2px 8px;font-size:14px;align-items:center}
+.ctl label input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--wood)}
+.ctl output{font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ctl .chk{display:flex;gap:8px;align-items:center;grid-template-columns:none}
+.capas3d{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:2px 10px;font-size:15px}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{flex:1;font:600 14px "Nunito Sans",sans-serif;padding:8px 4px;border:0;background:transparent;color:var(--ink);cursor:pointer;min-height:40px}
+.seg button[aria-pressed=true]{background:var(--wood);color:#fff}
+.mail{white-space:pre-wrap;font:14px/1.55 "Nunito Sans",sans-serif;background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:14px;margin:0 0 8px;max-height:420px;overflow:auto}.mailbox{margin:0 0 28px}
+.partes{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:14px 28px}.partes h3{margin:0 0 6px}.partes ul{margin:0;padding-left:18px}.partes li{margin:3px 0}
+.opc{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:10px 28px}
+.barra{display:flex;align-items:center;gap:8px;margin:4px 0}.barra .bn{width:22px;text-align:right;font-size:13px;color:var(--mut)}.bt{display:flex;flex:1;height:26px;border:1px solid var(--ink);border-radius:3px;overflow:hidden}.bt i{font:700 12px/26px "Nunito Sans",sans-serif;font-style:normal;color:#fff;text-align:center;border-right:2px solid var(--bg);overflow:hidden;white-space:nowrap}.bt i.resto{background:repeating-linear-gradient(45deg,var(--bg2) 0 6px,var(--line) 6px 8px);color:var(--mut)}
+.btn{font:700 14px "Nunito Sans",sans-serif;padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:40px}
+.aviso{background:var(--warnbg);border-left:4px solid var(--warn);padding:10px 14px;border-radius:4px;font-size:15px;margin:12px 0}
+.aviso b{color:var(--warn)}
+.dos{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:start}
+.fig{position:relative;min-height:300px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font-family:"Nunito Sans",sans-serif;font-size:14px;paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:800;font-size:14px;color:var(--mut)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.tot td{font-weight:800;border-top:2px solid var(--ink)}
+.sec input{width:3.6em;font:15px "Nunito Sans",sans-serif;padding:3px 4px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink)}
+.precio{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end;margin:10px 0 14px}
+.precio label{display:flex;flex-direction:column;font-size:14px;color:var(--mut)}
+.precio input[type=checkbox]{width:auto}
+.precio input,.precio select{font:16px "Nunito Sans",sans-serif;padding:7px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);width:9em}
+.ref{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.ref figure{margin:0}
+.ref figcaption,.galeria figcaption{font-size:14px;color:var(--mut);margin-top:4px}
+@media(max-width:600px){.ref{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ref img{border-radius:6px;display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--line)}
+figcaption{font-size:14px;color:var(--mut);margin-top:4px}
+.galeria{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.galeria figure{flex:0 0 min(78vw,340px);scroll-snap-align:start;margin:0}
+.galeria img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;display:block;background:var(--line)}
+.galhead{display:flex;justify-content:space-between;align-items:end;gap:10px;margin-top:18px}
+.galhead div{display:flex;gap:6px}
+.preg{counter-reset:q;padding:0;list-style:none}
+.preg li{counter-increment:q;padding:10px 0 10px 40px;border-bottom:1px solid var(--line);position:relative}
+.preg li::before{content:counter(q);position:absolute;left:0;top:9px;width:28px;height:28px;border-radius:50%;background:var(--wood);color:#fff;font-weight:800;display:grid;place-items:center;font-size:14px}
+.leyenda{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mut);margin:6px 0}
+.leyenda i{display:inline-block;width:14px;height:10px;margin-right:5px;vertical-align:-1px;border-radius:2px}
+.capas{display:grid;gap:3px;font-size:14px;margin:10px 0}
+.capas div{padding:6px 10px;border-radius:4px;color:#1f1a16}
+@media(max-width:900px){.visor{grid-template-columns:1fr}.dos{grid-template-columns:1fr}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.ref{grid-template-columns:1fr 1fr}.fig3d{height:62vh}}
+</style>
+<script>if(/(^|[#&])embebida=1/.test(location.hash))document.documentElement.classList.add('embebida')</script>
+</head>
+<body>
+<!-- octogono-17: el cuerpo de la hoja (textos, tablas, figuras) viene con el código, de la base: este archivo es sólo el cascarón -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>/* codigo-1 (20-dic-2026): el código de la hoja no está en el repo público: lo da la página que la contiene
+   (window.CY_traerCodigo: Cálculos, la carpeta del cliente o el link) (codigo-2: el archivo ya no está en el sitio). */
+(async()=>{let t=null;
+ try{if(parent!==window){for(let i=0;i<40&&!parent.CY_traerCodigo;i++)await new Promise(r=>setTimeout(r,100));if(parent.CY_traerCodigo)t=await parent.CY_traerCodigo('octogono')}}catch(e){}
+ if(!t){document.body.insertAdjacentHTML('afterbegin','<p style="padding:16px;font-size:17px">Esta hoja se abre desde Cálculos, desde la carpeta del proyecto o desde su link.</p>');return}
+ const s=document.createElement('script');s.textContent=t+'\n//# sourceURL=octogono.js';document.body.append(s);document.dispatchEvent(new Event('octogono-listo'))})();</script>
+</body>
+</html>

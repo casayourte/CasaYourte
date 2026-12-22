@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tu yurta · CasaYourte</title>
+<!-- propuesta-12 (13-dic-2026): la yurta OCTOGONAL (`datos.forma: "octogono"`, calculo-53): el 3D, las cifras y los
+     planos los dibuja octogono-cliente.html (octogono.html para el constructor) en un iframe del mismo sitio.
+     propuesta-11 (29-nov-2026): los herrajes de la lona lazada (ojales, cordón y soga, geo-20) en los cuatro idiomas.
+     propuesta-10 (28-nov-2026): el anillo periférico en cintas (geo-18) en la lista, en los cuatro idiomas.
+     propuesta-9 (28-nov-2026, Mauro): el link del cliente con las PARTES y el total en materiales y mano de obra (la lista
+     larga, plegada), y el link de SEGUIMIENTO para otro constructor (tipo «constructor»): piezas con medidas, corte y estado
+     de cada material de la obra, sin precios.
+     propuesta-8 (26-nov-2026, Mauro: «que por defecto tenga todas las capas activadas el render»): «Terminada»
+     prende la estructura y TODAS las capas (algodón, freno, aislación, Tyvek y lonas), no sólo las lonas.
+     propuesta-7 (18-nov-2026): el anillo del piso de listones curvados (geo-16): «Anillo del piso: listones curvados…» y la unidad «vueltas», en los cuatro idiomas.
+     propuesta-6 (18-nov-2026): el chasis del vano (geo-14 / 3d-17): cabezales, tapas interiores y exteriores,
+     montantes sueltos y suelos de los vanos, en la lista y en el 3D, en los cuatro idiomas.
+     propuesta-5 (17-nov-2026): las piezas del sobrealto en la lista, en los cuatro idiomas.
+     propuesta-4 (17-nov-2026): debajo, la LISTA DE MATERIALES del modelo, sin precios
+     (`materiales()` de calculo-geo.js), en los cuatro idiomas.
+     propuesta-3 (17-nov-2026): «Tapas de los montantes» en los cuatro idiomas.
+     propuesta-2 (17-nov-2026): el cliente ve el 3D y un RESUMEN de lo que lleva
+     (madera, placas, lona y tela, de `resumen()` de calculo-geo.js), no los
+     cálculos; y cada componente del 3D se prende y apaga, en su idioma (Mauro:
+     «se muestra sólo el render 3D y no todos los cálculos sino un resumen de
+     cuánto se pide de madera, cuánto de lona… y la opción de dejar de
+     visualizar cada uno de los componentes»).
+     propuesta-1 (17-nov-2026). La propuesta para UN cliente, por link:
+     propuesta.html?p=<token>. Mauro, 16-nov-2026: «un presupuesto en un link
+     que yo pueda cargar y enviar para que la persona a la que le estoy
+     enviando el presupuesto pueda ver la descripción detallada online… con un
+     vencimiento, algo parecido a lo que pasa con el link de remate taller».
+
+     Cómo es: el documento `entregas/{token}` lo arma la pestaña «Para el
+     cliente» de calculo.html. El token es la llave: la regla deja leerlo de a
+     uno, sin cuenta, sólo si está activo y no venció (REGLAS.txt), y nunca
+     listar. Esta página NO carga el SDK de Firebase ni pide sesión: lo lee por
+     REST con la clave web pública (la misma de album.html), arma las medidas
+     con calculo-geo.js y el 3D con calculo-3d.js (three.js diferido: si el CDN
+     no contesta, la página sigue y lo dice).
+
+     No lleva costos, márgenes, proveedores ni el contacto del cliente: sólo lo
+     que se escribió para él. No se indexa (noindex) y no está en el SHELL del
+     service worker: siempre se lee fresca. -->
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Instrument+Sans:wght@400..700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#181614; --ink-2:#242019; --ink-3:#2C2722; --line:#35302a;
+  --wool:#EFE8DA; --dim:#A89E8C; --blond:#DCA96B; --burg:#7A2C3C;
+  --disp:"Fraunces",Georgia,serif; --body:"Instrument Sans",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+  --pad:clamp(1rem,5vw,4rem);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--ink);color:var(--wool);font-family:var(--body);line-height:1.55;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:var(--disp);font-weight:500;margin:0;line-height:1.1}
+header{position:sticky;top:0;z-index:10;background:rgba(24,22,20,.92);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);padding:.75rem var(--pad);display:flex;align-items:center;gap:.8rem}
+header .mark{font-family:var(--disp);font-size:.95rem;letter-spacing:.16em;font-weight:600;color:var(--wool);
+  text-decoration:none;text-transform:uppercase;display:flex;align-items:center;gap:.5rem;flex:1}
+header .mark img{width:1.6rem;height:1.6rem}
+header .mark span{color:var(--blond)}
+.lang{display:flex;gap:.2rem}
+.lang button{font-family:var(--mono);font-size:.62rem;letter-spacing:.12em;background:none;color:var(--dim);
+  border:1px solid var(--line);border-radius:3px;padding:.3rem .45rem;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--blond);color:var(--ink);border-color:var(--blond)}
+main{max-width:1100px;margin:0 auto;padding:clamp(1.5rem,5vw,3rem) var(--pad) 4rem}
+.eyebrow{font-family:var(--mono);font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--blond);display:block;margin-bottom:.9rem}
+h1{font-size:clamp(1.9rem,6vw,3.2rem)}
+.para{color:var(--dim);margin:.6rem 0 0}
+.vence{display:inline-block;margin-top:.9rem;font-family:var(--mono);font-size:.7rem;letter-spacing:.08em;
+  color:var(--ink);background:var(--blond);border-radius:3px;padding:.25rem .5rem}
+.v3{margin:1.6rem 0 .4rem}
+.vista3d{width:100%;height:clamp(280px,58vh,620px);border:1px solid var(--line);border-radius:8px;overflow:hidden;
+  touch-action:none;background:#1d1a17}
+.v3-barra{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.5rem;align-items:center}
+.btn{font:inherit;font-size:.84rem;color:var(--wool);background:var(--ink-2);border:1px solid var(--line);
+  border-radius:6px;padding:.45rem .75rem;cursor:pointer}
+.btn[aria-pressed="true"]{border-color:var(--blond);color:var(--blond)}
+.nota{color:var(--dim);font-size:.78rem;flex:1;min-width:10rem}
+.partes{display:grid;grid-template-columns:repeat(auto-fill,minmax(12rem,1fr));gap:.15rem .8rem;margin-top:.5rem;
+  background:var(--ink-2);border:1px solid var(--line);border-radius:8px;padding:.7rem .8rem}
+.partes label{display:flex;gap:.45rem;align-items:center;font-size:.86rem;color:var(--wool);cursor:pointer;padding:.15rem 0}
+.partes b{grid-column:1/-1;font-family:var(--mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--blond);margin-top:.35rem}
+.partes input{accent-color:var(--blond);width:1rem;height:1rem}
+.sub{color:var(--dim);font-size:.8rem}
+.mat{display:grid;gap:.4rem 1.6rem}
+@media(min-width:820px){.mat{grid-template-columns:1fr 1fr}}
+.mat h3{font-size:1rem;color:var(--blond);margin:.8rem 0 .2rem}
+.grid{display:grid;gap:1.2rem;margin-top:2rem}
+@media(min-width:820px){.grid{grid-template-columns:1fr 1.3fr}}
+.caja{background:var(--ink-2);border:1px solid var(--line);border-radius:8px;padding:1.1rem 1.2rem}
+.caja h2{font-size:1.25rem;margin-bottom:.7rem}
+.fil{display:flex;gap:.8rem;justify-content:space-between;padding:.42rem 0;border-bottom:1px solid var(--line)}
+.fil:last-child{border-bottom:0}
+.fil .n{color:var(--dim);font-size:.9rem}
+.fil .v{font-family:var(--mono);font-size:.88rem;text-align:right}
+.desc p{margin:0 0 .8rem;max-width:68ch}
+ul{margin:.2rem 0 0;padding-left:1.1rem}
+li{margin:.25rem 0}
+.precio{font-family:var(--disp);font-size:clamp(1.6rem,5vw,2.3rem);color:var(--blond)}
+.pie{color:var(--dim);font-size:.82rem;margin-top:2rem;border-top:1px solid var(--line);padding-top:1rem}
+.pie a{color:var(--blond)}
+.vacio{text-align:center;padding:4rem 1rem;color:var(--dim)}
+.vacio h1{color:var(--wool);margin-bottom:.8rem;font-size:clamp(1.5rem,5vw,2.2rem)}
+.hide{display:none!important}
+/* propuesta-9 */
+.parte-t{font-family:var(--body);font-size:.92rem;font-weight:600;color:var(--blond);margin:.9rem 0 .2rem}
+.desc .parte-t:first-of-type{margin-top:.2rem}
+details.lista-mat summary{cursor:pointer;font-family:var(--disp);font-size:1.1rem}
+.est{font-size:.72rem;color:var(--dim)} .est.cotizado{color:var(--blond)} .est.falta{color:#d98a6a}
+svg.corte{display:block;width:100%;height:auto;background:var(--ink-3);border:1px solid var(--line);border-radius:8px;margin:.3rem 0 .6rem}
+svg.corte .pz rect,svg.corte .pz polygon{stroke:var(--dim);stroke-width:.75;fill-opacity:.35}
+svg.corte .percha,svg.corte .trei,svg.corte .tirante{fill:var(--dim)}
+svg.corte .anillo,svg.corte .zocalo{fill:var(--blond)}
+svg.corte .osb{fill:#c9a24a}
+svg.corte .cal{fill:none;stroke:var(--dim)!important}
+svg.corte .cinta{fill:#6fa8dc;fill-opacity:.6}
+svg.corte .tornillo{stroke:#e8a33d;stroke-width:3}
+svg.corte .escuadra{fill:none;stroke:var(--wool);stroke-width:3}
+svg.corte .lona{stroke:#6fa8dc;stroke-width:1.25;stroke-dasharray:4 3}
+svg.corte .apoyo{stroke:#e8a33d;stroke-width:1.25}
+svg.corte .apoyo-p{fill:#e8a33d}
+svg.corte text{fill:var(--wool);font-family:var(--mono);font-size:16px}
+svg.corte .barra line{stroke:var(--dim);stroke-width:2}
+</style>
+</head>
+<body>
+<header>
+  <a class="mark" href="./"><img src="assets/logo.png" alt="">Casa<span>Yourte</span></a>
+  <div class="lang" role="group" aria-label="Idioma" id="lang">
+    <button type="button" data-l="es">ES</button><button type="button" data-l="fr">FR</button>
+    <button type="button" data-l="en">EN</button><button type="button" data-l="pt">PT</button>
+  </div>
+</header>
+<main id="main"><div class="vacio" id="cargando">…</div></main>
+
+<script type="module">
+// Sello: propuesta-6 (22-dic-2026): el código de la pantalla ya no está en este archivo público: viene de la base, de la copia
+// que lleva el link (entregas/<token>/codigo/propuesta-pagina). Acá sólo queda lo imprescindible para pedirla.
+const PROYECTO = "casayourte-mauro";
+const CLAVE = "AIzaSyDDD_xvpC4I_ec2OZymyDqVsm1K0ISTr4Q";
+const BASE = "https://firestore.googleapis.com/v1/projects/" + PROYECTO + "/databases/(default)/documents/";
+const MSG = { es: ["Esta propuesta no está disponible", "El link venció, se desactivó o no es correcto. Escribinos y te mandamos uno nuevo."],
+  fr: ["Cette proposition n'est pas disponible", "Le lien a expiré, a été désactivé ou n'est pas correct. Écrivez-nous et nous vous en enverrons un nouveau."],
+  en: ["This proposal is not available", "The link has expired, was turned off or is not correct. Write to us and we will send you a new one."],
+  pt: ["Esta proposta não está disponível", "O link venceu, foi desativado ou não está correto. Escreva para nós e enviaremos um novo."] };
+try {
+  const token = new URLSearchParams(location.search).get("p") || "";
+  if (!/^[A-Za-z0-9_-]{20,}$/.test(token)) throw new Error("sin link");
+  globalThis.__propuesta = { PROYECTO, CLAVE, BASE };
+  const m = await import("./codigo.js");
+  await m.cargador(m.desdeREST(PROYECTO, CLAVE, "entregas/" + token + "/codigo")).pagina("propuesta-pagina");
+} catch (e) {
+  const l = new URLSearchParams(location.search).get("lang"), t = MSG[l] || MSG.es;
+  const h = document.createElement("div"); h.className = "vacio";
+  const a = document.createElement("h1"); a.textContent = t[0]; const b = document.createElement("p"); b.textContent = t[1];
+  h.append(a, b); const mn = document.getElementById("main"); mn.textContent = ""; mn.append(h);
+}
+</script>
+</body>
+</html>

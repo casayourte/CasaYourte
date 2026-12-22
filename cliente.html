@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Tu proyecto · CasaYourte</title>
+<!-- cliente-2 (19-dic-2026): vista simple con cifras, avisos, presupuesto por partes, modificaciones, planos y 3D, lo
+     invertido y «Descargar PDF» por sección (ver el comentario de VISTAS). cliente-1 (13-dic-2026). La CARPETA DEL CLIENTE, con clave. Mauro, 13-dic-2026: «… lo que se le transmitió y se
+     compartió al cliente … una especie de documento que se vaya escribiendo sobre el acuerdo del proyecto y un control
+     de pagos … visibles para el cliente en una sesión que está protegida bajo clave para que quede guardada en la base
+     de datos y no pública en Internet». cliente.html?c=<id del cálculo>. El cliente entra con SU mail y una clave que
+     crea él (Firebase Authentication; nadie maneja la clave de otro) y confirma el mail; la regla de `carpetas/`
+     (REGLAS.txt v15) le deja leer ESA carpeta, de a una, sólo si su mail confirmado está en `mails`. La página sólo
+     lee: no escribe nada en la base. El documento del acuerdo lo arma carpeta.js, el mismo que en Cálculos. -->
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..600&family=Instrument+Sans:wght@400..700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#181614;--ink-2:#242019;--line:#35302a;--wool:#EFE8DA;--dim:#A89E8C;--blond:#DCA96B;--rojo:#e08a7a;
+  --disp:"Fraunces",Georgia,serif;--body:"Instrument Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;--pad:max(16px,5vw)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--ink);color:var(--wool);font-family:var(--body);line-height:1.55;-webkit-text-size-adjust:100%;overflow-x:clip}
+h1,h2,h3{font-family:var(--disp);font-weight:500;margin:0;line-height:1.15}
+a{color:var(--blond)}
+header{border-bottom:1px solid var(--line);padding:.8rem var(--pad);display:flex;align-items:center;gap:.8rem}
+header .mark{font-family:var(--disp);font-size:.95rem;letter-spacing:.16em;font-weight:600;color:var(--wool);text-decoration:none;text-transform:uppercase;flex:1}
+header .mark span{color:var(--blond)}
+main{max-width:52rem;margin:0 auto;padding:clamp(1.4rem,5vw,3rem) var(--pad) 4rem}
+.eyebrow{font-family:var(--mono);font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--blond);display:block;margin-bottom:.7rem}
+h1{font-size:clamp(1.7rem,6vw,2.6rem)}
+h2{font-size:1.35rem;margin:2rem 0 .6rem}
+.gris{color:var(--dim)}
+.caja{background:var(--ink-2);border:1px solid var(--line);border-radius:8px;padding:1rem 1.1rem;margin:.8rem 0}
+form{display:grid;gap:.7rem;max-width:24rem}
+label{display:grid;gap:.25rem;font-size:.9rem;color:var(--dim)}
+input{font:16px var(--body);padding:.6rem .7rem;border-radius:6px;border:1px solid var(--line);background:var(--ink);color:var(--wool);width:100%}
+.btn{font:600 .92rem var(--body);padding:.6rem 1rem;border-radius:6px;border:1px solid var(--line);background:none;color:var(--wool);cursor:pointer;text-decoration:none;display:inline-block}
+.btn.p{background:var(--blond);color:var(--ink);border-color:var(--blond)}
+.btn:disabled{opacity:.5}
+.row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.msg{font-size:.9rem;min-height:1.2em}
+.msg.err{color:var(--rojo)}
+.hide{display:none!important}
+.docs{display:grid;gap:.6rem}
+.docs .d{background:var(--ink-2);border:1px solid var(--line);border-radius:8px;padding:.7rem .9rem}
+.docs .d .f{font-family:var(--mono);font-size:.66rem;color:var(--dim)}
+.docs .d .cuerpo{margin-top:.5rem;border-top:1px solid var(--line);padding-top:.4rem}
+.doc a{word-break:break-all}
+.cab{display:flex;gap:1rem;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.pdf{position:relative}.menu{position:absolute;right:0;top:calc(100% + .3rem);z-index:5;background:var(--ink-2);border:1px solid var(--line);border-radius:8px;padding:.3rem;display:grid;min-width:15rem;box-shadow:0 8px 24px #0008}
+.menu button{font:500 .95rem var(--body);background:none;border:0;color:var(--wool);text-align:left;padding:.7rem .8rem;border-radius:6px;cursor:pointer;min-height:44px}
+.menu button:hover,.menu button:focus-visible{background:var(--line);outline:none}
+.cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.8rem;margin:1.4rem 0}
+.cifra{background:var(--ink-2);border:1px solid var(--line);border-radius:8px;padding:.9rem 1rem}
+.cifra .n{font-family:var(--disp);font-size:1.9rem;line-height:1.1;margin:.2rem 0}.cifra .l{font-size:.85rem;color:var(--dim)}
+.barra{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:.5rem}.barra i{display:block;height:100%;background:var(--blond)}
+.aviso{border-left:4px solid var(--blond);background:var(--ink-2);padding:.7rem .9rem;margin:.6rem 0;border-radius:0 8px 8px 0}
+.aviso.cambio{border-left-color:var(--rojo)}.aviso b{display:block;margin-bottom:.2rem}.aviso p{margin:.2rem 0}
+.bloque{margin-top:2.2rem}.bloque h3.sub{font-family:var(--disp);font-size:1.1rem;margin:1.4rem 0 .4rem}
+#parte-planos iframe{width:100%;border:0;border-radius:8px;background:#fff;min-height:520px;display:block;margin-top:1rem}
+#render iframe{width:100%;border:0;border-radius:8px;display:block;height:clamp(320px,62vh,540px);background:#fff}
+#s-render{margin-top:1rem}.solo-imprimir{display:none}#s-resumen{margin-top:1.4rem}
+.pestanas{display:flex;gap:.4rem;flex-wrap:wrap;margin:1.2rem 0 0;padding-top:1rem;border-top:1px solid var(--line)}.pestanas button{font:500 .9rem var(--body);min-height:44px;padding:.4rem .9rem;border-radius:99px;border:1px solid var(--line);background:none;color:var(--wool);cursor:pointer}.pestanas button[aria-selected=true]{background:var(--blond);color:var(--ink);border-color:var(--blond)}.pestanas .pt{color:var(--rojo);margin-left:.3rem}
+.panel{margin-top:1.2rem}.panel h2{margin-top:.4rem}
+.doc .doc-tabla td,.doc .doc-tabla th{border-color:var(--line)}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--blond)}
+@media(max-width:600px){.doc .doc-tabla{font-size:.8rem}}
+@media print{@page{size:A4;margin:14mm}header,.no-imprimir{display:none!important}body{background:#fff;color:#000}main{padding:0;max-width:none}.cifra,.aviso{background:#fff;color:#000;border-color:#999}
+ body[data-imprimir] .bloque:not(.imprimir-esta){display:none!important}body[data-imprimir] .bloque.imprimir-esta{display:block!important}
+ body[data-imprimir=s-resumen] h1{font-size:20pt}#foto3d[src]{display:block;max-width:100%;max-height:95mm;width:auto;height:auto;margin:0 auto 5mm}body[data-imprimir=s-resumen] .doc{font-size:10.5pt}
+ .doc{color:#000}.gris{color:#555}}
+</style>
+</head>
+<body>
+<header><a class="mark" href="./">Casa<span>Yourte</span></a><button class="btn hide" id="salir" type="button">Salir</button></header>
+<main>
+  <span class="eyebrow">Tu proyecto</span>
+  <div id="cargando" class="gris">Cargando…</div>
+
+  <section id="v-entrar" class="hide">
+    <h1>Tu carpeta del proyecto</h1>
+    <p class="gris">Acá están los acuerdos, lo que te compartimos y los pagos. Entrás con tu mail y tu clave. La primera vez,
+    creá la clave: te llega un mail para confirmar que la dirección es tuya (si no lo ves, mirá en spam o correo no deseado).</p>
+    <form id="f-entrar" class="caja" autocomplete="on">
+      <label>Tu mail<input id="mail" type="email" autocomplete="username" required></label>
+      <label>Tu clave<input id="clave" type="password" autocomplete="current-password" minlength="6" required></label>
+      <div class="row"><button class="btn p" type="submit">Entrar</button>
+        <button class="btn" type="button" id="crear">Es la primera vez: crear mi clave</button></div>
+      <div class="row"><button class="btn" type="button" id="olvide" style="padding:.35rem .6rem;font-size:.82rem">Me olvidé la clave</button></div>
+      <p class="msg" id="msg-entrar" role="status"></p>
+    </form>
+    <!-- Otra forma, por debajo de la de siempre (cliente-10): el mail que ya recibió el cliente explica
+         mail y clave, y esto no debe estorbar si la entrada con Google no está habilitada en la consola. -->
+    <p class="gris" style="font-size:.88rem;margin-top:1rem">Otra forma, si tu mail es de Gmail: sin clave y sin esperar ningún mail.</p>
+    <div class="row"><button class="btn" type="button" id="google">Entrar con Google</button></div>
+  </section>
+
+  <section id="v-confirmar" class="hide">
+    <h1>Confirmá tu mail</h1>
+    <p>Te mandamos un mail a <b id="conf-mail"></b> con un enlace. Tocalo, y después volvé acá y apretá «Ya lo confirmé».
+    Si no llega, mirá en el correo no deseado.</p>
+    <div class="row"><button class="btn p" id="ya" type="button">Ya lo confirmé</button>
+      <button class="btn" id="reenviar" type="button">Mandarlo de nuevo</button></div>
+    <p class="msg" id="msg-conf" role="status"></p>
+  </section>
+
+  <section id="v-sin" class="hide">
+    <h1>No encontramos tu carpeta</h1>
+    <p id="sin-txt"></p>
+  </section>
+
+  <section id="v-carpeta" class="hide"></section>
+</main>
+
+<script type="module">
+import { cargarFirebase, db, auth, doc, getDoc, onAuthStateChanged, signInWithEmailAndPassword,
+         createUserWithEmailAndPassword, signOut, sendPasswordResetEmail, sendEmailVerification, entrarConGoogle } from "./firebase-init.js";
+// cliente-11 (22-dic-2026): las funciones que arman la carpeta (carpeta.js) ya no están en este archivo público: se traen de
+// la base, de la copia de ESTA carpeta (carpetas/<id>/codigo/carpeta), recién con la sesión confirmada. `esc` es local.
+let documentoAcuerdo, textoAHtml, fechaLarga, CSS_DOC, normalizar, avance, presupuestoHtml, resumenHtml, detalleParteHtml, cambiosHtml, gastosHtml,
+    plata, totalesPagos, totalesEnTexto;
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+const PAGINA = "cliente-12";
+const $ = (id) => document.getElementById(id);
+const id = new URLSearchParams(location.search).get("c") || "";
+// cliente-4 / codigo-1 (20-dic-2026): la hoja del octógono (iframe) pide su código acá: la copia de ESTA carpeta
+// (carpetas/<id>/codigo) o, si es del equipo, codigo/; en la mudanza, el archivo del sitio de respaldo.
+let COD_C = null;
+const codC = async () => {
+  if (!COD_C) { const m = await import("./codigo.js"), s = { db, doc, getDoc };
+    COD_C = m.cargador(m.conRespaldo(m.primero(m.desdeSDK(s, "carpetas/" + id + "/codigo"), m.desdeSDK(s, "codigo")))); }
+  return COD_C;
+};
+window.CY_traerCodigo = async (n) => (await codC()).texto(n);
+let CARGADA = null;
+const traerCarpetaJs = () => CARGADA || (CARGADA = (async () => {
+  const cod = await codC(), M = await cod.modulo("carpeta"), CU = await cod.modulo("cuerpo-cliente");
+  ({ documentoAcuerdo, textoAHtml, fechaLarga, CSS_DOC, normalizar, avance, presupuestoHtml, resumenHtml, detalleParteHtml, cambiosHtml, gastosHtml,
+     plata, totalesPagos, totalesEnTexto } = M);
+  const st = document.createElement("style"); st.textContent = CSS_DOC; document.head.append(st);
+  $("v-carpeta").innerHTML = CU.CUERPO; enlazar();
+})());
+// El ojo de las contraseñas y el registro de errores: los del panel, diferidos (si no bajan, la página anda igual).
+import("https://maurogasta-crypto.github.io/datos/ojos.js").catch(() => {});
+import("https://maurogasta-crypto.github.io/datos/errores.js").catch(() => {});
+
+const ver = (v) => ["cargando", "v-entrar", "v-confirmar", "v-sin", "v-carpeta"].forEach((x) => $(x).classList.toggle("hide", x !== v));
+const msg = (el, t, err = false) => { $(el).textContent = t; $(el).classList.toggle("err", err); };
+const EXPLICA = {
+  "auth/invalid-credential": "El mail o la clave no coinciden. Si es la primera vez, creá tu clave.",
+  "auth/wrong-password": "La clave no coincide.", "auth/user-not-found": "No hay una cuenta con ese mail: creá tu clave.",
+  "auth/email-already-in-use": "Ya hay una cuenta con ese mail: entrá con tu clave (o pedí una nueva con «Me olvidé la clave»).",
+  "auth/weak-password": "La clave tiene que tener al menos 6 caracteres.", "auth/invalid-email": "El mail no parece válido.",
+  "auth/popup-blocked": "El navegador bloqueó la ventanita de Google: permitila y tocá de nuevo.",
+  "auth/popup-closed-by-user": "Se cerró la ventanita de Google antes de terminar: tocá de nuevo.",
+  "auth/cancelled-popup-request": "Se cerró la ventanita de Google antes de terminar: tocá de nuevo.",
+  "auth/unauthorized-domain": "La entrada con Google todavía no está habilitada para este sitio: entrá con mail y clave, o avisanos.",
+  "auth/operation-not-allowed": "La entrada con Google todavía no está habilitada: entrá con mail y clave, o avisanos.",
+  "auth/account-exists-with-different-credential": "Ya hay una cuenta con ese mail: entrá con tu clave.",
+  "auth/too-many-requests": "Demasiados intentos: esperá unos minutos.", "auth/network-request-failed": "Sin conexión: probá de nuevo.",
+};
+const explicar = (e) => EXPLICA[e && e.code] || (e && e.message) || String(e);
+
+if (!id) { ver("v-sin"); $("sin-txt").textContent = "El enlace está incompleto: pedinos el link de nuevo."; }
+else {
+  try { await cargarFirebase(); }
+  catch (e) { ver("v-sin"); $("sin-txt").textContent = "No se pudo conectar (" + explicar(e) + "). Probá de nuevo en un rato."; throw e; }
+  onAuthStateChanged(auth, (u) => mostrar(u));
+}
+
+async function mostrar(u) {
+  $("salir").classList.toggle("hide", !u);
+  if (!u) { ver("v-entrar"); return; }
+  ver("cargando");
+  // cliente-4 (20-dic-2026): «Nuestra parte» vuelve a mostrar el cerramiento, el anillo con la repisa y las puertas, ya al día.
+  // cliente-3 (20-dic-2026, Mauro: «déjame el acceso para que yo también pueda verlo con mi usuario»): quien es del
+  // equipo y tiene 'calculo' la lee por permiso, con su usuario del panel, aunque su mail no esté anotado ni confirmado.
+  // Por eso se prueba leer ANTES de pedir la confirmación; al cliente la regla se lo niega hasta que confirma.
+  try {
+    const d = await getDoc(doc(db, "carpetas", id));
+    if (!d.exists()) throw Object.assign(new Error("no"), { code: "permission-denied" });
+    const datos = d.data(), mails = (datos.mails || []).map((x) => String(x).toLowerCase());
+    try { await traerCarpetaJs(); }
+    catch (e2) { CARGADA = null; console.warn("carpeta.js", e2); ver("v-sin"); $("sin-txt").textContent = "No se pudo cargar tu carpeta. Recargá la página; si sigue, avisanos."; return; }
+    $("equipo").classList.toggle("hide", mails.includes(String(u.email || "").toLowerCase()));
+    pintar(datos);
+  } catch (e) {
+    if (!u.emailVerified) { $("conf-mail").textContent = u.email; ver("v-confirmar"); return; }
+    ver("v-sin");
+    $("sin-txt").innerHTML = /permission|insufficient/i.test(String(e.code || e.message))
+      ? `Esta carpeta no está a nombre de <b>${esc(u.email)}</b>. Si te escribimos a otro mail, entrá con ése; si no, avisanos.`
+      : esc("No se pudo leer: " + explicar(e));
+  }
+}
+
+// cliente-2 (19-dic-2026): la vista simple. Arriba las cifras (presupuestado, invertido, pagado), los avisos y las
+// modificaciones abiertas; después el presupuesto, los cambios, los planos (tu parte / nuestra parte / 3D), lo invertido,
+// los pagos y el acuerdo. «Descargar PDF» imprime la sección elegida (o abre los planos listos para imprimir).
+// Los planos son la hoja del octógono filtrada (octogono.html #ver/#pz): sin precios ni proveedores.
+const VISTAS = [
+  { k: "cliente", t: "Tu parte: el piso", ver: "piso,piezas", pz: "vig36,tir43,tir33,pil,osb18,osb9,tornillos" },
+  { k: "taller", t: "Nuestra parte: muros y techo", ver: "modulo,cerramiento,anillo,puertaEco,perchas,domo,piezas", pz: "mod23,anillo,rep_an,pue,cru21,cinta,ap_perchas,ap_toono,aro_d,ap_domo" },
+  { k: "3d", t: "La yurta en 3D", ver: "visor3d", pz: "" },
+];
+let C = null;
+const urlPlanos = (v, extra = "") => "./octogono.html?v=13#embebida=1&cliente=1&ver=" + v.ver + (v.pz ? "&pz=" + v.pz : "")
+  + extra + (C && Object.keys(C.medidas || {}).length ? "&d=" + encodeURIComponent(JSON.stringify(C.medidas)) : "");
+// cliente-7 (20-dic-2026, Mauro: «que no se vea más nada que esto y el render al principio, el render global, pero que
+// luego cada punto pueda estar como desagregado en una pequeña pestaña»): arriba la yurta en 3D y la carátula; abajo una
+// fila de pestañas cerradas: una por parte de la carátula (su detalle y SUS planos) y las de siempre (presupuesto
+// completo, modificaciones, lo invertido, lo acordado, documentos). Tocar la pestaña abierta la cierra.
+let PESTANA = "";
+function abrir(k) {
+  PESTANA = PESTANA === k ? "" : k;
+  document.querySelectorAll("#pestanas button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.k === PESTANA)));
+  document.querySelectorAll(".panel").forEach((x) => x.classList.add("hide"));
+  $("parte-planos").innerHTML = "";
+  if (!PESTANA) return;
+  if (PESTANA.startsWith("p:")) {
+    const b = ((C.presupuesto && C.presupuesto.caratula) || []).find((x) => x.parte === PESTANA.slice(2)); if (!b) return;
+    $("parte-tit").textContent = b.titulo;
+    $("parte-doc").innerHTML = detalleParteHtml(C, b.parte);
+    if (b.planos.ver) { const v = { ver: b.planos.ver, pz: b.planos.pz };
+      $("parte-planos").innerHTML = `<h3 class="sub">Planos</h3><iframe id="ifr" title="Planos: ${esc(b.titulo)}" src="${esc(urlPlanos(v))}" loading="lazy"></iframe>`
+        + `<p class="row" style="margin-top:.6rem"><a class="btn" href="${esc(urlPlanos(v, "&imprimir=1"))}" target="_blank" rel="noopener">Estos planos en PDF</a></p>`; }
+    $("s-parte").classList.remove("hide");
+  } else $(PESTANA).classList.remove("hide");
+  $("pestanas").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+addEventListener("message", (ev) => {
+  if (ev.origin !== location.origin || !ev.data || !(ev.data.octogono > 0)) return;
+  const f = $("ifr"); if (f && ev.source === f.contentWindow) f.style.height = Math.min(30000, ev.data.octogono + 20) + "px";
+});
+
+function pintar(datos) {
+  const c = C = normalizar(datos);
+  document.title = (c.titulo || "Tu proyecto") + " · CasaYourte";
+  $("c-tit").textContent = c.titulo || "Tu proyecto";
+  $("c-sub").textContent = c.cliente ? "Para " + c.cliente : "";
+  const A = avance(c), m = A ? A.moneda : "USD", T = totalesPagos(c.pagos);
+  const pc = A && A.presupuestado > 0 ? Math.min(100, Math.round(A.invertido / A.presupuestado * 100)) : 0;
+  $("cifras").innerHTML = (A ? `<div class="cifra"><div class="l">Presupuesto total</div><div class="n">${esc(plata(Math.round(A.presupuestado), m))}</div><div class="l">más el flete</div></div>`
+    + `<div class="cifra"><div class="l">Invertido hasta hoy</div><div class="n">${esc(plata(Math.round(A.invertido), m))}</div><div class="barra" aria-hidden="true"><i style="width:${pc}%"></i></div><div class="l">${pc} % de lo presupuestado</div></div>` : "")
+    + `<div class="cifra"><div class="l">Pagado</div><div class="n" style="font-size:1.4rem">${esc(totalesEnTexto(T.pagado))}</div><div class="l">Previsto: ${esc(totalesEnTexto(T.previsto))}</div></div>`;
+  const abiertos = c.cambios.filter((x) => x.estado === "propuesto");
+  $("avisos").innerHTML = ((c.presupuesto && c.presupuesto.avisos) || []).map((x) => `<div class="aviso"><b>${esc(x.titulo)}</b>${textoAHtml(x.texto)}</div>`).join("");
+  $("resumen").innerHTML = resumenHtml(c);
+  $("s-resumen").classList.toggle("hide", !$("resumen").innerHTML);
+  { const v = VISTAS.find((x) => x.k === "3d"); if (!$("ifr3d")) $("render").innerHTML = `<iframe id="ifr3d" title="La yurta en 3D" src="${esc(urlPlanos(v))}"></iframe>`; }
+  $("pres").innerHTML = presupuestoHtml(c).replace(/<div class="doc-aviso">[\s\S]*?<\/div>/g, "");
+  $("cambios").innerHTML = cambiosHtml(c);
+  $("inv").innerHTML = gastosHtml(c) + (A && A.sinComparar.length ? `<p class="gris">${A.sinComparar.length} gasto(s) en otra moneda, sin cambio anotado: no entran en el porcentaje.</p>` : "");
+  $("pagos").innerHTML = c.pagos.length ? `<table class="doc-tabla"><thead><tr><th>Fecha</th><th>Concepto</th><th>Estado</th><th class="n">Importe</th></tr></thead><tbody>`
+    + [...c.pagos].sort((a, b) => String(a.fecha).localeCompare(String(b.fecha))).map((p) => `<tr><td>${esc(fechaLarga(p.fecha))}</td><td>${esc(p.concepto)}${p.nota ? `<div class="gris">${esc(p.nota)}</div>` : ""}</td><td>${p.estado === "pagado" ? "Pagado" : "Previsto"}</td><td class="n">${esc(plata(p.importe, p.moneda))}</td></tr>`).join("")
+    + `</tbody></table>` : `<p class="gris">Todavía no hay pagos registrados.</p>`;
+  const url = c.propuesta ? new URL("./propuesta.html?p=" + encodeURIComponent(c.propuesta), location.href).href : "";
+  $("doc").innerHTML = documentoAcuerdo(c, { propuestaUrl: url });
+  const ds = [...(c.documentos || [])].sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
+  $("docs").innerHTML = ds.map((d, i) => `<div class="d"><div class="f">${esc(fechaLarga(d.fecha))}</div><b>${esc(d.titulo)}</b>
+      ${d.nota ? `<div class="gris" style="font-size:.88rem">${esc(d.nota)}</div>` : ""}
+      <div class="row" style="margin-top:.4rem">${d.tipo === "link" && /^https:\/\//.test(d.url || "")
+        ? `<a class="btn" href="${esc(d.url)}" target="_blank" rel="noopener">Abrir</a>`
+        : `<button class="btn" type="button" data-leer="${i}">Leer</button>`}</div>
+      ${d.tipo === "texto" ? `<div class="cuerpo doc hide" id="dt-${i}">${textoAHtml(d.texto)}</div>` : ""}</div>`).join("")
+    || '<p class="gris">Todavía nada.</p>';
+  $("pestanas").innerHTML = [...((c.presupuesto && c.presupuesto.caratula) || []).map((b) => ["p:" + b.parte, b.corto || b.titulo]),
+    ["s-pres", "Presupuesto completo"], ...(c.cambios.length ? [["s-cambios", "Modificaciones", abiertos.length]] : []),
+    ["s-inv", "Lo invertido"], ["s-acuerdo", "Lo acordado"], ["s-docs", "Documentos"]]
+    .map(([k, t, n]) => `<button type="button" role="tab" aria-selected="${k === PESTANA}" data-k="${esc(k)}">${esc(t)}${n ? `<span class="pt" title="propuestas">● ${n}</span>` : ""}</button>`).join("");
+  ver("v-carpeta");
+}
+// cliente-12: lo que depende del cuerpo de la carpeta se enlaza al traerlo (enlazar, una sola vez)
+function enlazar() {
+$("pestanas").addEventListener("click", (ev) => { const b = ev.target.closest("[data-k]"); if (b) abrir(b.dataset.k); });
+$("b-pdf").addEventListener("click", () => { const m = $("m-pdf"), abre = m.classList.contains("hide"); m.classList.toggle("hide", !abre); $("b-pdf").setAttribute("aria-expanded", String(abre)); });
+document.addEventListener("click", (ev) => { if (!ev.target.closest(".pdf")) { $("m-pdf").classList.add("hide"); $("b-pdf").setAttribute("aria-expanded", "false"); } });
+$("m-pdf").addEventListener("click", (ev) => {
+  const b = ev.target.closest("[data-pdf]"); if (!b) return;
+  $("m-pdf").classList.add("hide"); $("b-pdf").setAttribute("aria-expanded", "false");
+  const k = b.dataset.pdf;
+  if (k.startsWith("planos-")) { const v = VISTAS.find((x) => x.k === k.slice(7)); window.open(urlPlanos(v, "&imprimir=1"), "_blank", "noopener"); return; }
+  // cliente-8 (20-dic-2026, Mauro: «agregá la imagen fija de la yurta al PDF»): la carátula sale con una foto de lo que
+  // muestra el 3D (CY_foto3d de la hoja, octogono-13): sólo la yurta, sin fondo, con sombras; si el 3D no cargó, sale sin foto.
+  if (k === "s-resumen") { let u = ""; try { const w = $("ifr3d") && $("ifr3d").contentWindow; u = (w && w.CY_foto3d && w.CY_foto3d(1800, 1200)) || ""; } catch (e) {}
+    if (u) $("foto3d").src = u; else $("foto3d").removeAttribute("src"); }
+  document.querySelectorAll(".bloque").forEach((x) => x.classList.toggle("imprimir-esta", x.id === k));
+  document.body.dataset.imprimir = k;
+  setTimeout(() => { print(); }, 50);
+});
+addEventListener("afterprint", () => { delete document.body.dataset.imprimir; });
+$("docs").addEventListener("click", (ev) => {
+  const b = ev.target.closest("[data-leer]"); if (!b) return;
+  const el = $("dt-" + b.dataset.leer); el.classList.toggle("hide"); b.textContent = el.classList.contains("hide") ? "Leer" : "Cerrar";
+});
+}
+
+$("f-entrar").addEventListener("submit", async (ev) => {
+  ev.preventDefault(); msg("msg-entrar", "Entrando…");
+  try { await signInWithEmailAndPassword(auth, $("mail").value.trim(), $("clave").value); msg("msg-entrar", ""); }
+  catch (e) { msg("msg-entrar", explicar(e), true); }
+});
+$("google").addEventListener("click", async () => {
+  msg("msg-entrar", "Abriendo Google…");
+  try { await entrarConGoogle(); msg("msg-entrar", ""); }
+  catch (e) { msg("msg-entrar", explicar(e), true); }
+});
+$("crear").addEventListener("click", async () => {
+  const m = $("mail").value.trim(), k = $("clave").value;
+  if (!m || k.length < 6) { msg("msg-entrar", "Escribí tu mail y una clave nueva de al menos 6 caracteres; después tocá «crear».", true); return; }
+  msg("msg-entrar", "Creando…");
+  try { const r = await createUserWithEmailAndPassword(auth, m, k); await sendEmailVerification(r.user); msg("msg-entrar", ""); }
+  catch (e) { msg("msg-entrar", explicar(e), true); }
+});
+$("olvide").addEventListener("click", async () => {
+  const m = $("mail").value.trim();
+  if (!m) { msg("msg-entrar", "Escribí tu mail arriba y tocá de nuevo.", true); return; }
+  try { await sendPasswordResetEmail(auth, m); msg("msg-entrar", "Si hay una cuenta con ese mail, te llegó un enlace para poner una clave nueva."); }
+  catch (e) { msg("msg-entrar", explicar(e), true); }
+});
+$("ya").addEventListener("click", async () => {
+  const u = auth.currentUser; if (!u) return;
+  msg("msg-conf", "Mirando…");
+  try { await u.reload(); if (auth.currentUser.emailVerified) { await auth.currentUser.getIdToken(true); msg("msg-conf", ""); mostrar(auth.currentUser); }
+        else msg("msg-conf", "Todavía figura sin confirmar. Tocá el enlace del mail y probá de nuevo.", true); }
+  catch (e) { msg("msg-conf", explicar(e), true); }
+});
+$("reenviar").addEventListener("click", async () => {
+  try { await sendEmailVerification(auth.currentUser); msg("msg-conf", "Listo: te llegó otro mail."); } catch (e) { msg("msg-conf", explicar(e), true); }
+});
+$("salir").addEventListener("click", () => signOut(auth));
+console.debug(PAGINA);
+</script>
+</body>
+</html>

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>CasaYourte · Cálculo</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..700,0..100,0..1&family=Instrument+Sans:wght@400..700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+<link rel="stylesheet" href="./estilos.css">
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#181614">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="icon" href="./icono-192.png">
+<style>
+  .pest{position:sticky;top:0;z-index:28;background:rgba(24,22,20,.97);
+    backdrop-filter:blur(8px);border-bottom:1px solid var(--line);display:flex;
+    overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -1rem 1rem;padding:0 1rem}
+  .pest button{flex:none;background:none;border:0;border-bottom:2px solid transparent;
+    color:var(--dim);font-size:.82rem;padding:.75rem .7rem;white-space:nowrap}
+  ol.capas{padding-left:1.2rem;margin:.6rem 0}
+  ol.capas li{margin:.45rem 0;font-size:.9rem}
+  ol.capas li div{font-size:.85rem;color:var(--dim);margin-top:.15rem}
+  .pest button.on{color:var(--blond);border-bottom-color:var(--blond)}
+
+  .campos{display:grid;grid-template-columns:1fr 1fr;gap:.5rem .65rem}
+  @media(min-width:680px){.campos{grid-template-columns:repeat(3,1fr)}}
+  .campos .gt{grid-column:1/-1;font-family:var(--mono);font-size:.56rem;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--blond);margin:.7rem 0 -.15rem;padding-top:.5rem;
+    border-top:1px solid var(--line)}
+  .campos .gt:first-child{margin-top:0;border-top:0;padding-top:0}
+  .campos label{margin-bottom:.2rem}
+  .campos label .k{font-size:.74rem;line-height:1.3;margin-bottom:.2rem}
+  .campos label .k b{color:var(--blond);font-family:var(--mono);font-size:.72rem}
+  .campos input{padding:.45rem .5rem;font-family:var(--mono);font-size:.84rem}
+  .campos .u{font-size:.64rem;color:var(--dim2);margin-top:.1rem;display:block}
+  /* calculo-23: el tipo de yurta y el remate del toono se eligen con dos botones;
+     las medidas que no usa lo elegido quedan apagadas (se pueden tocar igual). */
+  .campos .elige{grid-column:1/-1}
+  .seg{display:flex;gap:.35rem;flex-wrap:wrap}
+  .seg button{flex:1;min-width:8rem;padding:.5rem .6rem;border:1px solid var(--line);border-radius:var(--r-s);
+    background:var(--ink2);color:var(--dim);font:inherit;font-size:.84rem}
+  .seg button.on{border-color:var(--blond);color:var(--ink);background:var(--blond);font-weight:600}
+  .campos .apagado{opacity:.38}
+  .campos .apagado input, .campos .apagado button{cursor:not-allowed}
+  .ent{display:grid;gap:.55rem;max-width:44rem}
+  /* calculo-53: la yurta octogonal (octogono.html en un iframe) y la carpeta del cliente (carpeta.js) */
+  .oct-campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:.45rem .8rem;margin:.6rem 0}
+  .oct-campos label{display:grid;gap:.15rem}
+  #oct-ifr{width:100%;border:0;min-height:40rem;border-radius:var(--r);background:var(--ink2);display:block}
+  .car-item{background:var(--ink2);border:1px solid var(--line);border-radius:var(--r);padding:.55rem .65rem;margin:.4rem 0}
+  .car-item .cab{display:flex;gap:.5rem;align-items:baseline;flex-wrap:wrap}
+  .car-item .cab b{flex:1;min-width:10rem}
+  .car-item .f{font-family:var(--mono);font-size:.62rem;color:var(--dim)}
+  .car-item .est{font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:.1rem .4rem;border-radius:1rem;border:1px solid var(--line)}
+  .car-item .est.acordado,.car-item .est.pagado{color:var(--ok,#4b6b58);border-color:currentColor}
+  .car-item .txt{font-size:.88rem;margin-top:.25rem;white-space:pre-wrap}
+  .car-tot{font-size:.88rem;margin:.3rem 0 .6rem}
+  .car-form{margin:.5rem 0 1rem;padding:.7rem;border:1px dashed var(--line);border-radius:var(--r)}
+  .doc-caja{background:var(--ink2);border:1px solid var(--line);border-radius:var(--r);padding:.8rem 1rem;margin:.6rem 0}
+  .link-acc{display:flex;flex-wrap:wrap;gap:.35rem}
+  .link-acc .btn{flex:0 0 auto;width:auto;padding:.42rem .7rem;font-size:.82rem;text-decoration:none}
+  .ent .dos{display:grid;grid-template-columns:1fr 1fr;gap:.55rem}
+  .ent-partes{display:grid;gap:.45rem;margin-top:.3rem}
+  .ent-partes .parte{display:grid;gap:.25rem;background:var(--ink2);border:1px solid var(--line);border-radius:var(--r);padding:.5rem .55rem}
+  .ent-partes .parte .q{display:flex;gap:.4rem}
+  .ent-partes .parte input{flex:1;min-width:0;font-weight:600}
+  .ent-partes .parte button{flex:none;padding:.3rem .5rem}
+  .ent-total{font-family:var(--mono);font-size:1.05rem;color:var(--blond);padding:.45rem 0}
+  details.ent-mas{border:1px solid var(--line);border-radius:var(--r);padding:.5rem .6rem;display:grid;gap:.5rem}
+  details.ent-mas summary{cursor:pointer;color:var(--dim);font-size:.86rem}
+  /* calculo-46 (Mauro, 28-nov: «la banda de guardar se superpone a la visualización»): una fila de botones que no
+     bajaba de renglón (los casos de Medidas) hacía la página más ancha que el teléfono, y con ella la barra de
+     guardar y el menú de abajo se iban de la pantalla. En Cálculos toda fila de botones baja de renglón. */
+  #v-proy .row,#v-lista .row{flex-wrap:wrap}
+  .barra-p{max-width:100vw;box-sizing:border-box}
+  #t-materiales .fil{align-items:center}
+  #mat-cuerpo .tabs{display:flex;gap:.35rem;flex-wrap:wrap;margin-bottom:.5rem}
+  #mat-cuerpo .tabs button{font:inherit;font-size:.84rem;border:1px solid var(--line);border-radius:999px;background:var(--ink2);color:var(--dim);padding:.3rem .75rem;cursor:pointer}
+  #mat-cuerpo .tabs button.on{border-color:var(--blond);background:var(--blond);color:var(--ink);font-weight:600}
+  #mat-cuerpo table{width:100%;border-collapse:collapse;font-size:.84rem}
+  #mat-cuerpo td{padding:.35rem .4rem;border-bottom:1px solid var(--line);vertical-align:top}
+  #t-materiales .b3d{padding:.3rem .45rem;flex:none}
+  .vars{display:flex;gap:.35rem;flex-wrap:wrap;align-items:center;margin:.2rem 0 .7rem}
+  .vars button{font:inherit;font-size:.84rem;border:1px solid var(--line);border-radius:999px;background:var(--ink2);color:var(--dim);padding:.3rem .75rem;cursor:pointer}
+  .vars button.on{border-color:var(--blond);background:var(--blond);color:var(--ink);font-weight:600}
+  .vars .mas{border-style:dashed}
+  .vars .k{font-family:var(--mono);font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-right:.2rem}
+  .proy-obra{font-size:.78rem;color:var(--dim);margin-top:.2rem}
+  .proy-obra a{color:var(--blond)}
+  .proy-chips{display:flex;gap:.3rem;flex-wrap:wrap;margin-top:.3rem}
+  .proy-chips span{font-family:var(--mono);font-size:.62rem;border:1px solid var(--line);border-radius:999px;padding:.05rem .45rem;color:var(--dim)}
+  .proy-chips span.on{border-color:var(--blond);color:var(--blond)}
+  .ent-link{background:var(--ink2);border:1px solid var(--line);border-radius:var(--r);padding:.7rem .8rem;
+    font-family:var(--mono);font-size:.74rem;word-break:break-all}
+
+  .fil{display:flex;gap:.55rem;align-items:baseline;padding:.38rem 0;
+    border-bottom:1px solid var(--line)}
+  .fil:last-child{border-bottom:0}
+  .fil .n{flex:1;font-size:.86rem;color:var(--dim);min-width:0}
+  .fil .n em{font-style:normal;font-family:var(--mono);font-size:.68rem;color:var(--dim2);display:block}
+  .fil .v{font-family:var(--mono);font-size:.86rem;font-weight:500;white-space:nowrap}
+  .fil .v.d{color:var(--blond)} .fil .v.q{color:var(--wip)}
+  .fil .l{font-family:var(--disp);font-weight:600;font-size:1.02rem;flex:none;width:1.5rem;
+    text-align:center;color:var(--blond)}
+
+  .lam{background:var(--ink2);border:1px solid var(--line);border-radius:var(--r);
+    padding:.4rem;margin:.7rem 0}
+  .lam img{display:block;width:100%;border-radius:var(--r-s)}
+  .lam .pie{font-size:.78rem;color:var(--dim);padding:.45rem .3rem 0;line-height:1.45}
+  .lam .pie b{color:var(--blond);font-family:var(--mono);font-size:.8rem}
+
+  .barra-p{position:fixed;left:0;right:0;bottom:calc(var(--barra) + var(--safe));z-index:34;
+    background:var(--ink2);border-top:1px solid var(--line);padding:.55rem .8rem;
+    display:flex;gap:.4rem;align-items:center}
+  .barra-p .res{flex:1;font-family:var(--mono);font-size:.56rem;color:var(--blond);
+    line-height:1.35;min-width:0}
+  .barra-p .btn{flex:none;padding:.55rem .7rem}
+  .corte-t{margin:1rem 0 .4rem;font-size:.95rem}
+  .v3{position:sticky;top:2.9rem;z-index:20;background:var(--ink);padding:.3rem 0 .4rem;margin-bottom:.6rem}
+  .vista3d{width:100%;height:clamp(220px,42vh,520px);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;touch-action:none}
+  .vista3d canvas{display:block}
+  .v3-barra{display:flex;gap:.4rem;align-items:center;margin-top:.35rem;flex-wrap:wrap}
+  .v3-barra .btn{padding:.35rem .6rem;font-size:.78rem}
+  .v3-nota{flex:1;min-width:8rem;font-size:.72rem;color:var(--dim)}
+  .v3-partes{display:flex;flex-wrap:wrap;gap:.3rem .9rem;margin-top:.4rem;padding:.5rem .6rem;
+    background:var(--ink2);border:1px solid var(--line);border-radius:var(--r);max-height:30vh;overflow:auto}
+  .v3-partes label{display:flex;gap:.3rem;align-items:center;font-size:.82rem}
+  .v3-todas{display:flex;gap:.3rem;width:100%}
+  .v3-tit{width:100%;font-size:.74rem;text-transform:uppercase;letter-spacing:.04em;opacity:.7;margin-top:.2rem}
+  .v3-todas .btn{padding:.25rem .55rem;font-size:.74rem}
+  .v3-chico .vista3d,.v3-chico .v3-partes,.v3-chico #partes3d-b,.v3-chico #encuadrar3d,.v3-chico .v3-nota{display:none}
+  .v3-chico{position:static}
+  svg.corte{display:block;width:100%;height:auto;background:var(--ink2);border:1px solid var(--line);
+    border-radius:var(--r)}
+  svg.corte .pz rect,svg.corte .pz polygon{stroke:var(--dim2);stroke-width:.75;fill-opacity:.35}
+  svg.corte .percha,svg.corte .trei,svg.corte .tirante{fill:var(--dim)}
+  svg.corte .anillo,svg.corte .zocalo{fill:var(--blond)}
+  svg.corte .osb{fill:var(--wip)}
+  svg.corte .cal{fill:none;stroke:var(--dim)!important}
+  svg.corte .cinta{fill:#6fa8dc;fill-opacity:.6}
+  svg.corte .tornillo{stroke:#e8a33d;stroke-width:3}
+  svg.corte .escuadra{fill:none;stroke:var(--wool);stroke-width:3}
+  svg.corte .lona{stroke:#6fa8dc;stroke-width:1.25;stroke-dasharray:4 3}
+  svg.corte .apoyo{stroke:#e8a33d;stroke-width:1.25}
+  svg.corte .apoyo-p{fill:#e8a33d}
+  svg.corte text{fill:var(--wool);font-family:var(--mono);font-size:16px}
+  svg.corte .barra line{stroke:var(--dim);stroke-width:2}
+  /* calculo-29: el lugar de abajo es el alto REAL de la barra de guardar (en un teléfono el
+     resumen ocupa cuatro renglones y tapaba «Crear el link»); lo mide un ResizeObserver. */
+  /* calculo-49 (Mauro, 28-nov: «la barra inferior sigue superponiéndose al contenido, si escroleo hacia abajo hay una parte
+     que pierdo»): estilos.css pone «body.con-barra{padding-bottom: el menú}», más específico que «body», y pisaba
+     este lugar: sólo quedaba el alto del menú y lo último lo tapaba la barra de guardar. Con el mismo selector, gana éste. */
+  body,body.con-barra{padding-bottom:calc(var(--barra) + var(--barra-p, 4.2rem) + var(--safe) + .8rem)}
+</style>
+</head>
+<body>
+
+<div id="nav"></div>
+
+<script type="module">
+import { cargarFirebase, db, auth, doc, getDoc, onAuthStateChanged, signOut } from "./firebase-init.js";
+import { CY } from "./nucleo.js";
+import { cargador, conRespaldo, desdeSDK } from "./codigo.js";
+CY.PANEL = "calculo-66";
+CY.alSalir = () => { CY.usuario = null; signOut(auth).then(() => location.replace("./admin.html")); };
+
+// ── El SDK se baja acá, y recién después arranca la pantalla ────────────────
+// Desde `firebase-init.js` sello `init-2` el SDK entra diferido: `db`, `auth`
+// y `onAuthStateChanged` valen `undefined` hasta que esto resuelva, así que
+// tiene que ir ANTES de armar el objeto que recibe `CY.arrancar` — si no, le
+// llegarían los tres sin valor. Si gstatic.com no contesta, `CY.conFirebase`
+// pinta el cartel y la página no sigue; antes quedaba en blanco.
+if (!await CY.conFirebase(cargarFirebase)) throw new Error("sin SDK");
+
+const yo = await CY.arrancar({ db, auth, doc, getDoc, onAuthStateChanged }, "calculo", "calculo");
+
+// calculo-62 / codigo-1 (20-dic-2026, Mauro: «Pasa los cálculos al repositorio privado»): la geometría y el 3D
+// ya no se importan del repo público: se traen de la base (codigo/), recién con la sesión del equipo. En la
+// mudanza, si la base todavía no los tiene, se usa el archivo del sitio. Los iframes del octógono los piden con
+// window.CY_traerCodigo.
+const COD = cargador(conRespaldo(desdeSDK({ db, doc, getDoc })));
+COD.publicar();
+let GEO, TRES;
+try { [GEO, TRES] = await Promise.all([COD.modulo("calculo-geo"), COD.modulo("calculo-3d")]); }
+catch (e) {
+  document.body.insertAdjacentHTML("afterbegin", '<div class="empty" style="margin:16px">No se pudo traer el código del cálculo de la base. Recargá la página; si sigue, avisá.</div>');
+  throw e;
+}
+
+// calculo-66 (22-dic-2026): lo que sigue —el cuerpo de la pantalla y todo su código— no está en este archivo público:
+// se trae de la base (`codigo/calculo-pagina`) recién con la sesión del equipo y se ejecuta como módulo.
+try {
+  globalThis.__calculo = { yo, COD, GEO, TRES };
+  await COD.pagina("calculo-pagina");
+} catch (e) {
+  document.body.insertAdjacentHTML("afterbegin", '<div class="empty" style="margin:16px">No se pudo traer la pantalla de Cálculos de la base. Recargá la página; si sigue, avisá.</div>');
+  throw e;
+}
+</script>
+</body>
+</html>
