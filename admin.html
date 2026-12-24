@@ -85,12 +85,12 @@
     <button class="btn" id="olvide" style="margin-top:.5rem">Olvidé mi contraseña</button>
     <div style="height:1.4rem"></div>
     <details>
-      <summary class="mono" style="color:var(--blond);padding:.6rem 0">Fui invitado y no tengo cuenta</summary>
+      <summary class="mono" style="color:var(--blond);padding:.6rem 0">Crear mi cuenta</summary>
       <div style="padding-top:.8rem">
-        <p class="note">Usá el <b>mismo mail</b> con el que te invitaron y elegí una
-        contraseña tuya. Nadie más la va a conocer.</p>
+        <p class="note">Elegí una contraseña tuya: nadie más la va a conocer. Si te
+        invitaron, usá el <b>mismo mail</b> y entrás ahora. Si no, un administrador te da permiso.</p>
         <label><span class="k">Nombre</span><input id="r-nombre" placeholder="Cómo te llamás"></label>
-        <label><span class="k">Mail invitado</span>
+        <label><span class="k">Mail</span>
           <input id="r-mail" type="email" inputmode="email" autocomplete="username"></label>
         <label><span class="k">Contraseña nueva</span>
           <input id="r-pass" type="password" autocomplete="new-password" placeholder="mínimo 6 caracteres"></label>
@@ -282,7 +282,7 @@ import { CY } from "./nucleo.js";
 // Sello de ESTE archivo. El de nucleo.js no sirve para saber si admin.html
 // quedó viejo en la caché: son dos archivos distintos. Al cambiar el panel,
 // se sube este número.
-const PANEL = "admin-20";
+const PANEL = "admin-21";
 
 const CLOUD = CY.CLOUDINARY.cloud;
 const PRESET = CY.CLOUDINARY.preset;
@@ -408,17 +408,22 @@ $("r-crear").addEventListener("click", async () => {
     return toast("Faltan datos, o la contraseña es muy corta", true);
   const b = $("r-crear"); b.disabled = true; b.textContent = "Creando…";
   registrando = true;
-  let cred = null, nueva = false;
+  let cred = null;
   try {
-    try { cred = await createUserWithEmailAndPassword(auth, mail, pass); nueva = true; }
+    try { cred = await createUserWithEmailAndPassword(auth, mail, pass); }
     catch (e) {
       if (e && e.code === "auth/email-already-in-use") cred = await signInWithEmailAndPassword(auth, mail, pass);
       else throw e;
     }
+    if ((await getDoc(doc(db, "usuarios", cred.user.uid))).exists()) { registrando = false; location.reload(); return; }
     const inv = await getDoc(doc(db, "invitaciones", mail));
     if (!inv.exists()) {
-      if (nueva) await cred.user.delete().catch(() => {});
-      throw new Error("No hay ninguna invitación para ese mail");
+      // admin-21 (24-dic-2026, Mauro): sin invitación queda el pedido y lo aprueba el administrador en Usuarios.
+      // La lógica es alta.js de `datos`, la misma en todas las apps.
+      const A = await import("https://maurogasta-crypto.github.io/datos/alta.js");
+      const r = { estado: await A.pedir({ db, doc, getDoc, setDoc, serverTimestamp }, cred.user, nombre), uid: cred.user.uid };
+      registrando = false; await signOut(auth).catch(() => {});
+      return toast(A.decir(r), r.estado !== "pedido");
     }
     // El rol Y los permisos salen de la invitación, no de lo que escriba
     // la persona: las reglas exigen que coincidan.
@@ -460,8 +465,8 @@ onAuthStateChanged(auth, async (u) => {
       let hayInv = false;
       try { hayInv = (await getDoc(doc(db, "invitaciones", (u.email || "").toLowerCase()))).exists(); } catch {}
       toast(hayInv
-        ? "Tenés una invitación: abrí «Fui invitado y no tengo cuenta», poné tu nombre, este mail y tu contraseña, y tocá «Crear mi cuenta»."
-        : "Tu cuenta existe pero todavía no tiene permisos. Avisale a Mauro.", true);
+        ? "Tenés una invitación: abrí «Crear mi cuenta», poné tu nombre, este mail y tu contraseña, y tocá «Crear mi cuenta»."
+        : "Tu cuenta ya existe y falta que un administrador le dé permiso. Si no lo pediste, tocá «Crear mi cuenta» con este mail y contraseña.", true);
       await signOut(auth); return;
     }
     yo = { uid: u.uid, ...d.data() };

@@ -1,6 +1,13 @@
 // =====================================================
 // CasaYourte — Reglas de Firestore
-// Se pegan COMPLETAS en la consola. Nunca por fragmentos.
+// Se pegan COMPLETAS en la consola. Nunca por fragmentos. El UID del agente va como marcador: se copian desde el
+// panel («Copiar para publicar»), que lo completa.
+//
+// 24-dic-2026 · v17. «Crear mi cuenta» (Mauro: «los usuarios que no estén generados hace la solicitud y queda para
+//   ser aprobados»). ENTRA `solicitudes/{uid}`: el pedido de quien creó su cuenta y no tiene ficha. Crear la cuenta
+//   NO da permiso: la ficha la crea el administrador en Usuarios → «Piden entrar». Y `usuarios/` deja al
+//   administrador CREAR una ficha: hasta la v16 sólo se podía por invitación, así que el botón «Crearle la cuenta»
+//   creaba la cuenta y fallaba al guardar los permisos.
 //
 // 20-dic-2026 · v16. ENTRA `codigo/{nombre}` y sus copias (Mauro: «sacar toda la información técnica y de presupuesto
 //   del repositorio… El repositorio es solo la maqueta»; 20-dic: «Pasa los cálculos al repositorio privado y coordina
@@ -151,7 +158,7 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     // ── SONDA (datos: reglas-sonda.js): dice desde afuera qué versión está publicada y si el agente entra. No hay documentos ni datos.
-    match /_reglas/{v} { allow get: if v == "v16-082b5080" || (v == "agente" && request.auth != null && request.auth.uid == "UID-DEL-AGENTE"); }
+    match /_reglas/{v} { allow get: if v == "v17-a536c956" || (v == "agente" && request.auth != null && request.auth.uid == "UID-DEL-AGENTE"); }
 
 
     // ---------- quién es quién ----------
@@ -187,7 +194,7 @@ service cloud.firestore {
     // en la misma tanda.
     function esAgente() {
       return request.auth != null
-             && request.auth.uid == 'MwuvZZQGd0WPWU8ia65dZBycEC43';
+             && request.auth.uid == 'UID-DEL-AGENTE';
     }
 
     match /{coleccion}/{resto=**} {
@@ -214,6 +221,11 @@ service cloud.firestore {
         && request.resource.data.rol == inv().rol
         && request.resource.data.permisos == inv().permisos;
 
+      // El administrador da de alta a otra persona: desde «Piden entrar» o con «Crearle la cuenta».
+      allow create: if admin() && uid != request.auth.uid
+        && request.resource.data.rol in ['admin', 'colaborador']
+        && request.resource.data.activo == true && request.resource.data.email is string;
+
       // Sólo el administrador cambia roles, permisos y activo. Y no puede
       // quitarse a sí mismo el rol ni desactivarse: es la forma más rápida de
       // quedarse afuera del propio panel sin manera de volver.
@@ -223,6 +235,20 @@ service cloud.firestore {
                 && request.resource.data.activo == resource.data.activo));
 
       allow delete: if admin() && uid != request.auth.uid;
+    }
+
+    // ---------- solicitudes ----------
+    // El pedido de quien tocó «Crear mi cuenta» (alta.js de `datos`, o Timón al «Entrar en todas las apps»).
+    // Lo escribe la propia persona, con SU mail, una vez; lo ve y lo resuelve el administrador.
+    match /solicitudes/{uid} {
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['nombre', 'mail', 'creadoEn'])
+        && request.auth.token.email is string && request.resource.data.mail == request.auth.token.email
+        && request.resource.data.nombre is string && request.resource.data.nombre.size() > 0 && request.resource.data.nombre.size() <= 60
+        && request.resource.data.creadoEn == request.time;
+      allow get: if request.auth != null && (request.auth.uid == uid || admin());
+      allow list: if admin();
+      allow delete: if admin();
     }
 
     // ---------- invitaciones ----------

@@ -33,6 +33,7 @@
   explícitos: sin ninguno tildado, una persona entra pero no puede tocar nada. Desactivar a
   alguien le corta el acceso sin borrar su historial.</p>
 
+  <div id="piden"></div>
   <div id="lista"><div class="vacio">Cargando…</div></div>
 
   <h2 style="margin:1.6rem 0 .4rem">Invitaciones pendientes</h2>
@@ -63,7 +64,7 @@
   <div id="gInvitar" class="oculto">
     <label><span class="k">Mail al que invitás</span>
       <input id="fMail2" type="email" inputmode="email" autocapitalize="none" spellcheck="false"></label>
-    <p class="ayuda">Le mandás el enlace del panel y entra por «Fui invitado». Elige su propia
+    <p class="ayuda">Le mandás el enlace del panel y entra por «Crear mi cuenta». Elige su propia
     contraseña.</p>
   </div>
 
@@ -94,7 +95,7 @@ import { cargarFirebase,
          crearCuentaAuth } from './firebase-init.js';
 import { CY } from './nucleo.js';
 
-CY.PANEL = 'usuarios-4';
+CY.PANEL = 'usuarios-5';
 CY.alSalir = () => { CY.usuario = null; signOut(auth).then(() => location.replace('./admin.html')); };
 
 
@@ -111,7 +112,7 @@ if (!CY.esAdmin()) { location.replace('./admin.html'); throw new Error('sólo ad
 
 const $ = (id) => document.getElementById(id);
 const esc = CY.esc;
-let usuarios = [], invits = [], editUid = null, modo = 'cuenta';
+let usuarios = [], invits = [], pedidos = [], editUid = null, modo = 'cuenta', pide = null;
 
 /* ═══ lista ═══════════════════════════════════════════════ */
 const chips = (x) => {
@@ -123,10 +124,12 @@ const chips = (x) => {
 
 async function cargar() {
   try {
-    const [su, si] = await Promise.all([
+    const [su, si, sp] = await Promise.all([
       getDocs(collection(db, 'usuarios')),
       getDocs(collection(db, 'invitaciones')),
+      getDocs(collection(db, 'solicitudes')).catch(() => ({ docs: [] })),   // sin las reglas v17, ninguno
     ]);
+    pedidos = sp.docs.map((d) => ({ uid: d.id, ...d.data() })).filter((p) => !su.docs.some((d) => d.id === p.uid));
     usuarios = su.docs.map((d) => ({ uid: d.id, ...d.data() }))
       .sort((a, b) => (b.rol === 'admin') - (a.rol === 'admin')
         || String(a.nombre || a.email).localeCompare(String(b.nombre || b.email), 'es'));
@@ -138,6 +141,12 @@ async function cargar() {
 }
 
 function render() {
+  $('piden').innerHTML = pedidos.length ? '<h2 style="margin:1rem 0 .4rem">Piden entrar</h2>' + pedidos.map((p) => `
+    <div class="tarj lista-tarj" style="flex-wrap:wrap">
+      <div class="crece"><b>${esc(p.nombre)}</b><div class="sub">${esc(p.mail)}</div></div>
+      <button class="btn p" data-dar="${esc(p.uid)}">Dar acceso</button>
+      <button class="btn" data-nodar="${esc(p.uid)}">No</button>
+    </div>`).join('') + '<p class="gris">Dale acceso sólo a quien sepas que lo pidió.</p>' : '';
   $('lista').innerHTML = usuarios.length ? usuarios.map((x) => `
     <div class="tarj usr${x.activo ? '' : ' inactivo'}">
       ${CY.avatarHTML(x)}
@@ -172,6 +181,10 @@ document.addEventListener('click', async (ev) => {
   if (tg) return alternar(tg.dataset.tg);
   const an = ev.target.closest('[data-anu]');
   if (an) return anular(an.dataset.anu);
+  const da = ev.target.closest('[data-dar]');
+  if (da) return darAcceso(da.dataset.dar);
+  const nd = ev.target.closest('[data-nodar]');
+  if (nd) return quitarPedido(nd.dataset.nodar);
 });
 
 async function alternar(uid) {
@@ -191,6 +204,25 @@ async function alternar(uid) {
     CY.aviso(x.activo ? 'Desactivado' : 'Reactivado', false);
     cargar();
   } catch (e) { CY.aviso(CY.explicar(e), true); }
+}
+
+/* 24-dic-2026 (Mauro): quienes tocaron «Crear mi cuenta». Los permisos los elige el administrador. */
+function darAcceso(uid) {
+  pide = pedidos.find((p) => p.uid === uid);
+  if (!pide) return;
+  editUid = null;
+  $('mTit').textContent = 'Dar acceso';
+  $('mSub').textContent = `${pide.mail} · ya tiene su contraseña. Elegí qué puede hacer.`;
+  ['modos', 'gCuenta', 'gInvitar'].forEach((i) => $(i).classList.add('oculto'));
+  $('fNombre').value = pide.nombre || '';
+  $('fRol').value = 'colaborador'; $('fRol').disabled = false;
+  pintarPermisos({}); porRol();
+  abrirModal();
+}
+async function quitarPedido(uid) {
+  if (!confirm('¿Quitar este pedido? No se le da acceso.')) return;
+  try { await deleteDoc(doc(db, 'solicitudes', uid)); CY.aviso('Pedido quitado'); cargar(); }
+  catch (e) { CY.aviso(CY.explicar(e), true); }
 }
 
 async function anular(mail) {
@@ -246,7 +278,7 @@ const salirModal = () => { if (cerrarModal) cerrarModal(); else $('modal').close
 $('mCancelar').addEventListener('click', salirModal);
 
 $('btnNuevo').addEventListener('click', () => {
-  editUid = null;
+  editUid = null; pide = null; $('fRol').disabled = false;
   $('mTit').textContent = 'Agregar persona';
   $('modos').classList.remove('oculto');
   ponerModo('cuenta');
@@ -259,7 +291,7 @@ $('btnNuevo').addEventListener('click', () => {
 function editar(uid) {
   const x = usuarios.find((y) => y.uid === uid);
   if (!x) return;
-  editUid = uid;
+  editUid = uid; pide = null;
   $('mTit').textContent = 'Editar persona';
   $('mSub').textContent = 'El mail y la contraseña no se cambian desde acá.';
   $('modos').classList.add('oculto');
@@ -286,6 +318,14 @@ $('mGuardar').addEventListener('click', async () => {
       if (editUid !== yo.uid) d.rol = rol;
       await updateDoc(doc(db, 'usuarios', editUid), d);
       CY.aviso('Guardado');
+    } else if (pide) {
+      await setDoc(doc(db, 'usuarios', pide.uid), {
+        email: String(pide.mail).toLowerCase(), nombre, rol, permisos, activo: true,
+        creado: serverTimestamp(), creadoPor: yo.email,
+      });
+      // el pedido se va recién ahora, con la ficha ya guardada
+      await deleteDoc(doc(db, 'solicitudes', pide.uid)).catch(() => {});
+      CY.aviso(`${nombre} ya puede entrar.`);
     } else if (modo === 'cuenta') {
       const mail = $('fMail').value.trim().toLowerCase();
       const clave = $('fClave').value;
